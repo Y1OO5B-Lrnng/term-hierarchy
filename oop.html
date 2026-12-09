@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>객체지향 용어 계층도(Python ver.)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 배치: 왼쪽 열 = 큰 개념, 들여쓰기 = 구성 요소(아래 화살표), 오른쪽 열 = 포함(종류)
+     색: 바탕·칸은 JupyterLab 4 다크 값, 문법 색은 다크 편집기 계열(GitHub Dark 값), 설명 박스는 어두운 유리 */
+  :root {
+    color-scheme: dark;
+    --jp-layout-color0: #111111;
+    --jp-layout-color1: #212121;
+    --jp-border-color1: #616161;
+    --jp-border-color2: #424242;
+    --jp-ui-font-color2: rgba(255, 255, 255, .54);
+    --jp-brand-color1: #2196f3;
+    --jp-brand-glow: rgba(33, 150, 243, .55);
+    --jp-error-color1: #f44336;
+    --jp-error-wash: rgba(244, 67, 54, .15);
+    --jp-warn-color1: #ff9800;
+    --jp-cell-inprompt-font-color: #307fc1;
+    --jp-ui-font-family: system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", helvetica, arial, "Malgun Gothic", sans-serif;
+    --jp-code-font-family: menlo, consolas, "DejaVu Sans Mono", "D2Coding", "Malgun Gothic", monospace;
+    --shadow: rgba(0, 0, 0, .55);
+    /* 문법 색: 다크 편집기 계열 (GitHub Dark 값. concept_hierarchy_writing_rules.md 7장) */
+    --cm-keyword: #79c0ff;   /* class def return … 굵게 (파랑) */
+    --cm-def: #d2a8ff;       /* def·class 바로 뒤에 정의되는 이름 (보라) */
+    --cm-property: #d2a8ff;  /* 점(.) 뒤 이름 (메서드 보라) */
+    --cm-operator: #e6edf3;  /* = + - * … 굵게 */
+    --cm-meta: #d2a8ff;      /* 데코레이터 @ */
+    --cm-number: #79c0ff;
+    --cm-string: #a5d6ff;
+    --cm-comment: #8b949e;   /* 주석 (회색) */
+    --cm-bracket: #e6edf3;
+    --text: #ffffff;
+    --line: #e0e0e0;
+    --hover-border: #9e9e9e;
+    --strike: rgba(64, 128, 128, .8);
+    --hint: #4d4d4d;         /* 말풍선 안내 문구: 말풍선 배경에 가까운 희미한 색 */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--jp-layout-color0); color: var(--text); font-family: var(--jp-ui-font-family); font-size: 14px; line-height: 1.6;
+         word-break: keep-all; overflow-wrap: break-word; }
+  code, pre { font-family: var(--jp-code-font-family); }
+  .wrap { max-width: none; margin: 0 auto; padding-block: 18px 48px;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font-size: 1.55rem; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; font-weight: 600; }
+  .sub { margin: 0 0 12px; color: var(--hint); }
+  ul.sub { padding-left: 1.2em; } ul.sub li { margin: 2px 0; }
+  .sub2 { margin: 0 0 10px; color: var(--hint); }
+
+  .lines { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+  .lines > span { display: inline-flex; gap: 8px; align-items: center; }
+  .lines svg { display: block; flex: none; }
+  #fixes, .cell { max-width: 1180px; }
+
+  /* 코드 셀 (색 읽는 법) */
+  .cell { display: grid; grid-template-columns: 56px minmax(0, 1fr); margin: 0 0 14px; }
+  .prompt { font-family: var(--jp-code-font-family); font-size: 13px; color: var(--jp-cell-inprompt-font-color); text-align: right; padding: 7px 8px 0 0; }
+  .editor { background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px;
+            display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 10px 32px; }
+  .editor > * { min-width: 0; }
+  .editor pre { margin: 0; font-size: 13px; line-height: 1.6; overflow-x: auto; color: var(--text); }
+  .keys { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  .keys > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .keys code { font-size: 13px; }
+  .keys .note { color: var(--jp-ui-font-color2); font-size: 12px; }
+  @media (max-width: 760px) {
+    .editor { grid-template-columns: minmax(0, 1fr); }
+    .cell { grid-template-columns: minmax(0, 1fr); }
+    .prompt { text-align: left; padding: 0 0 2px; }
+  }
+
+  .cm-keyword { color: var(--cm-keyword); font-weight: 700; }
+  .cm-def { color: var(--cm-def); }
+  .cm-property { color: var(--cm-property); }
+  .cm-operator { color: var(--cm-operator); font-weight: 700; }
+  .cm-meta { color: var(--cm-meta); }
+  .cm-number { color: var(--cm-number); }
+  .cm-string { color: var(--cm-string); }
+  .cm-comment { color: var(--cm-comment); font-style: italic; }
+  .cm-bracket { color: var(--cm-bracket); }
+  .k-plain { color: var(--text); }
+  .cname { font-family: var(--jp-code-font-family); }
+  .en { font-family: var(--jp-ui-font-family); font-size: 12px; font-weight: 400; color: inherit; }
+  .mt { font-family: var(--jp-ui-font-family); font-size: 11px; font-weight: 400; color: var(--jp-warn-color1); margin-left: 4px; }
+  .bt { color: var(--text); font-weight: 400; }
+
+  /* 계층도 */
+  /* 얇고 반투명한 스크롤바 (페이지 전체) */
+  * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 3px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  /* 계층도: 화면 높이 상자 안에서 가로·세로 스크롤, 위쪽·왼쪽에도 같이 움직이는 스크롤바 */
+  /* 왼쪽 막대는 흐름에서 빼서(absolute) 줄 높이에 영향을 주지 않게 함.
+     흐름 안에 두면 막대 안쪽 높이(넘친 길이 + 막대 높이)가 줄을 키우고, 커진 줄이 다시 막대를 키워 아래 여백이 끝없이 늘어남 */
+  .vrow { position: relative; display: flex; }
+  /* 위쪽·왼쪽 스크롤바도 계층도 박스 테두리 안에 들어가도록 바깥 틀에 테두리를 줌 */
+  .frame { border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color0); }
+  /* 높이는 고정하지 않고 최대값만 둠: 내용이 짧으면 내용 높이만큼만 차지 (아래 빈 여백 방지) */
+  .scroll { flex: 1; min-width: 0; margin-left: 12px; max-height: calc(100vh - 160px); overflow: auto; }
+  .sbtop { margin-left: 12px; overflow-x: auto; overflow-y: hidden; }
+  .sbtop > div { height: 1px; }
+  .sbleft { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; overflow-y: auto; overflow-x: hidden; }
+  .sbleft > div { width: 1px; }
+  /* 2열 구획: 왼쪽 = 객체와 클래스 / 객체·클래스 사이의 관계 / 객체지향 프로그래밍,
+     오른쪽 = 변수와 함수 / 프로그램과 메모리. 구획 경계는 흐릿한 회색 파선 */
+  .board { position: relative; display: flex; align-items: flex-start; width: max-content; padding: 4px 24px; }
+  .panel { display: flex; flex-direction: column; }
+  .panel + .panel { border-left: 1.5px dashed var(--hint); margin-left: 32px; padding-left: 32px; }
+  .blk { display: grid; grid-auto-rows: 46px; column-gap: 48px; padding: 16px 0; }
+  /* 구획 사이 가로 파선은 없음, 두 열 사이 세로 파선만 */
+  /* 선은 단어 칸과 글자보다 앞에 그림 */
+  .board svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+  .sec { grid-column: 1 / -1; align-self: end; font-size: 13px; font-weight: 600; padding-bottom: 4px; color: var(--hint);
+         border-bottom: 1px solid var(--jp-border-color2); }
+  .t { align-self: center; justify-self: start; position: relative; z-index: 1; cursor: pointer; white-space: nowrap;
+       background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 3px 10px;
+       transition: border-color .15s, box-shadow .15s, opacity .2s; }
+  /* 초점 효과: 설명 박스가 떠 있는 동안 누른 단어와 선·점선으로 이어진 단어·선만 남기고 나머지는 흐리게.
+     색을 칠하지 않고 투명도(opacity)를 낮추므로 뒤의 배경이 비쳐, 배경색이 바뀌어도 똑같이 동작 */
+  .board.focus .t:not(.rel) { opacity: .12; }
+  path.inc, path.comp { transition: opacity .2s; }
+  .board.focus path.inc:not(.on), .board.focus path.comp:not(.on) { opacity: .08; }
+
+  /* 오른쪽 위 단어 검색 */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+  .top > div:first-child { min-width: 0; }
+  .search { position: relative; width: 380px; max-width: 100%; margin-top: 4px; }
+  .search input { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--jp-layout-color1);
+                  border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px; }
+  .search input::placeholder { color: var(--hint); }
+  .search input:focus { outline: none; border-color: var(--jp-brand-color1); }
+  .qres { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 120; margin: 0; padding: 4px 0; list-style: none;
+          max-height: 340px; overflow: auto; background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1);
+          box-shadow: 0 6px 16px var(--shadow); }
+  .qres[hidden] { display: none; }
+  .qres li { padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  .qres li b, .qres li .en { font-weight: 700; font-size: 17px; }
+  .qres li.cur, .qres li:hover { background: rgba(33, 150, 243, .18); }
+  .qres li.empty { cursor: default; color: var(--jp-ui-font-color2); }
+  .t.ind1 { margin-left: 46px; }
+  .t.ind2 { margin-left: 92px; }
+  .t b { font-weight: 700; font-size: 17px; }
+  .t .en { font-size: 17px; font-weight: 700; }
+  .t .cd { font-size: 12px; margin-left: 8px; }
+  .t:hover { border-color: var(--hover-border); }
+  .t:focus-visible, .lk:focus-visible { outline: 2px solid var(--jp-brand-color1); outline-offset: 2px; }
+  .t.on { border-color: var(--jp-brand-color1); box-shadow: inset 4px 0 0 var(--jp-brand-color1); }
+  .t.flash { box-shadow: 0 0 0 3px var(--jp-brand-glow), inset 4px 0 0 var(--jp-brand-color1); }
+
+  path.inc, path.comp { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  /* 관계선 밑에 배경색 테두리를 깔아 칸·글자를 덮고 지나가게 함 */
+  path.case { fill: none; stroke: var(--jp-layout-color0); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+  path.case.show { opacity: .92; }
+  path.rel { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0; transition: opacity .15s; }
+  path.rel.warn { stroke: var(--jp-warn-color1); }
+  path.rel.show { opacity: 1; }
+  g.rl { opacity: 0; transition: opacity .15s; }
+  g.rl.show { opacity: 1; }
+  g.rl rect { fill: var(--jp-layout-color0); }
+  g.rl text { fill: var(--text); font-family: var(--jp-ui-font-family); font-size: 11.5px; font-weight: 600; dominant-baseline: central; text-anchor: middle; }
+  g.rl.warn text { fill: var(--jp-warn-color1); }
+  g.rl.py text { font-style: italic; fill: var(--jp-warn-color1); }
+  g.rl tspan.code { font-family: var(--jp-code-font-family); font-style: normal; font-weight: 400; fill: var(--text); }
+  g.rl tspan.cm-keyword { fill: var(--cm-keyword); font-weight: 700; }
+  g.rl tspan.cm-def { fill: var(--cm-def); }
+  g.rl tspan.cm-property { fill: var(--cm-property); }
+  g.rl tspan.cm-operator { fill: var(--cm-operator); font-weight: 700; }
+  g.rl tspan.cm-meta { fill: var(--cm-meta); }
+  g.rl tspan.cm-number { fill: var(--cm-number); }
+  .ah { fill: var(--line); }
+  .ahr { fill: var(--text); }
+
+  /* 정의 말풍선 */
+  .tip { position: absolute; z-index: 100; max-width: min(640px, calc(100vw - 32px)); display: none; background: var(--jp-layout-color1);
+         border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 8px 12px;
+         box-shadow: 0 3px 5px -1px var(--shadow), 0 6px 10px 0 var(--shadow), 0 1px 18px 0 var(--shadow); }
+  .tip.show { display: block; }
+  /* 설명 박스: 어두운 유리. 바탕보다 한 단계 밝은 어두운 회색을 살짝 비치게 하고, 뒤는 강하게 흐리고 어둡게 눌러서
+     지나가는 선과 글자가 형태만 흐릿하게 남게 함. 글자는 계층도와 같은 다크 색 그대로 */
+  .tip {
+    --hint: rgba(255, 255, 255, .6);
+    --cm-comment: #aeb6bf;                          /* # 정의: #8b949e → 한 단계 밝게 */
+    --jp-ui-font-color2: rgba(255, 255, 255, .7);   /* ※ 보충: .54 → .7 */
+    background: rgba(30, 30, 30, .25);                       /* 어두운 회색 25%, 뒤가 75% 비침 */
+    border-color: rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(2.5px) brightness(.75); backdrop-filter: blur(2.5px) brightness(.75);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  }
+  .tip .hint { font-size: 11px; color: var(--hint); margin-top: 6px; }
+  .tip .def { font-weight: 600; }
+  /* 고정된 설명 박스: 끌어서 옮김, 움직이지 않고 누르기만 하면 닫힘 */
+  .tip.pin { cursor: grab; touch-action: none; }
+  .tip.dragging { cursor: grabbing; user-select: none; }
+  /* 정의 주석: 문장 전체는 주석 색, 밑줄 친 용어만 흰색, python에서만 해당되는 문장은 기울임 */
+  .def, .nt { font-family: var(--jp-ui-font-family); color: var(--cm-comment); overflow-wrap: anywhere; }
+  .def { font-size: 13.5px; line-height: 1.8; }
+  .nt { font-size: 13px; line-height: 1.7; margin-top: 3px; }
+  .py, .fix .cmt.py { font-style: italic; color: var(--jp-warn-color1); }
+  .pyl { font-style: italic; color: var(--jp-warn-color1); }
+  .py .ic { font-style: normal; }
+  .hash { font-family: var(--jp-code-font-family); font-style: italic; margin-right: 2px; }
+  .mark { font-style: normal; margin-right: 6px; }
+  /* 설명 속 python 코드도 계층도·코드 셀과 같은 문법 색 (색이 없는 이름은 흰색) */
+  .ic { font-family: var(--jp-code-font-family); font-size: .94em; font-style: normal; color: var(--text); }
+  .lk { cursor: pointer; text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--jp-error-color1);
+        text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .def .lk, .nt .lk { color: var(--text); }
+  .lk:hover { background: var(--jp-error-wash); }
+  /* 표시 규칙 (계층도·설명 박스 공통)
+     1. # 정의 문장: 주석 색
+     2. ※ 보충 문장: python에서만 해당하면 기울인 주황, 아니면 밝은 회색
+     3. 밑줄 친 다른 용어: 흰색(코드면 문법 색) + 빨간 물결 밑줄, 바로 뒤 (= 용어)는 밑줄과 같은 빨간색
+        문장마다 다른 용어 이름이 처음 나오는 곳에 자동으로 밑줄 (자기 자신·따옴표 안·백틱 안 제외)
+     4. 백틱 코드: Jupyter 문법 색 (설명 박스·관계선 이름·범례·수정 내역 모두)
+     5. ※ 보충 문장에는 다른 용어의 정의를 되풀이하지 않음 (그 내용은 밑줄 친 용어를 눌러 확인)
+     6. python에서만 해당되는 정의·보충 문장·관계선 이름은 기울인 주황
+     7. 안내 문장·단원 표기·'누르면 고정'은 희미한 회색
+     8. 설명 박스는 흰 배경: 흰 글씨는 검정, 색 있는 글씨는 같은 규칙을 Jupyter 밝은 테마 색으로
+     9. 배치: 용어를 정의하거나 더할 때 서로 연관된 개념이 같은 구획 안 가까운 자리에 오도록 놓음
+        (예: 상태는 속성·객체와 같은 '객체와 클래스' 구획에 둠) */
+  .nt:not(.py) { color: var(--jp-ui-font-color2); }
+  .gl { font-family: var(--jp-ui-font-family); font-size: 11px; margin-right: 3px; white-space: nowrap; color: var(--jp-error-color1); font-style: normal; }
+
+  /* 수정 내역 */
+  #fixes { margin-top: 18px; border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color1); }
+  #fixes > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; }
+  .fix { padding: 8px 14px; border-top: 1px solid var(--jp-border-color2); }
+  .fix p { margin: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .fix .lbl { display: inline-block; min-width: 34px; color: var(--jp-ui-font-color2); font-size: 12px; }
+  .fix .before { text-decoration: line-through; text-decoration-color: var(--strike); }
+  .fix .cmt { color: var(--cm-comment); }
+  .fix b { font-weight: 600; font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .sibs { margin: 0 0 10px; font-size: 13px; color: var(--hint); }
+  .sibs a { color: var(--hint); text-decoration: underline; text-underline-offset: 3px; }
+  .sibs a:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="sibs">다른 계층도: <a href="./">목록</a> · <a href="network.html">네트워크 프로그래밍 용어 계층도</a> · <a href="web-api-backend.html">web API backend 용어 계층도</a></nav>
+  <header class="top">
+    <div>
+      <h1>객체지향 용어 계층도(Python ver.)</h1>
+      <ul class="sub">
+        <li>왼쪽 위 객체에서 시작해 아래로 읽는 순서.</li>
+        <li>단어에 커서를 올리면 # 정의, 누르면 고정.</li>
+        <li>빨간 물결 밑줄 단어를 누르면 그 단어 위치로 이동.</li>
+        <li>오른쪽 위에서 단어 검색.</li>
+      </ul>
+    </div>
+    <div class="search">
+      <input type="search" id="q" placeholder="단어 검색 (한글·원어)" autocomplete="off" aria-label="단어 검색">
+      <ul class="qres" id="qres" role="listbox" hidden></ul>
+    </div>
+  </header>
+
+  <div class="lines" id="lines"></div>
+
+  <div class="frame">
+    <div class="sbtop" id="sbTop"><div id="sbTopIn"></div></div>
+    <div class="vrow">
+      <div class="sbleft" id="sbLeft"><div id="sbLeftIn"></div></div>
+      <div class="scroll" id="scroll"><div class="board" id="board"><svg class="links" id="links" aria-hidden="true"></svg></div></div>
+    </div>
+  </div>
+
+  <h2>색 읽는 법</h2>
+  <p class="sub2">아래 코드를 다크 테마 편집기에서 보면 이렇게 칠해짐. 용어 이름의 색은 그 개념이 코드에서 받는 색과 같음.</p>
+  <div class="cell">
+    <div class="prompt">[1]:</div>
+    <div class="editor"><pre id="sample"></pre><div class="keys" id="keys"></div></div>
+  </div>
+
+
+  <details id="fixes"><summary>수정 내역 · 처음 정의 → 고친 정의</summary></details>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Jupyter(CodeMirror 6 + lezer-python) 방식의 간단한 문법 색칠 ---------- */
+  const KW = new Set(("for while if elif else try except finally return raise break continue with pass assert await yield " +
+    "match case in not and or is del from def class global nonlocal lambda import as print True False").split(" "));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
+  function hl(src) {
+    const re = /(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_ㄱ-힣][\wㄱ-힣]*)|(==|!=|<=|>=|\*\*|\/\/|[=+\-*\/%<>])|([\[\]{}])|(@)|(\s+)|([\s\S])/gm;
+    let out = "", prev = "", deco = false, m;
+    while ((m = re.exec(src))) {
+      const [tok, cm, st, nu, id, op, br, at, ws] = m;
+      // 데코레이터는 @ 뒤 이름(점으로 이어진 부분 포함)까지 @와 같은 색 (VS Code와 같은 방식)
+      if (deco && (id || tok === ".")) { out += span("cm-meta", tok); prev = tok; continue; }
+      deco = false;
+      if (cm) out += span("cm-comment", tok);
+      else if (st) out += span("cm-string", tok);
+      else if (nu) out += span("cm-number", tok);
+      else if (id) {
+        const c = KW.has(id) ? "cm-keyword" : (prev === "def" || prev === "class") ? "cm-def" : prev === "." ? "cm-property" : "";
+        out += c ? span(c, tok) : esc(tok);
+      } else if (op) out += span("cm-operator", tok);
+      else if (br) out += span("cm-bracket", tok);
+      else if (at) { out += span("cm-meta", tok); deco = true; }
+      else out += esc(tok);
+      if (!ws) prev = tok;
+    }
+    return out;
+  }
+  // python 코드 표현은 괄호 대신 백틱으로 감쌈
+  const chip = (src) => `<code class="cd"><span class="bt">\`</span>${hl(src)}<span class="bt">\`</span></code>`;
+
+  /* ---------- 섹션 (계층도의 읽는 순서) ---------- */
+  const SECTIONS = [
+    { r: 1, t: "1 · 객체와 클래스" },
+    { r: 15, t: "2 · 변수·함수와 기본 문법" },
+    { r: 29, t: "3 · 프로그램과 메모리" },
+    { r: 34, t: "4 · 객체지향 프로그래밍" },
+    { r: 54, t: "5 · 객체·클래스 사이의 관계" }
+  ];
+
+  /* ---------- 용어 ----------
+     c     : 이 개념이 Jupyter 코드에서 받는 문법 색 (keyword · def · property · operator · meta · plain)
+     code  : 용어 자체가 python 코드 표현이면 true (괄호 대신 백틱으로 표시)
+     r, col, ind : 행 · 열 · 들여쓰기 단계(구성 요소)
+     def   : 컴퓨터과학 공통 뜻, [[밑줄 표현|대상 id]]와 `python 코드` 표기, 명사형 종결
+     defPy : 용어 자체가 python에만 있어 정의 문장도 python에만 해당되면 true (기울임)
+     notes : ※ 보충 문장, "py:"로 시작하면 python에서만 해당되는 문장 (기울임)
+     orig, why : 처음 정의와 고친 까닭 */
+  const T = [
+    /* 1 · 객체와 클래스 */
+    { id: "obj", ko: "객체", en: "Object", c: "plain", r: 2, col: 1,
+      def: "[[실제 저장공간|mem]]에 [[할당|alloc]]되어 [[데이터|data]]를 담고 [[식별자|ident]]나 다른 객체에 의해 [[참조|ref]]되는 공간",
+      notes: ["py:python에서는 숫자·문자열·함수·[[클래스|cls]]까지 모든 값이 객체임"],
+      orig: "실제 저장공간에 할당되어 데이터나 식별자에 의해 참조되는 공간",
+      why: "데이터는 객체를 참조하는 쪽이 아니라 객체에 담기는 내용임. 객체를 참조하는 쪽은 식별자(변수)나 다른 객체(리스트, 다른 객체의 속성 등)임" },
+    { id: "inst", ko: "인스턴스", en: "Instance", c: "plain", r: 2, col: 2, cd: "f1",
+      def: "특정 [[클래스|cls]]를 바탕으로 생성된 구체적인 [[객체|obj]]",
+      notes: ["같은 객체를 '어느 클래스로 만들었나'의 관점에서 부르는 이름임",
+              "py:python의 모든 객체는 어떤 클래스의 인스턴스임"],
+      orig: "클래스를 통해 현재 생성된 구체적인 실체",
+      why: "'현재'는 시점과 상관없는 군더더기임. 인스턴스는 특정 클래스와의 관계로 정해지는 객체이므로 '특정 클래스'와 '객체'를 밝힘" },
+    { id: "identity", ko: "정체성", en: "Identity", c: "plain", r: 3, col: 1, ind: 1, cd: "id(f1)",
+      def: "[[객체|obj]]가 생성될 때 정해져 소멸할 때까지 바뀌지 않는 객체 고유의 값",
+      notes: ["py:`id()`로 확인하고 `is`로 비교하며, CPython에서는 객체의 [[메모리|mem]] 주소임"] },
+    { id: "type", ko: "자료형", en: "Type", c: "plain", r: 4, col: 1, ind: 1, cd: "type(f1)",
+      def: "[[데이터|data]]가 어떤 종류의 값이며 어떤 연산과 동작이 가능한지를 정한 분류",
+      notes: ["py:python에서는 [[클래스|cls]]가 곧 자료형이며, `type(f1)`의 결과는 `f1`을 만든 클래스임"] },
+    { id: "attr", ko: "속성", en: "Attribute", c: "property", r: 5, col: 1, ind: 1, cd: "self.a",
+      def: "[[객체|obj]]에 소속되어 그 객체가 존재하는 동안 유지되는 [[상태|state]] 값",
+      notes: ["다른 언어에서는 필드·멤버 변수라고도 부름",
+              "py:python 문법에서는 점(`.`)으로 접근하는 이름을 모두 속성이라 하므로 [[메서드|method]]도 넓은 의미의 속성임"],
+      orig: "객체 내부에 독립적으로 존재하는 영속적인 상태 값",
+      why: "'영속적(persistent)'은 프로그램이 끝나도 파일·DB에 남는 성질을 뜻하는 용어라 맞지 않음. 속성은 객체에 소속되어 객체와 함께 사라지므로 '독립적'이지도 않음" },
+    { id: "ivar", ko: "인스턴스 변수", en: "Instance variable", c: "property", r: 5, col: 2, cd: "self.a",
+      def: "[[객체|obj]]마다 따로 값을 갖도록 각 [[인스턴스|inst]]에 저장되는 [[속성|attr]]",
+      notes: ["`f1.a`와 `f2.a`처럼 객체마다 독립적인 값을 가짐",
+              "py:python에서는 [[생성자|ctor]] 등에서 `self.이름`으로 만듦"] },
+    { id: "cvar", ko: "클래스 변수", en: "Class variable", c: "property", r: 6, col: 2, cd: "Session.active",
+      def: "[[클래스|cls]]에 한 번 정의되어 그 클래스의 모든 [[인스턴스|inst]]가 함께 쓰는 [[속성|attr]]",
+      notes: ["다른 언어의 정적 필드(static field)와 비슷한 역할을 함",
+              "py:python에서는 클래스 본문에 직접 정의하며, `클래스명.이름`으로 바꾸면 모든 인스턴스에 반영되지만 `self.이름 = 값`으로 대입하면 그 객체에만 같은 이름의 [[인스턴스 변수|ivar]]가 새로 생김"] },
+    { id: "method", ko: "메서드", en: "Method", c: "def", r: 7, col: 1, ind: 1, cd: "f1.값(3)",
+      def: "[[클래스|cls]] 안에 정의되어 [[객체|obj]]를 대상으로 특정 동작을 수행하는 [[함수|func]]",
+      notes: ["코드는 클래스에 한 벌만 있고 모든 인스턴스가 공유함", "다른 언어에서는 멤버 함수라고도 부름"],
+      orig: "객체에 종속되어 특정 동작을 수행하는 일정 코드 부분",
+      why: "메서드는 객체마다 따로 들어 있지 않고 클래스에 정의되어 공유됨. '일정 코드 부분'은 뜻이 모호하며 실체는 클래스 안에 정의된 함수임" },
+    { id: "imeth", ko: "인스턴스 메서드", en: "Instance method", c: "def", r: 7, col: 2, cd: "def 값(self)",
+      def: "특정 [[인스턴스|inst]]를 통해 [[호출|call]]되어 그 인스턴스의 [[속성|attr]]을 다루는 [[메서드|method]]",
+      notes: ["py:python에서는 데코레이터 없이 정의하며 첫 번째 [[매개변수|param]]로 [[`self`|self]]를 받고, `f1.값(3)`처럼 호출하면 점(`.`) 앞의 객체가 `self`로 전달됨"] },
+    { id: "cmeth", ko: "클래스 메서드", en: "Class method", c: "def", r: 8, col: 2, cd: "@classmethod",
+      def: "[[인스턴스|inst]]가 아닌 [[클래스|cls]] 자체에 묶여 클래스 전체의 [[상태|state]]를 다루는 [[메서드|method]]",
+      notes: ["주로 [[클래스 변수|cvar]]를 다루거나 다른 방식의 생성자(대체 생성자)를 만들 때 씀",
+              "py:python에서는 `@classmethod` [[데코레이터|deco]]로 만들며 첫 번째 [[매개변수|param]]로 [[`cls`|clsp]]를 받음"] },
+    { id: "smeth", ko: "정적 메서드", en: "Static method", c: "def", r: 9, col: 2, cd: "@staticmethod",
+      def: "[[인스턴스|inst]]나 [[클래스|cls]]의 [[상태|state]]를 쓰지 않으면서, 관련 있는 기능이라 클래스 안에 넣어 둔 [[함수|func]]",
+      notes: ["py:python에서는 `@staticmethod` [[데코레이터|deco]]로 만들며 [[`self`|self]]나 [[`cls`|clsp]]를 받지 않음"] },
+    { id: "special", ko: "특수 메서드", en: "Special method", c: "def", r: 10, col: 2, cd: "__str__", defPy: true,
+      def: "이름 앞뒤에 밑줄 두 개가 붙어, 객체 생성·출력·연산 같은 특정 상황에서 python이 자동으로 [[호출|call]]하는 [[메서드|method]]",
+      notes: ["py:매직 메서드·던더(dunder) 메서드라고도 하며, `__init__`·`__del__`·`__str__`(`print()` 출력)·`__add__`(`+` 연산) 등이 있음"] },
+    { id: "ctor", ko: "생성자", en: "Constructor", c: "def", r: 10, col: 3, cd: "def __init__",
+      def: "[[객체|obj]]가 생성된 직후 자동으로 [[호출|call]]되어 [[속성|attr]]의 초깃값을 설정하는 [[특수 메서드|special]]",
+      notes: ["py:엄밀히는 객체를 만드는 것은 `__new__`이고, `__init__`은 만들어진 객체를 초기화하는 초기화 메서드임"] },
+    { id: "dtor", ko: "소멸자", en: "Destructor", c: "def", r: 11, col: 3, cd: "def __del__",
+      def: "[[객체|obj]]가 [[메모리|mem]]에서 해제되기 직전 자동으로 [[호출|call]]되어 뒷정리를 하는 [[특수 메서드|special]]",
+      notes: ["py:python에서는 객체를 가리키는 [[참조|ref]]가 모두 사라질 때 실행되며, 공식 문서의 이름은 종료자(finalizer)임",
+              "py:`del`은 참조 하나만 지우는 명령이라 `__del__`의 즉시 호출을 보장하지 않음"] },
+    { id: "abmeth", ko: "추상 메서드", en: "Abstract method", c: "def", r: 12, col: 2, cd: "@abstractmethod",
+      def: "[[시그니처|sig]]만 정하고 [[구현|impl]]은 [[자식 클래스|child]]에 맡겨, 자식이 반드시 [[오버라이딩|override]]해야 하는 [[메서드|method]]",
+      notes: ["py:python에서는 `abc` 모듈의 `@abstractmethod` [[데코레이터|deco]]로 표시하며, 구현을 강제하는 역할을 함"] },
+    { id: "cls", ko: "클래스", en: "Class", c: "keyword", r: 13, col: 1, cd: "class",
+      def: "[[객체|obj]]를 생성하기 위해 [[속성|attr]]과 [[메서드|method]]를 정의한 설계",
+      notes: ["py:python에서는 클래스가 곧 [[자료형|type]]이며, 클래스 자체도 [[메모리|mem]]에 할당되는 객체임"],
+      orig: "객체를 생성하기 위해 사용하는 구문적 규격과 설계",
+      why: "'구문적(syntactic)'은 코드를 쓰는 문법에 관한 말임. 클래스는 문법 규격이 아니라 객체가 가질 속성과 메서드를 정한 설계(자료형)임" },
+    { id: "abcls", ko: "추상 클래스", en: "Abstract class", c: "keyword", r: 13, col: 2, cd: "class A(ABC)",
+      def: "[[추상 메서드|abmeth]]를 하나 이상 가져 직접 [[인스턴스|inst]]를 만들 수 없고, [[자식 클래스|child]]들의 공통 틀 역할을 하는 [[클래스|cls]]",
+      notes: ["py:python에서는 `ABC`를 [[상속|inherit]]받아 만들며, 추상 메서드를 모두 구현하지 않은 자식 클래스도 인스턴스를 만들 수 없음(`TypeError`)"] },
+    { id: "concrete", ko: "구체 클래스", en: "Concrete class", c: "keyword", r: 14, col: 2,
+      def: "모든 [[메서드|method]]가 [[구현|impl]]되어 있어 [[인스턴스|inst]]를 만들 수 있는 [[클래스|cls]]",
+      notes: ["[[추상 클래스|abcls]]를 상속받은 자식이 모든 [[추상 메서드|abmeth]]를 오버라이딩하면 구체 클래스가 됨"] },
+
+    /* 2 · 변수·함수와 기본 문법 */
+    { id: "var", ko: "변수", en: "Variable", c: "plain", r: 16, col: 1, cd: "x = 5", math: "수학과 다름",
+      def: "실행 중 정해지거나 바뀔 수 있는 [[데이터|data]]나 [[객체|obj]]를 [[가리키기|ref]] 위해 붙인 [[이름|ident]] (수학의 변수와 뜻이 조금 다름)",
+      notes: ["수학의 변수는 아직 모르는 값이나 여러 값을 대신하는 기호이고, 프로그래밍의 변수는 값(객체)을 가리키는 이름이라 [[대입|assign]]할 때마다 가리키는 값이 바뀜",
+              "py:python의 변수는 값을 직접 담는 상자가 아니라 객체를 가리키는 이름표임"],
+      orig: "알려지지 않거나 어느정도까지만 알려진 양이나 정보",
+      why: "수학에서 쓰는 변수의 정의에 가까움. 프로그래밍의 변수는 값(객체)을 가리키도록 붙인 이름이며, 실행 중 다른 값을 가리키도록 바뀔 수 있음" },
+    { id: "local", ko: "지역변수", en: "Local variable", c: "plain", r: 16, col: 2,
+      def: "[[함수|func]]나 [[메서드|method]]가 [[호출|call]]될 때 그 내부 [[스코프|scope]]에서 생성되어 호출이 끝나면 사라지는 임시 [[변수|var]]",
+      notes: ["호출이 끝나 사라지는 것은 이름뿐이라 가리키던 객체는 다른 참조가 남아 있으면 유지됨"],
+      orig: "호출시 메서드 내부에서 일시적으로 생성되어 매개변수로 전달되는 임시 식별자",
+      why: "지역변수가 매개변수로 전달되는 것이 아니라 매개변수가 지역변수의 한 종류임 (매개변수로 전달되는 것은 인자). 메서드뿐 아니라 함수에도 해당함" },
+    { id: "param", ko: "매개변수", en: "Parameter", c: "plain", r: 16, col: 3,
+      def: "[[함수|func]]나 [[메서드|method]]를 정의할 때 외부에서 전달될 [[입력값|arg]]을 수신하기 위해 괄호 안에 선언하는 [[지역변수|local]]",
+      orig: "메서드를 정의할 때 외부에서 주입될 입력값을 수신하기 위해 선언하는 변수 식별자",
+      why: "매개변수는 함수에도 쓰이고, 호출이 끝나면 사라지는 지역변수의 한 종류임. '주입(injection)'은 의존성 주입 같은 다른 개념을 떠올리게 하므로 '전달'로 바꿈" },
+    { id: "self", ko: "self", code: true, c: "plain", r: 16, col: 4, defPy: true,
+      def: "[[인스턴스 메서드|imeth]] [[호출|call]] 시 점(`.`) 앞의 [[객체|obj]] 자신을 자동으로 전달받는 첫 번째 [[매개변수|param]]",
+      notes: ["py:[[예약어|kw]]가 아닌 관례적 이름이며, `f1.값(3)`은 `일차함수.값(f1, 3)`으로 실행됨",
+              "다른 언어에서는 this가 같은 역할을 함"] },
+    { id: "clsp", ko: "cls", code: true, c: "plain", r: 17, col: 4, defPy: true,
+      def: "[[클래스 메서드|cmeth]] [[호출|call]] 시 그 메서드를 부른 [[클래스|cls]] 자신을 자동으로 전달받는 첫 번째 [[매개변수|param]]",
+      notes: ["py:[[`self`|self]]처럼 [[예약어|kw]]가 아닌 관례적 이름임"] },
+    { id: "ident", ko: "식별자", en: "Identifier", c: "plain", r: 17, col: 1, ind: 1,
+      def: "[[변수|var]]·[[함수|func]]·[[클래스|cls]]·[[속성|attr]] 등을 코드에서 서로 구별하여 부르기 위해 붙이는 이름",
+      notes: ["객체 고유의 [[정체성|identity]]과는 다른 개념이며, 한 객체에 여러 식별자가 붙을 수 있음"],
+      orig: "고유한 객체나 클래스의 정체성을 표시하는 이름",
+      why: "식별자는 코드에서 대상을 부르는 이름일 뿐이며, 객체의 정체성(id)은 이름과 별개로 객체가 가진 고유값임. 한 객체에 이름이 여러 개 붙거나, 한 이름이 다른 객체로 옮겨 갈 수 있음" },
+    { id: "ref", ko: "참조", en: "Reference", c: "plain", r: 18, col: 1, ind: 1,
+      def: "[[변수|var]]나 다른 [[객체|obj]]가 [[메모리|mem]]에 있는 객체를 가리키는 연결",
+      notes: ["한 객체를 여러 변수가 함께 참조할 수 있으며, 참조가 하나도 남지 않은 객체는 정리 대상이 됨"] },
+    { id: "kw", ko: "예약어", en: "Keyword", c: "keyword", r: 19, col: 1, cd: "if",
+      def: "언어가 문법을 나타내려고 미리 정해 두어 [[식별자|ident]]로는 쓸 수 없는 단어",
+      notes: ["py:python의 예약어는 `class`·`def`·`return`·`if`·`True`·`None` 등 35개이며, `keyword.kwlist`로 확인함",
+              "py:`self`·`print`는 예약어가 아니라 이름이라 다른 식별자처럼 바꿔 쓸 수 있음"] },
+    { id: "func", ko: "함수", en: "Function", c: "def", r: 20, col: 1, cd: "def f(x)", math: "수학과 다름",
+      def: "[[호출|call]]되면 [[입력값|arg]]을 받아 특정 동작을 수행하고 [[결과 값|ret]]을 돌려주도록 이름을 붙여 묶은 코드 블록 (수학의 함수와 뜻이 조금 다름)",
+      notes: ["수학의 함수는 입력 하나에 출력이 하나로 정해진 대응 관계이고, 프로그래밍의 함수는 입력이 없거나, 같은 입력에도 다른 결과를 내거나, 결과 없이 동작만 할 수도 있음",
+              "py:`return`이 없으면 `None`을 돌려주며, python에서는 함수도 객체임"] },
+    { id: "builtin", ko: "내장 함수", en: "Built-in function", c: "plain", r: 20, col: 2, cd: "len()",
+      def: "언어가 미리 만들어 두어 따로 정의하거나 가져오지 않고 바로 [[호출|call]]할 수 있는 [[함수|func]]",
+      notes: ["py:`print()`·`len()`·`id()`·`type()`·`isinstance()`·[[`super()`|super]] 등이 있음",
+              "py:Jupyter는 `print`를 [[예약어|kw]] 색으로 칠하지만 실제로는 내장 함수임"] },
+    { id: "deco", ko: "데코레이터", en: "Decorator", c: "meta", r: 21, col: 2, cd: "@property",
+      def: "다른 [[함수|func]]를 받아 기능을 덧붙인 새 함수를 돌려주는 함수",
+      notes: ["py:python에서는 정의 바로 위에 `@이름`으로 붙여 쓰며, [[`@property`|prop]]·`@이름.setter`·[[`@abstractmethod`|abmeth]]·[[`@classmethod`|cmeth]]·[[`@staticmethod`|smeth]]가 모두 데코레이터임"] },
+    { id: "sig", ko: "시그니처", en: "Signature", c: "plain", r: 21, col: 1, ind: 1,
+      def: "[[함수|func]]나 [[메서드|method]]의 이름, [[매개변수|param]]의 구성, [[반환값|ret]]의 형식을 나타낸 선언부" },
+    { id: "ret", ko: "반환값", en: "Return value", c: "keyword", r: 22, col: 1, ind: 1, cd: "return",
+      def: "[[함수|func]]나 [[메서드|method]]가 수행 결과로 [[호출|call]]한 위치에 되돌려 주는 값" },
+    { id: "call", ko: "호출", en: "Call", c: "plain", r: 23, col: 1, cd: "f()",
+      def: "정의된 [[함수|func]]나 [[메서드|method]]의 실행을 요청하는 동작",
+      notes: ["py:python에서는 호출할 수 있는 객체 뒤에 괄호를 붙여 부르며, 클래스도 호출할 수 있음"] },
+    { id: "inststz", ko: "인스턴스화", en: "Instantiation", c: "plain", r: 23, col: 2, cd: "일차함수(2, 1)",
+      def: "[[클래스|cls]]로부터 그 클래스의 [[인스턴스|inst]]를 만드는 일",
+      notes: ["py:python에서는 `클래스명(인자)`처럼 클래스를 [[호출|call]]함"] },
+    { id: "arg", ko: "인자", en: "Argument", c: "plain", r: 24, col: 1, ind: 1, cd: "f(3)",
+      def: "[[호출|call]] 시 [[매개변수|param]]에 실제로 전달되는 구체적인 값",
+      notes: ["py:python은 값을 복사하지 않고 객체의 [[참조|ref]]를 전달하므로 매개변수가 인자와 같은 객체를 가리킴"] },
+    { id: "op", ko: "연산자", en: "Operator", c: "operator", r: 25, col: 1, cd: "+",
+      def: "값(피연산자)에 대해 덧셈·비교·논리 판단 같은 연산을 수행하도록 정해 둔 기호나 단어",
+      notes: ["py:python에는 `+`·`*`·`==`·`<`처럼 기호인 연산자와 `and`·`or`·`not`·`in`·`is`처럼 [[예약어|kw]]인 연산자가 있음",
+              "py:python 문법에서 `=`는 연산자가 아니라 구분 기호이며, [[대입|assign]]은 하나의 문장임"] },
+    { id: "assign", ko: "대입", en: "Assignment", c: "operator", r: 26, col: 1, lr: 14, cd: "=", math: "수학과 다름",
+      def: "`=` 기호로 오른쪽 식의 결과 [[객체|obj]]를 왼쪽 [[식별자|ident]]나 [[속성|attr]]에 연결하는 동작 (수학의 등호와 뜻이 다름)",
+      notes: ["수학의 `=`는 양쪽이 같다는 뜻이라 `x = x + 1`이 성립하지 않지만, 대입은 오른쪽을 먼저 계산해 왼쪽 이름에 연결하므로 성립함",
+              "'할당'이라고도 부르지만 메모리 [[할당|alloc]]과는 다른 개념임",
+              "py:python에서는 값을 복사하지 않고 [[참조|ref]]만 연결함"] },
+    { id: "scope", ko: "스코프", en: "Scope", c: "plain", r: 27, col: 1, lr: 16,
+      def: "[[식별자|ident]]가 유효하게 [[참조|ref]]될 수 있는 코드상의 범위",
+      notes: ["py:python은 함수 단위로 스코프가 나뉘며 `if`·`for` 블록은 새 스코프를 만들지 않음"] },
+    { id: "state", ko: "상태", en: "State", c: "plain", r: 28, col: 1, s: 1, lr: 14,
+      def: "특정 시점에 [[객체|obj]]가 보유한 [[속성|attr]] 값들의 조합" },
+
+    { id: "sugar", ko: "문법적 설탕", en: "Syntactic sugar", c: "plain", r: 27, col: 1, s: 2, lr: 11, cd: "a + b",
+      def: "기능은 그대로 두고 코드를 더 짧고 읽기 쉽게 쓰도록 언어가 덧붙여 둔 문법",
+      notes: ["같은 동작을 더 긴 기본 문법으로도 쓸 수 있음",
+              "py:[[데코레이터|deco]]의 `@deco`는 `f = deco(f)`를, `a + b`는 `__add__` 호출을 짧게 쓴 것임"] },
+    { id: "indexing", ko: "인덱싱", en: "Indexing", c: "plain", r: 27, col: 1, s: 2, lr: 12, cd: "a[0]",
+      def: "순서가 있는 [[데이터|data]] 묶음에서 [[인덱스|index]]로 원소 하나를 가리켜 꺼내거나 바꾸는 동작",
+      notes: ["py:python에서는 `a[0]`처럼 대괄호를 쓰며, `a[1:3]`처럼 범위를 주면 여러 원소를 한꺼번에 꺼내는 슬라이싱이 됨",
+              "py:`a[i]`는 [[특수 메서드|special]] `__getitem__` 호출을 짧게 쓴 [[문법적 설탕|sugar]]임"] },
+    { id: "index", ko: "인덱스", en: "Index", c: "plain", r: 27, col: 1, ind: 1, s: 2, lr: 13, cd: "-1",
+      def: "순서가 있는 [[데이터|data]] 묶음에서 원소의 자리를 나타내는 번호",
+      notes: ["데이터베이스에서 검색을 빠르게 하려고 만드는 색인(index)과는 다른 뜻임",
+              "py:python은 0부터 세며, 마지막 원소는 `-1`처럼 음수로 뒤에서부터 가리킬 수 있음"] },
+    { id: "binding", ko: "바인딩", en: "Binding", c: "plain", r: 27, col: 1, s: 2, lr: 15,
+      def: "[[식별자|ident]]나 [[호출|call]] 같은 프로그램 요소를 실제 값·[[객체|obj]]·코드와 연결하는 것",
+      notes: ["연결이 정해지는 시점에 따라 정적 바인딩과 [[동적 바인딩|dynbind]]으로 나눔",
+              "py:python에서는 [[대입|assign]]·`def`·`class`·`import`가 모두 이름을 객체에 바인딩하는 동작임"] },
+    { id: "ns", ko: "네임스페이스", en: "Namespace", c: "plain", r: 27, col: 1, s: 2, lr: 17,
+      def: "[[식별자|ident]]와 그 식별자가 가리키는 [[객체|obj]]의 대응을 모아 둔 공간",
+      notes: ["같은 이름이라도 네임스페이스가 다르면 서로 다른 대상을 가리킬 수 있음",
+              "py:python에는 내장·전역(모듈)·지역 네임스페이스가 있고, 객체와 클래스도 자기 네임스페이스(`__dict__`)를 가짐"] },
+
+    /* 3 · 프로그램과 메모리 */
+    { id: "prog", ko: "프로그램", en: "Program", c: "plain", r: 30, col: 1,
+      def: "컴퓨터가 특정 작업을 수행하도록 [[데이터|data]]를 처리하는 명령어를 순서대로 작성한 코드의 묶음",
+      notes: ["실행하면 [[메모리|mem]]에 올라가 동작하며, 실행 중인 프로그램을 프로세스라 부름"] },
+    { id: "data", ko: "데이터", en: "Data", c: "plain", r: 31, col: 1, ind: 1,
+      def: "프로그램이 처리 대상으로 다루는 값과 정보의 모음" },
+    { id: "module", ko: "모듈", en: "Module", c: "plain", r: 31, col: 1, ind: 1, s: 3, lr: 3, cd: "import math",
+      def: "관련된 [[함수|func]]·[[클래스|cls]]·[[변수|var]]를 파일 단위로 묶어 다른 코드에서 가져다 쓸 수 있게 한 [[프로그램|prog]]의 구성 단위",
+      notes: ["py:python에서는 `.py` 파일 하나가 모듈이며 `import`로 가져옴",
+              "py:모듈마다 자기 [[네임스페이스|ns]]를 가져 같은 이름도 `모듈명.이름`으로 구별함"] },
+    { id: "interp", ko: "인터프리터", en: "Interpreter", c: "plain", r: 31, col: 1, s: 3, lr: 4,
+      def: "[[프로그램|prog]]의 코드를 미리 모두 기계어로 번역하지 않고 차례대로 읽어 해석하면서 바로 실행하는 프로그램",
+      notes: ["전체를 미리 번역한 뒤 실행하는 컴파일러와 대비됨",
+              "py:python의 기본 인터프리터는 CPython이며, 코드를 바이트코드로 바꾼 뒤 한 단계씩 실행함",
+              "py:Jupyter 셀을 실행하면 커널이라는 python 인터프리터가 그 코드를 실행함"] },
+    { id: "mem", ko: "메모리", en: "Memory", c: "plain", r: 32, col: 1, lr: 5,
+      def: "실행 중인 [[프로그램|prog]]의 [[데이터|data]]와 코드가 임시로 저장되는 컴퓨터의 기억 장치" },
+    { id: "alloc", ko: "할당", en: "Allocation", c: "plain", r: 33, col: 1, lr: 6,
+      def: "프로그램 실행에 필요한 [[메모리|mem]] 공간을 확보하여 [[객체|obj]]에 내어 주는 동작",
+      notes: ["'변수에 값을 할당한다'의 할당([[대입|assign]])과 구별 필요",
+              "py:python에서는 객체를 생성할 때 자동으로 일어남"] },
+
+    /* 4 · 객체지향 프로그래밍 */
+    { id: "oop", ko: "객체지향 프로그래밍", en: "OOP", c: "plain", r: 35, col: 1,
+      def: "[[프로그램|prog]]을 [[데이터|data]]와 동작을 함께 묶은 [[객체|obj]]들이 [[메시지|msg]]를 주고받는 상호작용으로 구성하는 프로그래밍 방식",
+      notes: ["Object-Oriented Programming의 줄임말이며, 대표 특성은 [[추상화|abst]]·[[캡슐화|encap]]·[[상속|inherit]]·[[다형성|poly]]임",
+              "처리 절차(함수) 중심으로 짜는 절차지향 프로그래밍과 대비됨"] },
+    { id: "abst", ko: "추상화", en: "Abstraction", c: "plain", r: 36, col: 1, ind: 1,
+      def: "복잡한 대상에서 문제 해결에 필요한 핵심 [[속성|attr]]과 동작만 골라내고 세부 [[구현|impl]]은 감추어 단순하게 표현하는 과정",
+      notes: ["[[클래스|cls]]를 설계하는 일 자체가 추상화임"] },
+    { id: "iface", ko: "인터페이스", en: "Interface", c: "plain", r: 37, col: 1, ind: 2,
+      def: "객체가 외부에 제공해야 할 [[메서드|method]]의 [[시그니처|sig]]만 모아 정하고 [[구현|impl]]은 담지 않은 약속",
+      notes: ["넓은 의미로는 두 대상이 서로 주고받는 접점(예: 사용자 인터페이스)을 뜻함",
+              "py:python에는 interface 예약어가 없어 [[추상 메서드|abmeth]]만 가진 [[추상 클래스|abcls]]로 표현하며, [[덕 타이핑|duck]]에서는 같은 메서드만 갖추면 같은 인터페이스로 취급함"] },
+    { id: "impl", ko: "구현", en: "Implementation", c: "plain", r: 38, col: 1, ind: 2,
+      def: "[[인터페이스|iface]]나 [[추상 메서드|abmeth]]가 정한 동작을 실제로 수행하도록 작성한 코드",
+      notes: ["같은 인터페이스라도 [[클래스|cls]]마다 구현이 다를 수 있으며, 이것이 [[다형성|poly]]의 바탕이 됨"] },
+    { id: "encap", ko: "캡슐화", en: "Encapsulation", c: "plain", r: 39, col: 1, ind: 1,
+      def: "관련된 [[속성|attr]]과 [[메서드|method]]를 하나의 [[클래스|cls]]로 묶고 내부 [[구현|impl]]은 외부로부터 감추는 설계 원칙",
+      notes: ["외부에서는 정해진 메서드로만 다루게 하여 [[상태|state]]가 잘못 바뀌는 것을 막음",
+              "py:python은 접근을 강제로 막지 않고 이름 앞 밑줄(`_`, `__`)로 의도를 표시함"] },
+    { id: "hiding", ko: "정보 은닉", en: "Information hiding", c: "plain", r: 40, col: 1, ind: 2,
+      def: "객체 내부의 세부 [[구현|impl]]과 [[상태|state]]를 외부에서 직접 보거나 바꾸지 못하도록 감추는 것",
+      notes: ["외부 코드가 내부 구현에 기대지 않게 되어 내부를 고쳐도 사용하는 쪽은 그대로 둘 수 있음"] },
+    { id: "access", ko: "접근 제어", en: "Access control", c: "plain", r: 41, col: 1, ind: 2,
+      def: "클래스 외부에서 [[속성|attr]]과 [[메서드|method]]에 접근할 수 있는 범위를 정하는 규칙",
+      notes: ["주로 [[공개|public]]·[[보호|protected]]·[[비공개|private]] 세 단계로 나눔",
+              "py:python은 [[예약어|kw]] 대신 이름 앞 밑줄 개수로 표시함"] },
+    { id: "public", ko: "공개", en: "Public", c: "plain", r: 41, col: 2, cd: "owner",
+      def: "클래스 안팎 어디서든 자유롭게 접근할 수 있는 접근 수준",
+      notes: ["py:python에서는 밑줄 없이 지은 이름이 모두 공개임"] },
+    { id: "protected", ko: "보호", en: "Protected", c: "plain", r: 42, col: 2, cd: "_balance",
+      def: "그 클래스와 [[자식 클래스|child]] 안에서만 사용하도록 정한 접근 수준",
+      notes: ["py:python에서는 이름 앞 밑줄 하나(`_`)로 '내부용'이라는 뜻만 알리며 실제 접근은 막지 않음"] },
+    { id: "private", ko: "비공개", en: "Private", c: "plain", r: 43, col: 2, cd: "__balance",
+      def: "그 클래스 내부에서만 접근할 수 있도록 제한한 접근 수준",
+      notes: ["py:python에서는 이름 앞에 밑줄 둘(`__`)을 붙이며, [[네임 맹글링|mangle]]으로 이름이 바뀌어 외부에서 원래 이름으로는 접근되지 않음"] },
+    { id: "mangle", ko: "네임 맹글링", en: "Name mangling", c: "plain", r: 44, col: 2, ind: 1, cd: "_Account__balance", defPy: true,
+      def: "클래스 안의 `__이름`을 `_클래스명__이름`으로 자동으로 바꾸어, 외부나 [[자식 클래스|child]]에서 같은 이름과 충돌하거나 실수로 접근하는 것을 막는 python의 이름 변환",
+      notes: ["py:완전한 차단이 아니라 이름만 바꾸는 것이라 `_클래스명__이름`으로는 여전히 접근할 수 있음"] },
+    { id: "getset", ko: "게터·세터", en: "Getter/Setter", c: "def", r: 45, col: 1, ind: 2, cd: "get_balance()",
+      def: "[[속성|attr]] 값을 읽어 주는 [[메서드|method]](게터)와 검사한 뒤 바꿔 주는 메서드(세터)",
+      notes: ["속성에 직접 접근하지 않고 이 메서드를 거치게 하여 [[캡슐화|encap]]를 지킴"] },
+    { id: "prop", ko: "프로퍼티", en: "Property", c: "property", r: 45, col: 2, cd: "@property",
+      def: "[[게터·세터|getset]]를 [[속성|attr]]처럼 점(`.`)으로 읽고 쓰게 만들어 주는 기능",
+      notes: ["py:python에서는 `@property`와 `@이름.setter` [[데코레이터|deco]]로 정의하며, 값을 읽고 쓸 때 검사나 계산을 끼워 넣을 수 있음"] },
+    { id: "inherit", ko: "상속", en: "Inheritance", c: "plain", r: 46, col: 1, ind: 1,
+      def: "기존 [[클래스|cls]]의 [[속성|attr]]과 [[메서드|method]]를 물려받아 확장하거나 고친 새 클래스를 정의하는 기능",
+      notes: ["[[is-a 관계|isa]]일 때만 씀",
+              "py:python의 모든 클래스는 `object`를 상속하며, `isinstance(객체, 클래스)`·`issubclass(자식, 부모)`로 관계를 확인함"] },
+    { id: "multi", ko: "다중 상속", en: "Multiple inheritance", c: "plain", r: 46, col: 2, cd: "class C(A, B)",
+      def: "하나의 [[자식 클래스|child]]가 둘 이상의 [[부모 클래스|parent]]를 [[상속|inherit]]받는 것",
+      notes: ["py:python에서는 부모들에 같은 이름의 메서드가 있으면 [[MRO|mro]] 순서대로 찾아 먼저 나온 것을 실행함"] },
+    { id: "parent", ko: "부모 클래스", en: "Parent class", c: "keyword", r: 47, col: 1, ind: 2,
+      def: "[[상속|inherit]]에서 [[속성|attr]]과 [[메서드|method]]를 물려주는 쪽의 [[클래스|cls]]",
+      notes: ["슈퍼클래스(superclass)·기반 클래스(base class)라고도 부름"] },
+    { id: "mro", ko: "메서드 탐색 순서", en: "MRO", c: "plain", r: 47, col: 2, ind: 1, cd: "C.__mro__",
+      def: "[[메서드|method]]나 [[속성|attr]]을 찾을 때 [[자식 클래스|child]]부터 [[부모 클래스|parent]]들까지 차례로 확인하는 정해진 순서",
+      notes: ["py:Method Resolution Order의 줄임말로, `클래스명.__mro__`로 확인하며 [[다중 상속|multi]]과 [[`super()`|super]]의 동작을 결정함"] },
+    { id: "child", ko: "자식 클래스", en: "Child class", c: "keyword", r: 48, col: 1, ind: 2, cd: "class B(A)",
+      def: "[[부모 클래스|parent]]를 [[상속|inherit]]받아 정의한 [[클래스|cls]]",
+      notes: ["서브클래스(subclass)·파생 클래스(derived class)라고도 부름",
+              "py:python에서는 `class 자식(부모):`처럼 괄호 안에 부모를 적음"] },
+    { id: "override", ko: "오버라이딩", en: "Overriding", c: "plain", r: 49, col: 1, ind: 2,
+      def: "[[부모 클래스|parent]]에게 물려받은 [[메서드|method]]를 [[자식 클래스|child]]에서 같은 이름으로 다시 정의해 동작을 바꾸는 것",
+      notes: ["메서드 재정의라고도 하며, 자식 객체에서 호출하면 자식 쪽 메서드가 실행됨"] },
+    { id: "super", ko: "super()", code: true, c: "plain", r: 50, col: 1, ind: 2, defPy: true,
+      def: "[[자식 클래스|child]] 안에서 [[부모 클래스|parent]]의 [[메서드|method]]를 [[호출|call]]할 때 쓰는 python [[내장 함수|builtin]]",
+      notes: ["py:자식의 [[생성자|ctor]]에서 `super().__init__(...)`으로 부모의 초기화를 이어서 실행할 때 주로 씀",
+              "py:정확히는 [[MRO|mro]]에서 다음 순서의 클래스를 찾아 감"] },
+    { id: "poly", ko: "다형성", en: "Polymorphism", c: "plain", r: 51, col: 1, ind: 1,
+      def: "같은 이름의 [[메서드|method]]를 [[호출|call]]해도 객체의 [[클래스|cls]]에 따라 서로 다른 동작이 실행되는 성질",
+      notes: ["주로 [[상속|inherit]]과 [[오버라이딩|override]]으로 구현함",
+              "호출하는 쪽은 객체의 구체적인 클래스를 몰라도 됨"] },
+    { id: "overload", ko: "오버로딩", en: "Overloading", c: "plain", r: 51, col: 2,
+      def: "같은 이름의 [[메서드|method]]를 [[매개변수|param]]의 개수나 [[자료형|type]]을 달리하여 여러 개 정의하는 것",
+      notes: ["py:python은 지원하지 않아 같은 이름으로 다시 정의하면 마지막 정의만 남으며, 기본값 매개변수나 `*args`로 대신함"] },
+    { id: "opover", ko: "연산자 오버로딩", en: "Operator overloading", c: "plain", r: 51, col: 3, cd: "__add__",
+      def: "`+`·`==`처럼 이미 있는 [[연산자|op]]가 사용자가 정의한 [[클래스|cls]]의 객체에도 동작하도록 그 의미를 새로 정의하는 것",
+      notes: ["연산자 중복이라고도 부름",
+              "py:python에서는 `__add__`·`__eq__` 같은 [[특수 메서드|special]]를 정의해서 구현함"] },
+    { id: "dynbind", ko: "동적 바인딩", en: "Dynamic binding", c: "plain", r: 52, col: 1, ind: 2,
+      def: "[[호출|call]]할 [[메서드|method]]를 코드를 작성할 때가 아니라 실행 중에 객체의 실제 [[클래스|cls]]를 보고 정하는 방식",
+      notes: ["동적 디스패치·늦은 바인딩이라고도 하며, [[다형성|poly]]이 동작하는 원리임"] },
+    { id: "duck", ko: "덕 타이핑", en: "Duck typing", c: "plain", r: 53, col: 1, ind: 2,
+      def: "객체의 [[자료형|type]]보다 필요한 [[메서드|method]]나 [[속성|attr]]을 갖추었는지로 사용 가능 여부를 판단하는 방식",
+      notes: ["'오리처럼 걷고 꽥꽥거리면 오리'라는 뜻임",
+              "py:python은 [[상속|inherit]] 관계가 없어도 같은 메서드만 있으면 [[다형성|poly]]이 성립함"] },
+
+    /* 5 · 객체·클래스 사이의 관계 */
+    { id: "msg", ko: "메시지", en: "Message", c: "plain", r: 55, col: 1,
+      def: "한 [[객체|obj]]가 다른 객체에게 특정 [[메서드|method]]를 실행해 달라고 보내는 요청",
+      notes: ["객체들은 메시지를 주고받으며 협력함",
+              "py:python에서는 메서드 [[호출|call]]로 표현함"] },
+    { id: "isa", ko: "is-a 관계", en: "Is-a relationship", c: "plain", r: 56, col: 1,
+      def: "'A는 B의 한 종류이다'가 성립하는 두 [[클래스|cls]] 사이의 관계",
+      notes: ["[[상속|inherit]]으로 표현하며, '개는 동물이다'처럼 문장이 성립해야 함", "UML 클래스 다이어그램에서는 일반화(generalization)라고 부름"] },
+    { id: "hasa", ko: "has-a 관계", en: "Has-a relationship", c: "plain", r: 57, col: 1,
+      def: "'A가 B를 가지고 있다'가 성립하는 두 [[클래스|cls]] 사이의 관계",
+      notes: ["[[구성|compo]]이나 [[집약|aggr]]으로 표현하며, '캐릭터는 무기를 가진다'처럼 상속이 아니라 속성으로 가짐"] },
+    { id: "compo", ko: "구성", en: "Composition", c: "plain", r: 57, col: 2,
+      def: "[[has-a 관계|hasa]] 가운데, 다른 [[클래스|cls]]의 [[객체|obj]]를 직접 만들어 [[속성|attr]]으로 가져 전체와 함께 생기고 사라지는 강한 관계",
+      notes: ["합성이라고도 하며, 넓은 뜻으로는 has-a 관계 전체를 객체 합성(composition)이라 부르기도 함",
+              "바꾸기 쉬워 '상속보다 구성'이 설계 원칙으로 자주 권장됨"] },
+    { id: "deleg", ko: "위임", en: "Delegation", c: "plain", r: 58, col: 2, ind: 1,
+      def: "객체가 받은 요청을 자신이 가진 다른 [[객체|obj]]에게 넘겨 처리하게 하는 것",
+      notes: ["[[구성|compo]]으로 가진 객체의 [[메서드|method]]를 대신 [[호출|call]]하는 방식으로 구현함"] },
+    { id: "aggr", ko: "집약", en: "Aggregation", c: "plain", r: 59, col: 2,
+      def: "[[has-a 관계|hasa]] 가운데, 바깥에서 만든 [[객체|obj]]를 받아 [[속성|attr]]으로 가져 서로 따로 생기고 사라질 수 있는 느슨한 관계",
+      notes: ["[[구성|compo]]보다 결합이 약하며, 전체 객체가 사라져도 가져온 객체는 남을 수 있음"] }
+  ];
+
+  // 오른쪽 실선 = 포함 (상위 → 하위 · 종류)
+  const INC = [
+    ["obj", "inst"], ["attr", "ivar"], ["attr", "cvar"],
+    ["method", "imeth"], ["method", "cmeth"], ["method", "smeth"], ["method", "special"], ["method", "abmeth"],
+    ["special", "ctor"], ["special", "dtor"], ["cls", "abcls"], ["cls", "concrete"],
+    ["var", "local"], ["local", "param"], ["param", "self"], ["param", "clsp"],
+    ["func", "builtin"], ["func", "deco"], ["call", "inststz"],
+    ["access", "public"], ["access", "protected"], ["access", "private"], ["getset", "prop"],
+    ["inherit", "multi"], ["poly", "overload"], ["overload", "opover"],
+    ["hasa", "compo"], ["hasa", "aggr"]
+  ];
+  // 아래 실선 + 화살표 = 구성 요소·수단 → 상위
+  const COMP = [
+    ["identity", "obj"], ["type", "obj"], ["attr", "obj"], ["method", "obj"],
+    ["ident", "var"], ["ref", "var"], ["sig", "func"], ["ret", "func"], ["arg", "call"], ["index", "indexing"], ["data", "prog"], ["module", "prog"],
+    ["abst", "oop"], ["encap", "oop"], ["inherit", "oop"], ["poly", "oop"],
+    ["iface", "abst"], ["impl", "abst"], ["hiding", "encap"], ["access", "encap"], ["getset", "encap"], ["mangle", "private"],
+    ["parent", "inherit"], ["child", "inherit"], ["override", "inherit"], ["super", "inherit"], ["mro", "multi"],
+    ["dynbind", "poly"], ["duck", "poly"], ["deleg", "compo"]
+  ];
+  // 점선 = 그 밖의 관계 (네 번째 값 true = 혼동 주의)
+  const REL = [
+    ["cls", "inst", "인스턴스화로 생성"], ["cls", "method", "안에 정의"], ["cls", "type", "python에서 같은 개념"],
+    ["ctor", "attr", "초깃값 설정"], ["dtor", "obj", "소멸 직전 실행"], ["self", "inst", "자기 자신을 가리킴"],
+    ["method", "func", "클래스 안의 함수"], ["attr", "state", "값들의 조합"], ["attr", "var", "객체에 붙은 변수"],
+    ["cvar", "inst", "모든 인스턴스가 공유"], ["imeth", "self", "첫 매개변수"], ["cmeth", "clsp", "첫 매개변수"],
+    ["cmeth", "cvar", "주로 다룸"], ["smeth", "func", "클래스 안의 일반 함수"],
+    ["ref", "obj", "가리킴"], ["param", "func", "정의부 괄호 안 선언"], ["arg", "param", "참조 전달"],
+    ["call", "func", "실행 요청"], ["ret", "call", "결과로 돌아옴"], ["inststz", "ctor", "자동 실행"],
+    ["local", "scope", "함수 안으로 한정"], ["kw", "ident", "식별자로 못 씀"], ["super", "builtin", "내장 함수의 하나"],
+    ["assign", "ref", "식별자와 객체 연결"], ["obj", "mem", "할당되어 자리함"], ["alloc", "mem", "공간 확보"],
+    ["obj", "data", "담음"], ["prog", "mem", "실행하면 올라감"], ["oop", "prog", "프로그램을 짜는 방식"],
+    ["abst", "cls", "클래스 설계가 곧 추상화"], ["iface", "sig", "시그니처만 모음"], ["iface", "abcls", "python에서의 표현"],
+    ["impl", "iface", "약속을 실제 코드로"], ["concrete", "abcls", "추상 메서드를 모두 구현"],
+    ["abcls", "abmeth", "하나 이상 가짐"], ["abcls", "inst", "직접 생성 불가"], ["abmeth", "override", "반드시 재정의"],
+    ["encap", "cls", "속성·메서드를 하나로 묶음"], ["access", "hiding", "은닉을 지키는 수단"], ["prop", "deco", "`@property`로 정의"],
+    ["opover", "special", "특수 메서드로 구현"], ["opover", "op", "연산자 의미를 새로 정의"], ["child", "parent", "물려받음"],
+    ["inherit", "isa", "is-a를 코드로 표현"], ["override", "poly", "다형성의 주된 수단"], ["dynbind", "override", "실행 중 선택"],
+    ["super", "mro", "다음 순서 클래스 탐색"], ["super", "ctor", "부모 `__init__` 호출"],
+    ["duck", "type", "자료형 대신 메서드로 판단"], ["compo", "inherit", "상속의 대안"], ["msg", "call", "python에서는 호출"],
+    ["interp", "prog", "코드를 읽어 실행"], ["module", "ns", "자기 네임스페이스를 가짐"],
+    ["assign", "binding", "이름을 객체에 연결"], ["dynbind", "binding", "실행 중 정해지는 바인딩"],
+    ["scope", "ns", "이름을 찾는 범위"], ["deco", "sugar", "`@`는 문법적 설탕"], ["opover", "sugar", "`+` → `__add__`"],
+    ["indexing", "sugar", "`a[i]` → `__getitem__`"], ["indexing", "special", "`__getitem__` 호출"],
+    ["identity", "ident", "혼동 주의: 정체성 ≠ 이름", true],
+    ["self", "kw", "혼동 주의: 예약어 아님", true],
+    ["assign", "op", "혼동 주의: `=`는 연산자 아님", true],
+    ["assign", "alloc", "혼동 주의: 둘 다 '할당'", true],
+    ["local", "attr", "혼동 주의: 사라짐 ↔ 유지", true],
+    ["abst", "encap", "혼동 주의: 드러낼 것 ↔ 감출 것", true],
+    ["override", "overload", "혼동 주의: 재정의 ↔ 여러 개 정의", true],
+    ["isa", "hasa", "혼동 주의: ~이다 ↔ ~를 가진다", true],
+    ["compo", "aggr", "혼동 주의: 함께 사라짐 ↔ 따로 남음", true]
+  ];
+  // 구조·표시 수정 내역
+  const STRUCT = [
+    ["식별자 ─ 변수를 포함 관계(실선 오른쪽)로 연결", "식별자는 변수를 이루는 이름이므로 변수의 구성 요소(아래)로 이동"],
+    ["변수 아래에 매개변수·지역변수를 나란히 둠", "매개변수는 지역변수의 한 종류이므로 변수 ⊃ 지역변수 ⊃ 매개변수 ⊃ self로 정리"],
+    ["참조를 따로 떨어진 항목으로 둠", "변수는 식별자(이름)와 참조(가리킴)로 이루어지므로 참조를 변수의 구성 요소로 이동"],
+    ["객체의 구성 요소: 속성·메서드", "python 데이터 모델(모든 객체는 정체성·자료형·값을 가짐)에 맞춰 정체성·자료형 추가"],
+    ["인스턴스 정의의 '생성(= 생성자)' 밑줄", "생성(만들어짐)과 생성자(초기화 메서드)는 다른 말이므로 삭제"],
+    ["소멸자 ─ 메모리 관계선", "소멸자는 객체가 사라지기 직전 실행되므로 객체로 연결"],
+    ["`self`를 키워드 색으로 표시", "`self`는 예약어가 아닌 관례적 이름이며 JupyterLab 4에서도 색이 없으므로 흰색"],
+    ["has-a 관계 아래 구성을 수단(아래 화살표)으로 둠", "UML 기준으로 has-a의 두 종류인 구성(강한 관계)·집약(약한 관계)으로 정리"],
+    ["정의 문장에 python에서만 맞는 내용이 섞임", "정의는 컴퓨터과학 공통 뜻으로 두고, python에서만 맞는 내용은 ※ 문장으로 옮겨 기울임으로 표시"],
+    ["VS Code 계열 색", "JupyterLab 4 다크 테마 색 (설치된 4.6.5 CSS와 같은 값)"]
+  ];
+
+  const by = {};
+  T.forEach((t) => { by[t.id] = t; });
+  const colorCls = (t) => (t.c === "plain" ? "k-plain" : "cm-" + t.c);
+  // s: 구획을 직접 지정할 때 (배치 규칙 9), 없으면 행 번호로 구획 결정
+  const secOf = (t) => (t.s ? SECTIONS[t.s - 1] : SECTIONS.filter((s) => s.r < t.r).pop());
+  const stripTicks = (s) => s.replace(/^`|`$/g, "");
+  const koDisp = (t) => (t.code ? "`" + t.ko + "`" : t.ko);
+
+  // 정의 문장: [[밑줄 표현|id]] → 흰색 물결 밑줄 + (= 용어), `코드` → 코드 글꼴 + 백틱 그대로
+  const codeSpan = (s) => (/^`[^`]+`$/.test(s)
+    ? `<code class="ic"><span class="bt">\`</span>${hl(s.slice(1, -1))}<span class="bt">\`</span></code>`
+    : esc(s));
+  const codeOnly = (s) => s.split(/(`[^`]+`)/).map(codeSpan).join("");
+  // 자동 밑줄: 문장마다 다른 용어 이름이 처음 나오는 곳에 밑줄
+  // (자기 자신, 따옴표 안, 백틱 안, 이미 밑줄 친 용어는 제외. '구성'은 일반 낱말로도 쓰여 제외)
+  const AUTO = T.filter((t) => !t.code && t.id !== "compo").map((t) => [t.ko, t.id]).sort((a, b) => b[0].length - a[0].length);
+  function autoLink(text, selfId, used) {
+    let out = "", i = 0, quoted = false;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "'") { quoted = !quoted; out += esc(ch); i++; continue; }
+      let hit = null;
+      if (!quoted && !/[가-힣A-Za-z]/.test(text[i - 1] || " ")) {
+        for (const [name, id] of AUTO) {
+          if (text.startsWith(name, i)) { hit = [name, id]; break; }
+        }
+        if (hit && hit[0] === "객체" && text.startsWith("지향", i + 2)) hit = null;
+      }
+      if (!hit) { out += esc(ch); i++; continue; }
+      const [name, id] = hit;
+      if (id !== selfId && !used.has(id)) {
+        used.add(id);
+        out += `<span class="lk" data-go="${id}" tabindex="0" role="link">${esc(name)}</span>`;
+      } else out += esc(name);
+      i += name.length;
+    }
+    return out;
+  }
+  function linkify(s, selfId) {
+    const used = new Set([...s.matchAll(/\|(\w+)\]\]/g)].map((m) => m[1]));
+    return s.split(/(\[\[[^\]]+\]\]|`[^`]+`)/).map((part) => {
+      const m = part.match(/^\[\[(.+)\|(\w+)\]\]$/);
+      if (m) {
+        const t = by[m[2]];
+        const small = stripTicks(m[1]) === t.ko ? "" : `<span class="gl">(= ${codeSpan(koDisp(t))})</span>`;
+        return `<span class="lk" data-go="${t.id}" tabindex="0" role="link">${codeSpan(m[1])}</span>${small}`;
+      }
+      if (/^`[^`]+`$/.test(part)) return codeSpan(part);
+      return selfId ? autoLink(part, selfId, used) : esc(part);
+    }).join("");
+  }
+  const plain = (s) => s.replace(/\[\[([^|\]]+)\|\w+\]\]/g, "$1");
+  const isPy = (n) => n.startsWith("py:");
+  const noteText = (n) => (isPy(n) ? n.slice(3) : n);
+  // 정의는 # 로, 보충 문장은 ※ 로 시작, python에서만 해당되는 문장은 기울임
+  const defHTML = (t) => `<div class="def${t.defPy ? " py" : ""}"><span class="hash">#</span> ${linkify(t.def, t.id)}</div>`;
+  const notesHTML = (t) => (t.notes || []).map((n) =>
+    `<div class="nt${isPy(n) ? " py" : ""}"><span class="mark">※</span>${linkify(noteText(n), t.id)}</div>`).join("");
+  // 원어는 일반 글꼴로 괄호까지 한국어와 같은 색, python 코드 표현은 백틱 + 코드 글꼴
+  const nameHTML = (t) => (t.code
+    ? `<b class="k-plain cname">\`${esc(t.ko)}\`</b>`
+    : `<b class="${colorCls(t)}">${esc(t.ko)}<span class="en">(${esc(t.en)})</span></b>`) +
+    (t.math ? `<span class="mt">(${esc(t.math)})</span>` : "");
+  const L = (id, text) => `<span class="lk" data-go="${id}" tabindex="0" role="link">${esc(text)}</span>`;
+
+  /* ---------- 선 범례 ---------- */
+  const lineSvg = (kind) => {
+    if (kind === "inc") return '<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="var(--line)" stroke-width="1.6"/></svg>';
+    if (kind === "comp") return '<svg width="34" height="16" aria-hidden="true"><path d="M2 14 H24 V5" fill="none" stroke="var(--line)" stroke-width="1.6"/><path d="M20 6 L24 0 L28 6 z" fill="var(--line)"/></svg>';
+    const col = kind === "warn" ? "var(--jp-warn-color1)" : "var(--text)";
+    return `<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/></svg>`;
+  };
+  document.getElementById("lines").innerHTML = [
+    `<span>${lineSvg("inc")}오른쪽 실선: 포함 (하위 집합·종류)</span>`,
+    `<span>${lineSvg("comp")}아래 실선 + 화살표: 구성 요소·수단 → 상위</span>`,
+    `<span>${lineSvg("rel")}점선: 그 밖의 관계</span>`,
+    `<span>${lineSvg("warn")}주황 점선: 혼동 주의</span>`,
+    `<span><i class="pyl">기울인 주황 ※ 문장</i>: python에서만 해당</span>`,
+    `<span style="color: var(--jp-ui-font-color2)">회색 ※ 문장: 보충 설명</span>`
+  ].join("");
+
+  /* ---------- 색 읽는 법 셀 ---------- */
+  document.getElementById("sample").innerHTML = hl(
+    "class 일차함수:\n" +
+    "    def __init__(self, a, b):\n" +
+    "        self._a = a\n" +
+    "        self._b = b\n\n" +
+    "    @property\n" +
+    "    def a(self):\n" +
+    "        return self._a\n\n" +
+    "    def 값(self, x):\n" +
+    "        return self._a * x + self._b\n\n" +
+    "class 비례함수(일차함수):\n" +
+    "    def __init__(self, a):\n" +
+    "        super().__init__(a, 0)\n\n" +
+    "f1 = 일차함수(2, 1)\n" +
+    "f1.값(3)  # 7");
+  document.getElementById("keys").innerHTML = [
+    `<div>${chip("class")}${chip("return")}<span>${L("kw", "예약어")}(keyword) → <b class="cm-keyword">예약어 · 클래스(부모·자식·추상·구체 포함) · 반환값</b></span></div>`,
+    `<div>${chip("def 값")}<span>정의되는 ${L("func", "함수")}(function)·메서드 이름 → <b class="cm-def">함수 · 메서드(인스턴스·클래스·정적·특수·추상) · 생성자 · 소멸자 · 게터·세터</b></span></div>`,
+    `<div>${chip("self.a")}<span>${codeOnly("점(`.`) 뒤 이름")} → <b class="cm-property">속성 · 인스턴스·클래스 변수 · 프로퍼티</b></span></div>`,
+    `<div>${chip("@property")}<span>${codeOnly("데코레이터(`@`와 뒤 이름 전체)")} → <b class="cm-meta">데코레이터</b></span></div>`,
+    `<div>${chip("x = 5")}${chip("+")}<span>${L("op", "연산자")}(operator) 기호 → <b class="cm-operator">연산자 · 대입</b></span></div>`,
+    `<div>${chip("# 정의")}<span>주석 → 정의 문장 전체 (밑줄 친 다른 용어만 흰색)</span></div>`,
+    `<div class="note">${codeOnly("`self`, `cls`, `super`, `id`, `type`, 변수 이름처럼 다크 테마에서 색이 없는 이름은 흰색 → 나머지 용어도 흰색")}</div>`
+  ].join("");
+
+  /* ---------- 계층도 ---------- */
+  const board = document.getElementById("board"), svg = document.getElementById("links"), tip = document.getElementById("tip");
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let active = null, pinned = null;
+  let drag = null, dragged = false, skipClick = false;   // 설명 박스 끌기 상태
+  // 구획 배치 (SECTIONS 순서 번호): 왼쪽 1·5·4, 오른쪽 2·3. 구획 이름은 계층도에 쓰지 않음
+  const LAYOUT = [[1, 5, 4], [2, 3]];
+  const blkOf = {};
+  LAYOUT.forEach((list, p) => {
+    const pan = document.createElement("div");
+    pan.className = "panel";
+    board.appendChild(pan);
+    list.forEach((n) => {
+      const b = document.createElement("div");
+      b.className = "blk";
+      b.dataset.p = p;
+      pan.appendChild(b);
+      blkOf[n] = b;
+    });
+  });
+  function togglePin(id) {
+    if (pinned === id) { pinned = null; hide(); } else { pinned = id; show(id); }
+  }
+  T.forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "t" + (t.ind ? " ind" + t.ind : "");
+    const sec = secOf(t);
+    t.blk = blkOf[SECTIONS.indexOf(sec) + 1];
+    d.style.gridRow = t.lr || (t.r - sec.r);
+    d.style.gridColumn = t.col;
+    d.tabIndex = 0;
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-label", t.code ? t.ko : `${t.ko}(${t.en})`);
+    d.innerHTML = nameHTML(t) + (t.cd ? chip(t.cd) : "");
+    t.el = d;
+    t.blk.appendChild(d);
+    d.addEventListener("mouseenter", () => { if (!pinned) show(t.id); });
+    d.addEventListener("mouseleave", () => { if (!pinned) hide(); });
+    d.addEventListener("click", (e) => { e.stopPropagation(); togglePin(t.id); });
+    d.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePin(t.id); }
+    });
+  });
+
+  /* ---------- 계층별 너비 맞추기: 같은 열·같은 들여쓰기 단계의 칸은 그 단계에서 가장 긴 칸의 너비로,
+                열 사이 간격은 모두 같게 ---------- */
+  const IND = 46, GAP = 48, PAD = 24;
+  function equalize() {
+    T.forEach((t) => { t.el.style.width = ""; });
+    // 같은 열(왼쪽·오른쪽 구획 열)·같은 칸 열·같은 들여쓰기 단계끼리 너비를 맞춤
+    const groups = {};
+    T.forEach((t) => { const k = t.blk.dataset.p + "-" + t.col + "-" + (t.ind || 0); (groups[k] = groups[k] || []).push(t); });
+    const ext = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
+    Object.values(groups).forEach((list) => {
+      const w = Math.ceil(Math.max(...list.map((t) => t.el.getBoundingClientRect().width)));
+      list.forEach((t) => { t.el.style.width = w + "px"; });
+      const p = +list[0].blk.dataset.p, c = list[0].col;
+      ext[p][c] = Math.max(ext[p][c], (list[0].ind || 0) * IND + w);
+    });
+    board.querySelectorAll(".blk").forEach((b) => {
+      const e = ext[+b.dataset.p];
+      let last = 4;
+      while (last > 1 && !e[last]) last--;
+      b.style.gridTemplateColumns = [1, 2, 3, 4].slice(0, last).map((c) => Math.max(e[c], 40) + "px").join(" ");
+      b.style.columnGap = GAP + "px";
+    });
+  }
+
+  /* ---------- 선 (단어 칸과 글자보다 앞에 그림) ---------- */
+  const mctx = document.createElement("canvas").getContext("2d");
+  mctx.font = '600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif';
+  const relEls = [], lineEls = [];
+  function box(id) {
+    const b = board.getBoundingClientRect(), r = by[id].el.getBoundingClientRect();
+    return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top, my: (r.top + r.bottom) / 2 - b.top };
+  }
+  function mk(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  // 관계선 이름 속 `코드`도 설명 박스와 같은 문법 색
+  function labelSpans(tx, label) {
+    const add = (text, cls) => { if (!text) return; const ts = mk("tspan", cls ? { class: cls } : {}, tx); ts.textContent = text; };
+    label.split(/(`[^`]+`)/).forEach((part) => {
+      if (!/^`[^`]+`$/.test(part)) { add(part, ""); return; }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = hl(part.slice(1, -1));
+      add("`", "code");
+      tmp.childNodes.forEach((nd) => add(nd.textContent, ((nd.className || "") + " code").trim()));
+      add("`", "code");
+    });
+  }
+  function draw() {
+    svg.innerHTML =
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>' +
+      '<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahr" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+    relEls.length = 0;
+    lineEls.length = 0;
+    const nodeBoxes = T.map((t) => box(t.id)), placed = [];
+    const hits = (q, list) => list.filter((o) => q.l < o.r && q.r > o.l && q.t < o.b && q.b > o.t).length;
+    INC.forEach(([a, b]) => {
+      const A = box(a), B = box(b);
+      let d;
+      if (Math.abs(A.my - B.my) < 2) d = `M${A.r},${A.my} H${B.l}`;
+      else {
+        let x = Math.min(A.r + 22, B.l - 12);
+        if (x < A.r + 6) x = A.r + 6;
+        d = `M${A.r},${A.my} H${x} V${B.my} H${B.l}`;
+      }
+      lineEls.push({ a, b, p: mk("path", { d, class: "inc" }) });
+    });
+    COMP.forEach(([c, p]) => {
+      const C = box(c), P = box(p), x = P.l + 20;
+      lineEls.push({ a: c, b: p, p: mk("path", { d: `M${C.l},${C.my} H${x} V${P.b + 1}`, class: "comp", "marker-end": "url(#ah)" }) });
+    });
+    REL.forEach(([a, b, label, warn]) => {
+      const A = box(a), B = box(b);
+      let p0, p1, c1, c2;
+      if (B.r < A.l - 10) {
+        const k = Math.max(40, (A.l - B.r) / 2);
+        p0 = [A.l, A.my]; p1 = [B.r, B.my]; c1 = [A.l - k, A.my]; c2 = [B.r + k, B.my];
+      } else if (A.r < B.l - 10) {
+        const k = Math.max(40, (B.l - A.r) / 2);
+        p0 = [A.r, A.my]; p1 = [B.l, B.my]; c1 = [A.r + k, A.my]; c2 = [B.l - k, B.my];
+      } else {
+        const x = Math.max(A.r, B.r) + 50 + Math.abs(A.my - B.my) * 0.42;
+        p0 = [A.r, A.my]; p1 = [B.r, B.my]; c1 = [x, A.my]; c2 = [x, B.my];
+      }
+      const d = `M${p0} C${c1} ${c2} ${p1}`;
+      const cs = mk("path", { d, class: "case" });
+      const attrs = { d, class: "rel" + (warn ? " warn" : "") };
+      if (!warn) attrs["marker-end"] = "url(#ahr)";
+      const e = mk("path", attrs);
+      // 선 이름: 곡선을 따라가며 단어 칸·다른 선 이름과 겹치지 않는 자리
+      const w = Math.ceil(mctx.measureText(label).width) + 8 + (label.includes("`") ? 14 : 0);
+      const at = (s) => {
+        const u = 1 - s;
+        return [u * u * u * p0[0] + 3 * u * u * s * c1[0] + 3 * u * s * s * c2[0] + s * s * s * p1[0],
+                u * u * u * p0[1] + 3 * u * u * s * c1[1] + 3 * u * s * s * c2[1] + s * s * s * p1[1]];
+      };
+      let best = null;
+      for (const s of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
+        const [x, y] = at(s);
+        const q = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - 11, b: y + 11 };
+        const n = hits(q, nodeBoxes) * 2 + hits(q, placed);
+        if (!best || n < best.n) best = { x, y, n, q };
+        if (n === 0) break;
+      }
+      placed.push(best.q);
+      // python에서만 해당되는 관계(이름에 python·코드가 있거나 python 전용 용어에 닿음)는 기울인 주황
+      const py = /python|`/.test(label) || !!by[a].defPy || !!by[b].defPy;
+      const g = mk("g", { class: "rl" + (warn ? " warn" : "") + (py ? " py" : ""), transform: `translate(${best.x},${best.y})` });
+      mk("rect", { x: -w / 2, y: -9, width: w, height: 18, rx: 2 }, g);
+      const tx = mk("text", { x: 0, y: 1 }, g);
+      labelSpans(tx, label);
+      relEls.push({ a, b, cs, e, g, q: best.q });
+    });
+    paintRel();
+  }
+  // 관계선은 커서를 올리거나 고정한 단어의 것만 보임
+  // 초점 효과: 이 단어와 실선·점선으로 직접 이어진 단어·선만 그대로, 나머지는 흐리게
+  function paintRel() {
+    const touch = (a, b) => !!active && (a === active || b === active);
+    const rel = new Set(active ? [active] : []);
+    relEls.concat(lineEls).forEach(({ a, b }) => { if (touch(a, b)) { rel.add(a); rel.add(b); } });
+    board.classList.toggle("focus", !!active);
+    T.forEach((t) => t.el.classList.toggle("rel", rel.has(t.id)));
+    lineEls.forEach(({ a, b, p }) => p.classList.toggle("on", touch(a, b)));
+    relEls.forEach(({ a, b, cs, e, g }) => {
+      const on = touch(a, b);
+      cs.classList.toggle("show", on);
+      e.classList.toggle("show", on);
+      g.classList.toggle("show", on);
+    });
+  }
+
+  /* ---------- 정의 말풍선 (단어·원어 줄 없이 정의부터) ---------- */
+  function show(id) {
+    // 사용자가 끌어서 옮긴 고정 박스는 스크롤·창 크기 변경 때도 그 자리에 둠
+    const keep = dragged && pinned === id && active === id;
+    if (!keep) dragged = false;
+    active = id;
+    T.forEach((t) => t.el.classList.toggle("on", t.id === id));
+    const t = by[id];
+    tip.innerHTML = `${defHTML(t)}${notesHTML(t)}` +
+      `<div class="hint">${pinned === id ? "고정됨 · 끌면 이동 · 누르거나 Esc로 닫기" : "누르면 고정 → 끌면 이동"}</div>`;
+    if (!keep) {
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+    }
+    tip.classList.add("show");
+    tip.classList.toggle("pin", pinned === id);
+    paintRel();
+    if (!keep) place(t);
+  }
+  // 말풍선 자리 (모든 용어 같은 규칙): 단어 칸 아래쪽 끝에서 10px 아래, 박스 왼쪽변을 칸 왼쪽변에 맞춤.
+  // 화면 밖으로 나가면 안쪽으로만 밀고, 다른 요소를 가려도 됨(맨 앞)
+  function place(t) {
+    const r = t.el.getBoundingClientRect(), w = tip.offsetWidth;
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const x = Math.max(8, Math.min(r.left, vw - w - 8));
+    tip.style.left = (x + window.scrollX) + "px";
+    tip.style.top = Math.max(0, r.bottom + 10 + window.scrollY) + "px";
+  }
+  function hide() {
+    active = null;
+    dragged = false;
+    drag = null;
+    tip.classList.remove("show", "pin", "dragging");
+    T.forEach((t) => t.el.classList.remove("on"));
+    paintRel();
+  }
+  function go(id) {
+    const t = by[id];
+    t.el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center", inline: "center" });
+    t.el.classList.add("flash");
+    setTimeout(() => t.el.classList.remove("flash"), 1200);
+    pinned = id;
+    setTimeout(() => { show(id); t.el.focus({ preventScroll: true }); }, reduce ? 0 : 380);
+  }
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) { e.stopPropagation(); go(g.dataset.go); return; }
+    if (!e.target.closest(".tip")) { pinned = null; hide(); }
+  });
+  /* ---------- 고정된 설명 박스: 4px 넘게 끌면 이동, 움직이지 않고 누르기만 하면 닫기 ----------
+     밑줄 단어 위에서 누르기만 하면 그 단어로 이동(기존 동작), 끌기로 끝나면 이동만 하고 단어로는 가지 않음 */
+  tip.addEventListener("pointerdown", (e) => {
+    if (!pinned || e.button !== 0) return;
+    const lk = e.target.closest("[data-go]");
+    skipClick = false;
+    drag = { x: e.clientX, y: e.clientY, l: parseFloat(tip.style.left) || 0, t: parseFloat(tip.style.top) || 0,
+             moving: false, link: lk ? lk.dataset.go : null };
+    tip.setPointerCapture(e.pointerId);
+    e.preventDefault();   // 끄는 동안 글자가 선택되지 않게
+  });
+  tip.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moving && Math.hypot(dx, dy) < 4) return;
+    drag.moving = true;
+    dragged = true;
+    tip.classList.add("dragging");
+    // 화면 밖으로 다 나가지 않게 박스 일부(왼쪽·오른쪽 40px, 위쪽 24px)는 화면에 남김
+    const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, w = tip.offsetWidth;
+    const l = Math.min(Math.max(drag.l + dx, window.scrollX + 40 - w), window.scrollX + vw - 40);
+    const t = Math.min(Math.max(drag.t + dy, window.scrollY), window.scrollY + vh - 24);
+    tip.style.left = l + "px";
+    tip.style.top = t + "px";
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const { moving, link } = drag;
+    drag = null;
+    tip.classList.remove("dragging");
+    if (e.type !== "pointerup") return;
+    skipClick = true;                       // 뒤따르는 click은 여기서 처리했으므로 무시
+    if (moving) return;                     // 끌기였으면 이동만
+    if (link) go(link);                     // 밑줄 단어를 누르기만 했으면 그 단어로 이동
+    else { pinned = null; hide(); }         // 박스를 누르기만 했으면 닫기
+  };
+  tip.addEventListener("pointerup", endDrag);
+  tip.addEventListener("pointercancel", endDrag);
+  tip.addEventListener("click", (e) => {
+    if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { pinned = null; hide(); return; }
+    const g = e.target.closest && e.target.closest("[data-go]");
+    if (g && e.key === "Enter") { e.preventDefault(); go(g.dataset.go); }
+  });
+
+  /* ---------- 오른쪽 위 단어 검색: 한글·원어(띄어쓰기·대소문자 무시)로 찾고, 고르면 그 칸으로 이동 ---------- */
+  const q = document.getElementById("q"), qres = document.getElementById("qres");
+  const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+  let hits = [], cur = 0;
+  function renderHits() {
+    const k = norm(q.value);
+    if (!k) { qres.hidden = true; return; }
+    hits = T.map((t) => {
+      const ko = norm(t.ko), en = norm(t.en);
+      const rank = ko.startsWith(k) || en.startsWith(k) ? 0 : (ko.includes(k) || en.includes(k)) ? 1 : -1;
+      return { t, rank };
+    }).filter((h) => h.rank >= 0).sort((a, b) => a.rank - b.rank || a.t.ko.length - b.t.ko.length).map((h) => h.t);
+    cur = 0;
+    qres.innerHTML = hits.length
+      ? hits.map((t, i) => `<li role="option" data-go="${t.id}" class="${i === cur ? "cur" : ""}">${nameHTML(t)}</li>`).join("")
+      : `<li class="empty">찾는 단어가 없음</li>`;
+    qres.hidden = false;
+  }
+  const pick = (id) => { qres.hidden = true; q.blur(); go(id); };
+  q.addEventListener("input", renderHits);
+  q.addEventListener("focus", renderHits);
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!hits.length) return;
+      e.preventDefault();
+      cur = (cur + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      [...qres.children].forEach((li, i) => li.classList.toggle("cur", i === cur));
+      qres.children[cur].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (hits[cur]) pick(hits[cur].id);
+    } else if (e.key === "Escape") {
+      q.value = ""; qres.hidden = true;
+    }
+  });
+  qres.addEventListener("click", () => { qres.hidden = true; });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) qres.hidden = true; });
+
+  /* ---------- 수정 내역 ---------- */
+  const fixes = document.getElementById("fixes");
+  T.filter((t) => t.orig).forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p>${nameHTML(t)}</p>` +
+      `<p><span class="lbl">처음</span><span class="cmt before"># ${esc(t.orig)}</span></p>` +
+      `<p><span class="lbl">수정</span><span class="cmt${t.defPy ? " py" : ""}"># ${codeOnly(plain(t.def))}</span></p>` +
+      `<p><span class="lbl">까닭</span>${esc(t.why)}</p>`;
+    fixes.appendChild(d);
+  });
+  STRUCT.forEach(([before, after]) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p><span class="lbl">처음</span><span class="before">${codeOnly(before)}</span></p><p><span class="lbl">수정</span>${codeOnly(after)}</p>`;
+    fixes.appendChild(d);
+  });
+
+  /* ---------- 위쪽·왼쪽 스크롤바: 계층도 상자와 같이 움직임 ---------- */
+  const sc = document.getElementById("scroll"), sbTop = document.getElementById("sbTop"), sbLeft = document.getElementById("sbLeft");
+  function syncBars() {
+    document.getElementById("sbTopIn").style.width = (sc.scrollWidth - sc.clientWidth + sbTop.clientWidth) + "px";
+    document.getElementById("sbLeftIn").style.height = (sc.scrollHeight - sc.clientHeight + sbLeft.clientHeight) + "px";
+    sbTop.scrollLeft = sc.scrollLeft;
+    sbLeft.scrollTop = sc.scrollTop;
+  }
+  sc.addEventListener("scroll", () => {
+    if (sbTop.scrollLeft !== sc.scrollLeft) sbTop.scrollLeft = sc.scrollLeft;
+    if (sbLeft.scrollTop !== sc.scrollTop) sbLeft.scrollTop = sc.scrollTop;
+  });
+  sbTop.addEventListener("scroll", () => { if (sc.scrollLeft !== sbTop.scrollLeft) sc.scrollLeft = sbTop.scrollLeft; });
+  sbLeft.addEventListener("scroll", () => { if (sc.scrollTop !== sbLeft.scrollTop) sc.scrollTop = sbLeft.scrollTop; });
+
+  const reposition = () => { if (active) show(active); };
+  sc.addEventListener("scroll", reposition);
+  window.addEventListener("resize", () => { draw(); syncBars(); reposition(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { equalize(); draw(); syncBars(); });
+  equalize();
+  syncBars();
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web API backend 용어 계층도(Python ver.)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 배치: 왼쪽 열 = 큰 개념, 들여쓰기 = 구성 요소(아래 화살표), 오른쪽 열 = 포함(종류)
+     색: 바탕·칸은 JupyterLab 4 다크 값, 문법 색은 다크 편집기 계열(GitHub Dark 값), 설명 박스는 어두운 유리 */
+  :root {
+    color-scheme: dark;
+    --jp-layout-color0: #111111;
+    --jp-layout-color1: #212121;
+    --jp-border-color1: #616161;
+    --jp-border-color2: #424242;
+    --jp-ui-font-color2: rgba(255, 255, 255, .54);
+    --jp-brand-color1: #2196f3;
+    --jp-brand-glow: rgba(33, 150, 243, .55);
+    --jp-error-color1: #f44336;
+    --jp-error-wash: rgba(244, 67, 54, .15);
+    --jp-warn-color1: #ff9800;
+    --jp-cell-inprompt-font-color: #307fc1;
+    --jp-ui-font-family: system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", helvetica, arial, "Malgun Gothic", sans-serif;
+    --jp-code-font-family: menlo, consolas, "DejaVu Sans Mono", "D2Coding", "Malgun Gothic", monospace;
+    --shadow: rgba(0, 0, 0, .55);
+    /* 문법 색: 다크 편집기 계열 (GitHub Dark 값. concept_hierarchy_writing_rules.md 7장) */
+    --cm-keyword: #79c0ff;   /* class def return … 굵게 (파랑) */
+    --cm-def: #d2a8ff;       /* def·class 바로 뒤에 정의되는 이름 (보라) */
+    --cm-property: #d2a8ff;  /* 점(.) 뒤 이름 (메서드 보라) */
+    --cm-operator: #e6edf3;  /* = + - * … 굵게 */
+    --cm-meta: #d2a8ff;      /* 데코레이터 @ */
+    --cm-number: #79c0ff;
+    --cm-string: #a5d6ff;
+    --cm-comment: #8b949e;   /* 주석 (회색) */
+    --cm-bracket: #e6edf3;
+    --text: #ffffff;
+    --line: #e0e0e0;
+    --hover-border: #9e9e9e;
+    --strike: rgba(64, 128, 128, .8);
+    --hint: #4d4d4d;         /* 말풍선 안내 문구: 말풍선 배경에 가까운 희미한 색 */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--jp-layout-color0); color: var(--text); font-family: var(--jp-ui-font-family); font-size: 14px; line-height: 1.6;
+         word-break: keep-all; overflow-wrap: break-word; }
+  code, pre { font-family: var(--jp-code-font-family); }
+  .wrap { max-width: none; margin: 0 auto; padding-block: 18px 48px;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font-size: 1.55rem; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; font-weight: 600; }
+  .sub { margin: 0 0 12px; color: var(--hint); }
+  ul.sub { padding-left: 1.2em; } ul.sub li { margin: 2px 0; }
+  .sub2 { margin: 0 0 10px; color: var(--hint); }
+
+  .lines { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+  .lines > span { display: inline-flex; gap: 8px; align-items: center; }
+  .lines svg { display: block; flex: none; }
+  #fixes, .cell { max-width: 1180px; }
+
+  /* 코드 셀 (색 읽는 법) */
+  .cell { display: grid; grid-template-columns: 56px minmax(0, 1fr); margin: 0 0 14px; }
+  .prompt { font-family: var(--jp-code-font-family); font-size: 13px; color: var(--jp-cell-inprompt-font-color); text-align: right; padding: 7px 8px 0 0; }
+  .editor { background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px;
+            display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 10px 32px; }
+  .editor > * { min-width: 0; }
+  .editor pre { margin: 0; font-size: 13px; line-height: 1.6; overflow-x: auto; color: var(--text); }
+  /* 대표 한 줄 트리 풀이: 코드 셀 하나 너비를 다 씀 */
+  .editor.one { grid-template-columns: minmax(0, 1fr); }
+  .tree .lk { text-underline-offset: 3px; }
+  .keys { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  .keys > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .keys code { font-size: 13px; }
+  .keys .note { color: var(--jp-ui-font-color2); font-size: 12px; }
+  @media (max-width: 760px) {
+    .editor { grid-template-columns: minmax(0, 1fr); }
+    .cell { grid-template-columns: minmax(0, 1fr); }
+    .prompt { text-align: left; padding: 0 0 2px; }
+  }
+
+  .cm-keyword { color: var(--cm-keyword); font-weight: 700; }
+  .cm-def { color: var(--cm-def); }
+  .cm-property { color: var(--cm-property); }
+  .cm-operator { color: var(--cm-operator); font-weight: 700; }
+  .cm-meta { color: var(--cm-meta); }
+  .cm-number { color: var(--cm-number); }
+  .cm-string { color: var(--cm-string); }
+  .cm-comment { color: var(--cm-comment); font-style: italic; }
+  .cm-bracket { color: var(--cm-bracket); }
+  .k-plain { color: var(--text); }
+  .cname { font-family: var(--jp-code-font-family); }
+  /* 용어 이름 괄호 속 한국 대응어나 약어 풀이: 원어와 같은 색, 일반 글꼴 */
+  .pa { font-family: var(--jp-ui-font-family); font-size: 12px; font-weight: 400; color: inherit; }
+  .mt { font-family: var(--jp-ui-font-family); font-size: 11px; font-weight: 400; color: var(--jp-warn-color1); margin-left: 4px; }
+  .bt { color: var(--text); font-weight: 400; }
+
+  /* 계층도 */
+  /* 얇고 반투명한 스크롤바 (페이지 전체) */
+  * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 3px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  /* 계층도: 화면 높이 상자 안에서 가로·세로 스크롤, 위쪽·왼쪽에도 같이 움직이는 스크롤바 */
+  /* 왼쪽 막대는 흐름에서 빼서(absolute) 줄 높이에 영향을 주지 않게 함.
+     흐름 안에 두면 막대 안쪽 높이(넘친 길이 + 막대 높이)가 줄을 키우고, 커진 줄이 다시 막대를 키워 아래 여백이 끝없이 늘어남 */
+  .vrow { position: relative; display: flex; }
+  /* 위쪽·왼쪽 스크롤바도 계층도 박스 테두리 안에 들어가도록 바깥 틀에 테두리를 줌 */
+  .frame { border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color0); }
+  /* 높이는 고정하지 않고 최대값만 둠: 내용이 짧으면 내용 높이만큼만 차지 (아래 빈 여백 방지) */
+  .scroll { flex: 1; min-width: 0; margin-left: 12px; max-height: calc(100vh - 160px); overflow: auto; }
+  .sbtop { margin-left: 12px; overflow-x: auto; overflow-y: hidden; }
+  .sbtop > div { height: 1px; }
+  .sbleft { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; overflow-y: auto; overflow-x: hidden; }
+  .sbleft > div { width: 1px; }
+  /* 2열 구획: 왼쪽 = web 통신과 데이터 형식 / 인증 / DB와 ORM,
+     오른쪽 = FastAPI로 web API 만들기 / FastAPI 코드의 Python 문법 / 동시 처리. 구획 경계는 흐릿한 회색 파선 */
+  .board { position: relative; display: flex; align-items: flex-start; width: max-content; padding: 4px 24px; }
+  .panel { display: flex; flex-direction: column; }
+  .panel + .panel { border-left: 1.5px dashed var(--hint); margin-left: 32px; padding-left: 32px; }
+  .blk { display: grid; grid-auto-rows: 46px; column-gap: 48px; padding: 16px 0; }
+  /* 구획 사이 가로 파선은 없음, 두 열 사이 세로 파선만 */
+  /* 선은 단어 칸과 글자보다 앞에 그림 */
+  .board svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+  .t { align-self: center; justify-self: start; position: relative; z-index: 1; cursor: pointer; white-space: nowrap;
+       background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 3px 10px;
+       transition: border-color .15s, box-shadow .15s, opacity .2s; }
+  /* 초점 효과: 설명 박스가 떠 있는 동안 누른 단어와 선·점선으로 이어진 단어·선만 남기고 나머지는 흐리게.
+     색을 칠하지 않고 투명도(opacity)를 낮추므로 뒤의 배경이 비쳐, 배경색이 바뀌어도 똑같이 동작 */
+  .board.focus .t:not(.rel) { opacity: .12; }
+  path.inc, path.comp { transition: opacity .2s; }
+  .board.focus path.inc:not(.on), .board.focus path.comp:not(.on) { opacity: .08; }
+
+  /* 오른쪽 위 단어 검색 */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+  .top > div:first-child { min-width: 0; }
+  .search { position: relative; width: 380px; max-width: 100%; margin-top: 4px; }
+  .search input { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--jp-layout-color1);
+                  border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px; }
+  .search input::placeholder { color: var(--hint); }
+  .search input:focus { outline: none; border-color: var(--jp-brand-color1); }
+  .qres { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 120; margin: 0; padding: 4px 0; list-style: none;
+          max-height: 340px; overflow: auto; background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1);
+          box-shadow: 0 6px 16px var(--shadow); }
+  .qres[hidden] { display: none; }
+  .qres li { padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  .qres li b, .qres li .pa { font-weight: 700; font-size: 17px; }
+  .qres li.cur, .qres li:hover { background: rgba(33, 150, 243, .18); }
+  .qres li.empty { cursor: default; color: var(--jp-ui-font-color2); }
+  .t.ind1 { margin-left: 46px; }
+  .t.ind2 { margin-left: 92px; }
+  .t b { font-weight: 700; font-size: 17px; }
+  .t .pa { font-size: 17px; font-weight: 700; }
+  .t .cd { font-size: 12px; margin-left: 8px; }
+  .t:hover { border-color: var(--hover-border); }
+  .t:focus-visible, .lk:focus-visible { outline: 2px solid var(--jp-brand-color1); outline-offset: 2px; }
+  .t.on { border-color: var(--jp-brand-color1); box-shadow: inset 4px 0 0 var(--jp-brand-color1); }
+  .t.flash { box-shadow: 0 0 0 3px var(--jp-brand-glow), inset 4px 0 0 var(--jp-brand-color1); }
+
+  path.inc, path.comp { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  /* 관계선 밑에 배경색 테두리를 깔아 칸·글자를 덮고 지나가게 함 */
+  path.case { fill: none; stroke: var(--jp-layout-color0); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+  path.case.show { opacity: .92; }
+  path.rel { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0; transition: opacity .15s; }
+  path.rel.warn { stroke: var(--jp-warn-color1); }
+  path.rel.show { opacity: 1; }
+  g.rl { opacity: 0; transition: opacity .15s; }
+  g.rl.show { opacity: 1; }
+  g.rl rect { fill: var(--jp-layout-color0); }
+  g.rl text { fill: var(--text); font-family: var(--jp-ui-font-family); font-size: 11.5px; font-weight: 600; dominant-baseline: central; text-anchor: middle; }
+  g.rl.warn text { fill: var(--jp-warn-color1); }
+  g.rl.py text { font-style: italic; fill: var(--jp-warn-color1); }
+  g.rl tspan.code { font-family: var(--jp-code-font-family); font-style: normal; font-weight: 400; fill: var(--text); }
+  g.rl tspan.cm-keyword { fill: var(--cm-keyword); font-weight: 700; }
+  g.rl tspan.cm-def { fill: var(--cm-def); }
+  g.rl tspan.cm-property { fill: var(--cm-property); }
+  g.rl tspan.cm-operator { fill: var(--cm-operator); font-weight: 700; }
+  g.rl tspan.cm-meta { fill: var(--cm-meta); }
+  g.rl tspan.cm-number { fill: var(--cm-number); }
+  g.rl tspan.cm-string { fill: var(--cm-string); }
+  .ah { fill: var(--line); }
+  .ahr { fill: var(--text); }
+
+  /* 정의 말풍선 */
+  .tip { position: absolute; z-index: 100; max-width: min(640px, calc(100vw - 32px)); display: none; background: var(--jp-layout-color1);
+         border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 8px 12px;
+         box-shadow: 0 3px 5px -1px var(--shadow), 0 6px 10px 0 var(--shadow), 0 1px 18px 0 var(--shadow); }
+  .tip.show { display: block; }
+  /* 설명 박스: 어두운 유리. 바탕보다 한 단계 밝은 어두운 회색을 살짝 비치게 하고, 뒤는 강하게 흐리고 어둡게 눌러서
+     지나가는 선과 글자가 형태만 흐릿하게 남게 함. 글자는 계층도와 같은 다크 색 그대로 */
+  .tip {
+    --hint: rgba(255, 255, 255, .6);
+    --cm-comment: #aeb6bf;                          /* # 정의: #8b949e → 한 단계 밝게 */
+    --jp-ui-font-color2: rgba(255, 255, 255, .7);   /* ※ 보충: .54 → .7 */
+    background: rgba(30, 30, 30, .25);                       /* 어두운 회색 25%, 뒤가 75% 비침 */
+    border-color: rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(2.5px) brightness(.75); backdrop-filter: blur(2.5px) brightness(.75);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  }
+  .tip .hint { font-size: 11px; color: var(--hint); margin-top: 6px; }
+  .tip .def { font-weight: 600; }
+  /* 고정된 설명 박스: 끌어서 옮김, 움직이지 않고 누르기만 하면 닫힘 */
+  .tip.pin { cursor: grab; touch-action: none; }
+  .tip.dragging { cursor: grabbing; user-select: none; }
+  /* 정의 주석: 문장 전체는 주석 색, 밑줄 친 용어만 흰색, Python에서만 해당되는 문장은 기울임 */
+  .def, .nt { font-family: var(--jp-ui-font-family); color: var(--cm-comment); overflow-wrap: anywhere; }
+  .def { font-size: 13.5px; line-height: 1.8; }
+  .nt { font-size: 13px; line-height: 1.7; margin-top: 3px; }
+  .py, .fix .cmt.py { font-style: italic; color: var(--jp-warn-color1); }
+  .pyl { font-style: italic; color: var(--jp-warn-color1); }
+  .py .ic { font-style: normal; }
+  .hash { font-family: var(--jp-code-font-family); font-style: italic; margin-right: 2px; }
+  .mark { font-style: normal; margin-right: 6px; }
+  /* 설명 속 Python 코드도 계층도·코드 셀과 같은 문법 색 (색이 없는 이름은 흰색) */
+  .ic { font-family: var(--jp-code-font-family); font-size: .94em; font-style: normal; color: var(--text); }
+  .lk { cursor: pointer; text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--jp-error-color1);
+        text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .def .lk, .nt .lk { color: var(--text); }
+  .lk:hover { background: var(--jp-error-wash); }
+  /* 표시 규칙 (계층도·설명 박스 공통)
+     1. # 정의 문장: 주석 색
+     2. ※ 보충 문장: Python에서만 해당하면 기울인 주황, 아니면 밝은 회색
+     3. 밑줄 친 다른 용어: 흰색(코드면 문법 색) + 빨간 물결 밑줄, 바로 뒤 (= 원어)는 밑줄과 같은 빨간색
+        문장마다 다른 용어 이름(원어, 한국 대응어, 강의에서 쓰는 말)이 처음 나오는 곳에 자동으로 밑줄 (자기 자신·따옴표 안·백틱 안·약어 풀이 괄호 안 제외)
+     4. 백틱 코드: Jupyter 문법 색 (설명 박스·관계선 이름·범례·수정 내역 모두)
+     5. ※ 보충 문장에는 다른 용어의 정의를 되풀이하지 않음 (그 내용은 밑줄 친 용어를 눌러 확인)
+     6. Python(FastAPI 포함)에서만 해당되는 정의·보충 문장·관계선 이름은 기울인 주황
+     7. 안내 문장·단원 표기·'누르면 고정'은 희미한 회색
+     8. 설명 박스는 흰 배경: 흰 글씨는 검정, 색 있는 글씨는 같은 규칙을 Jupyter 밝은 테마 색으로
+     9. 배치: 용어를 정의하거나 더할 때 서로 연관된 개념이 같은 구획 안 가까운 자리에 오도록 놓음
+        (예: 401·403은 상태 코드 아래, 인증·인가는 인증 구획 맨 위에 두고 점선으로 이음) */
+  .nt:not(.py) { color: var(--jp-ui-font-color2); }
+  .gl { font-family: var(--jp-ui-font-family); font-size: 11px; margin-right: 3px; white-space: nowrap; color: var(--jp-error-color1); font-style: normal; }
+
+  /* 수정 내역 */
+  #fixes { margin-top: 18px; border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color1); }
+  #fixes > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; }
+  .fix { padding: 8px 14px; border-top: 1px solid var(--jp-border-color2); }
+  .fix p { margin: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .fix .lbl { display: inline-block; min-width: 34px; color: var(--jp-ui-font-color2); font-size: 12px; }
+  .fix .before { text-decoration: line-through; text-decoration-color: var(--strike); }
+  .fix .cmt { color: var(--cm-comment); }
+  .fix b { font-weight: 600; font-size: 15px; }
+  .fix b .pa { font-size: 15px; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .sibs { margin: 0 0 10px; font-size: 13px; color: var(--hint); }
+  .sibs a { color: var(--hint); text-decoration: underline; text-underline-offset: 3px; }
+  .sibs a:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="sibs">다른 계층도: <a href="./">목록</a> · <a href="oop.html">객체지향 용어 계층도</a> · <a href="network.html">네트워크 프로그래밍 용어 계층도</a></nav>
+  <header class="top">
+    <div>
+      <h1>web API backend 용어 계층도(Python ver.)</h1>
+      <ul class="sub">
+        <li>왼쪽 열은 client, 오른쪽 열은 framework에서 시작해 아래로 읽는 순서.</li>
+        <li>단어에 cursor를 올리면 # 정의, 누르면 고정.</li>
+        <li>빨간 물결 밑줄 단어를 누르면 그 단어 위치로 이동.</li>
+        <li>오른쪽 위에서 단어 검색.</li>
+      </ul>
+    </div>
+    <div class="search">
+      <input type="search" id="q" placeholder="단어 검색 (원어, 한글, 강의에서 쓰는 말)" autocomplete="off" aria-label="단어 검색">
+      <ul class="qres" id="qres" role="listbox" hidden></ul>
+    </div>
+  </header>
+
+  <div class="lines" id="lines"></div>
+
+  <div class="frame">
+    <div class="sbtop" id="sbTop"><div id="sbTopIn"></div></div>
+    <div class="vrow">
+      <div class="sbleft" id="sbLeft"><div id="sbLeftIn"></div></div>
+      <div class="scroll" id="scroll"><div class="board" id="board"><svg class="links" id="links" aria-hidden="true"></svg></div></div>
+    </div>
+  </div>
+
+  <h2>색 읽는 법</h2>
+  <p class="sub2">아래 코드를 다크 테마 편집기에서 보면 이렇게 칠해짐. 용어 이름의 색은 그 개념이 코드에서 받는 색과 같음.</p>
+  <div class="cell">
+    <div class="prompt">[1]:</div>
+    <div class="editor"><pre id="sample"></pre><div class="keys" id="keys"></div></div>
+  </div>
+  <p class="sub2" id="treeHead"></p>
+  <div class="cell">
+    <div class="prompt"></div>
+    <div class="editor one"><pre class="tree" id="tree"></pre></div>
+  </div>
+  <p class="sub2" id="treeNote"></p>
+
+  <details id="fixes"><summary>수정 내역: 처음 정의 → 고친 정의</summary></details>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Jupyter(CodeMirror 6 + lezer-python) 방식의 간단한 문법 색칠 ---------- */
+  const KW = new Set(("for while if elif else try except finally return raise break continue with pass assert async await yield " +
+    "match case in not and or is del from def class global nonlocal lambda import as print True False None").split(" "));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
+  function hl(src) {
+    const re = /(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_ㄱ-힣][\wㄱ-힣]*)|(==|!=|<=|>=|\*\*|\/\/|[=+\-*\/%<>])|([\[\]{}])|(@)|(\s+)|([\s\S])/gm;
+    let out = "", prev = "", deco = false, m;
+    while ((m = re.exec(src))) {
+      const [tok, cm, st, nu, id, op, br, at, ws] = m;
+      // 데코레이터는 @ 뒤 이름(점으로 이어진 부분 포함)까지 @와 같은 색 (VS Code와 같은 방식)
+      if (deco && (id || tok === ".")) { out += span("cm-meta", tok); prev = tok; continue; }
+      deco = false;
+      if (cm) out += span("cm-comment", tok);
+      else if (st) out += span("cm-string", tok);
+      else if (nu) out += span("cm-number", tok);
+      else if (id) {
+        const c = KW.has(id) ? "cm-keyword" : (prev === "def" || prev === "class") ? "cm-def" : prev === "." ? "cm-property" : "";
+        out += c ? span(c, tok) : esc(tok);
+      } else if (op) out += span("cm-operator", tok);
+      else if (br) out += span("cm-bracket", tok);
+      else if (at) { out += span("cm-meta", tok); deco = true; }
+      else out += esc(tok);
+      if (!ws) prev = tok;
+    }
+    return out;
+  }
+  // Python 코드 표현은 괄호 대신 백틱으로 감쌈
+  const chip = (src) => `<code class="cd"><span class="bt">\`</span>${hl(src)}<span class="bt">\`</span></code>`;
+
+  /* ---------- 섹션 (계층도의 읽는 순서) ---------- */
+  const SECTIONS = [
+    { r: 1, t: "1 web 통신과 데이터 형식" },
+    { r: 23, t: "2 FastAPI로 web API 만들기" },
+    { r: 46, t: "3 FastAPI 코드의 Python 문법" },
+    { r: 61, t: "4 인증" },
+    { r: 84, t: "5 DB와 ORM" },
+    { r: 102, t: "6 동시 처리" }
+  ];
+
+  /* ---------- 용어 ----------
+     en    : 원어 이름 (칸에 먼저 보임)
+     ko    : 한국 대응어 (괄호 안). ex: 약어 풀이 (괄호 안). 둘 다 없으면 원어만
+     al    : 강의에서 쓰는 말 같은 다른 이름 (검색과 자동 밑줄에 씀)
+     c     : 이 개념이 Jupyter 코드에서 받는 문법 색 (keyword, def, property, operator, meta, number, string, plain)
+     code  : 용어 자체가 코드 표현이면 true (괄호 대신 백틱으로 표시)
+     r, col, ind : 행, 칸 열, 들여쓰기 단계(구성 요소)
+     def   : 컴퓨터과학 공통 뜻, [[밑줄 표현|대상 id]]와 `코드` 표기, 명사형 종결
+     defPy : 용어 자체가 Python(FastAPI 포함)에만 있어 정의 문장도 Python에만 해당되면 true (기울임)
+     notes : ※ 보충 문장, "py:"로 시작하면 Python에서만 해당되는 문장 (기울임)
+     orig, why : 사용자가 대화에서 말한 처음 설명과 고친 까닭 (수정 내역에 보임) */
+  const T = [
+    /* 1 web 통신과 데이터 형식 */
+    { id: "client", en: "client", al: ["클라이언트"], c: "plain", r: 2, col: 1,
+      def: "server에 요청을 보내고 응답을 받아 쓰는 쪽 프로그램이나 장치",
+      notes: ["web에서는 주로 browser가 client 역할을 함",
+              "같은 컴퓨터도 맡은 역할에 따라 client가 되기도 하고 server가 되기도 함"] },
+    { id: "server", en: "server", al: ["서버"], c: "plain", r: 3, col: 1,
+      def: "network로 들어온 요청을 받아 처리하고 결과를 응답으로 돌려주는 쪽 프로그램이나 컴퓨터",
+      notes: ["프로그램을 가리킬 때도 있고, 그 프로그램이 도는 컴퓨터를 가리킬 때도 있음"] },
+    { id: "fe", en: "frontend", al: ["프론트엔드", "프런트엔드", "전단부"], c: "plain", r: 4, col: 1,
+      def: "사용자가 보고 조작하는 화면 쪽을 맡아, 입력을 받아 backend에 요청하고 받은 결과를 보여 주는 부분",
+      notes: ["browser 안에서 HTML(HyperText Markup Language), CSS(Cascading Style Sheets), JavaScript로 만듦"] },
+    { id: "html", en: "HTML", ex: "HyperText Markup Language", c: "plain", r: 5, col: 1, ind: 1,
+      def: "web 화면에 보일 내용과 구조를 tag로 표시하는 언어",
+      notes: ["1991년에 나온 web의 첫 화면 언어로, 꾸미는 일은 CSS(1996년), 움직이는 일은 JavaScript(1995년)가 나눠 맡음",
+              "py:FastAPI는 `HTMLResponse`나 template으로 HTML을 응답함"] },
+    { id: "js", en: "JavaScript", al: ["자바스크립트"], c: "plain", r: 6, col: 1, ind: 1,
+      def: "browser에서 실행되어 web 화면에 움직임과 반응을 더하는 프로그래밍 언어",
+      notes: ["HTML(1991년)이 먼저 화면을 만들었고, JavaScript(1995년)가 그 위에 동작을 더함",
+              "이름은 Java와 비슷해도 서로 다른 언어"] },
+    { id: "be", en: "backend", al: ["백엔드", "후단부"], c: "plain", r: 7, col: 1,
+      def: "사용자 눈에 보이지 않는 server 쪽에서 frontend의 요청대로 데이터를 처리하고 결과를 응답하는 부분",
+      notes: ["DB(database) 저장, 인증, 업무 규칙 처리가 주로 여기서 일어남",
+              "py:이 수업에서는 FastAPI로 backend를 만듦"] },
+    { id: "http", en: "HTTP", ex: "HyperText Transfer Protocol", c: "plain", r: 8, col: 1,
+      def: "web에서 client가 요청을 보내고 server가 응답을 돌려주는 방식을 정한 protocol",
+      notes: ["TCP(Transmission Control Protocol) 연결 위에서 글자로 된 message를 주고받음",
+              "요청 하나에 응답 하나가 짝을 이룸"] },
+    { id: "https", en: "HTTPS", ex: "HyperText Transfer Protocol Secure", c: "plain", r: 8, col: 2,
+      def: "HTTP(HyperText Transfer Protocol) message를 암호화해 주고받아, 중간에서 엿보거나 바꾸지 못하게 한 HTTP",
+      notes: ["주소가 https://로 시작하고 기본 port는 443번"] },
+    { id: "req", en: "request", ko: "요청", al: ["리퀘스트"], c: "plain", r: 9, col: 1, ind: 1,
+      def: "client가 server에 원하는 작업을 담아 보내는 HTTP message",
+      notes: ["HTTP method, URL(Uniform Resource Locator), header, body로 이루어짐"] },
+    { id: "method", en: "HTTP method", al: ["HTTP 메서드", "요청 메서드"], c: "meta", r: 10, col: 1, ind: 2,
+      def: "요청이 대상 자원에 하려는 동작을 나타내는 이름",
+      notes: ["일부만 고치는 PATCH도 있음",
+              "py:FastAPI에서는 `@app.get()`, `@app.post()`처럼 decorator 이름으로 고름"] },
+    { id: "get", en: "GET", c: "meta", r: 10, col: 2,
+      def: "자원을 조회만 하고 바꾸지 않는 HTTP method",
+      notes: ["보낼 값은 query parameter로 URL에 붙임"] },
+    { id: "post", en: "POST", c: "meta", r: 11, col: 2,
+      def: "새 자원을 만들 데이터를 body에 담아 보내는 HTTP method",
+      notes: ["성공하면 보통 상태 코드 201 Created로 응답함"] },
+    { id: "put", en: "PUT", c: "meta", r: 12, col: 2,
+      def: "보낸 데이터로 기존 자원 전체를 바꾸는 HTTP method" },
+    { id: "del", en: "DELETE", c: "meta", r: 13, col: 2,
+      def: "자원을 지우는 HTTP method" },
+    { id: "url", en: "URL", ex: "Uniform Resource Locator", al: ["주소"], c: "string", r: 11, col: 1, ind: 2,
+      def: "web에서 자원이 있는 위치를 나타내는 주소",
+      notes: ["`http://127.0.0.1:8000/users/3?skip=0`에서 `/users/3`이 경로, 물음표 뒤가 query"] },
+    { id: "header", en: "header", al: ["헤더", "머리부"], c: "plain", r: 12, col: 1, ind: 2,
+      def: "HTTP message에서 body 앞에 붙어, message에 대한 부가 정보를 이름과 값 쌍으로 담는 부분",
+      notes: ["`Authorization`, `Content-Type`, `Set-Cookie` 같은 이름이 있음",
+              "JWT(JSON Web Token) 안에도 'header'라는 부분이 따로 있음"] },
+    { id: "body", en: "body", al: ["바디", "본문"], c: "plain", r: 13, col: 1, ind: 2,
+      def: "HTTP message에서 header 뒤에 오는 실제 데이터 부분",
+      notes: ["web API(Application Programming Interface)에서는 주로 JSON(JavaScript Object Notation) 글자가 들어감",
+              "GET 요청에는 보통 body가 없음",
+              "py:Python 함수 정의에서 들여쓴 block도 body(본문)라고 부름"] },
+    { id: "res", en: "response", ko: "응답", al: ["리스폰스"], c: "plain", r: 14, col: 1, ind: 1,
+      def: "server가 요청을 처리한 결과를 담아 client에 돌려보내는 HTTP message",
+      notes: ["상태 코드, header, body로 이루어짐"] },
+    { id: "status", en: "status code", ko: "상태 코드", al: ["status_code"], c: "number", r: 15, col: 1, ind: 2,
+      def: "server가 요청을 처리한 결과를 세 자리 숫자로 알리는 값",
+      notes: ["2로 시작하면 성공, 4로 시작하면 client 쪽 잘못, 5로 시작하면 server 쪽 잘못"] },
+    { id: "s200", en: "200 OK", al: ["200"], c: "number", r: 15, col: 2,
+      def: "요청을 성공적으로 처리했다는 상태 코드",
+      notes: ["새 자원을 만들었으면 201 Created를 씀",
+              "py:FastAPI는 따로 정하지 않으면 200으로 응답함"] },
+    { id: "s201", en: "201 Created", al: ["201"], c: "number", r: 16, col: 2,
+      def: "요청을 처리해 새 자원을 만들었다는 상태 코드",
+      notes: ["주로 POST 요청이 성공했을 때 씀",
+              "py:FastAPI는 `@app.post(\"/signup\", status_code=201)`처럼 decorator에 적어 정함"] },
+    { id: "s401", en: "401 Unauthorized", al: ["401"], c: "number", r: 17, col: 2,
+      def: "인증 정보가 없거나 틀려서 요청을 거절했다는 상태 코드",
+      notes: ["이름에 authorized가 들어 있어도 실제로는 인증 실패에 씀",
+              "응답에 `WWW-Authenticate` header를 붙이면 browser가 로그인 창을 띄움"] },
+    { id: "s403", en: "403 Forbidden", al: ["403"], c: "number", r: 18, col: 2,
+      def: "누구인지는 확인했지만 그 자원에 접근할 권한이 없어 거절했다는 상태 코드",
+      notes: ["인가 실패에 씀", "다시 로그인해도 권한이 없으면 결과가 같음"] },
+    { id: "s404", en: "404 Not Found", al: ["404"], c: "number", r: 19, col: 2,
+      def: "요청한 URL이나 자원을 찾지 못했다는 상태 코드",
+      notes: ["py:없는 `id`를 조회하면 `HTTPException(status_code=404)`로 직접 보냄"] },
+    { id: "s409", en: "409 Conflict", al: ["409"], c: "number", r: 20, col: 2,
+      def: "요청이 server에 있는 자원의 현재 상태와 충돌해 처리할 수 없다는 상태 코드",
+      notes: ["이미 있는 아이디로 회원 가입을 요청할 때처럼 같은 자원이 겹칠 때 씀",
+              "py:강의 실습의 `POST /signup`은 같은 `username`이 이미 있으면 409로 응답함"] },
+    { id: "s422", en: "422 Unprocessable Content", al: ["422", "Unprocessable Entity"], c: "number", r: 21, col: 2,
+      def: "요청 형식은 맞지만 안의 값이 조건에 맞지 않아 처리할 수 없다는 상태 코드",
+      notes: ["py:FastAPI는 데이터 검증에 실패하면 자동으로 422로 응답함"] },
+    { id: "stateless", en: "stateless", ko: "상태 없음", al: ["무상태"], c: "plain", r: 16, col: 1,
+      def: "server가 앞선 요청의 정보를 기억하지 않아, 요청 하나하나를 따로 처리하는 성질",
+      notes: ["HTTP가 이 성질을 가짐",
+              "로그인 상태를 이어 가려면 session이나 token으로 요청마다 사용자를 다시 알려 줘야 함"] },
+    { id: "json", en: "JSON", ex: "JavaScript Object Notation", al: ["제이슨"], c: "string", r: 17, col: 1,
+      def: "key-value 쌍과 목록을 글자로 적는 데이터 형식이라 어떤 언어든 읽을 수 있음",
+      orig: "그냥 키-값 쌍의 글자라 어떤 언어든 읽을 수 있음. json이 api 형식의 표준",
+      why: "「키-값」은 write_st 표기대로 key-value로 바꿈. JSON에는 key-value 쌍 말고 배열도 있어 「목록」을 더하고, 무엇인지를 「데이터 형식」으로 밝힘. 「api 형식의 표준」은 JSON 형식 자체의 표준 문서 RFC(Request for Comments) 8259와 헷갈릴 수 있어 「web API에서 가장 널리 쓰는 형식」으로 고쳐 ※ 문장에 둠",
+      notes: ["값으로 '객체'(`{}`), 배열(`[]`), 문자열, 숫자, `true`와 `false`, `null`을 씀",
+              "web API에서 데이터를 주고받을 때 가장 널리 쓰는 형식",
+              "py:Python의 dictionary와 모양이 닮았지만 JSON은 문자열이고, `json.dumps()`와 `json.loads()`로 서로 바꿈"] },
+    { id: "xml", en: "XML", ex: "eXtensible Markup Language", c: "string", r: 18, col: 1,
+      def: "여는 tag와 닫는 tag로 데이터의 이름과 구조를 표시하는 글자 데이터 형식",
+      notes: ["1998년 W3C(World Wide Web Consortium) 표준",
+              "2000년대 web API에서 많이 썼고, 지금은 같은 내용을 더 짧게 적는 JSON을 주로 씀",
+              "HTML과 tag 모양이 같음"] },
+    { id: "ser", en: "serialization", ko: "직렬화", c: "plain", r: 19, col: 1,
+      def: "memory 안의 객체를 파일에 저장하거나 network로 보낼 수 있게 byte나 글자로 바꾸는 일",
+      notes: ["글자를 다시 객체로 바꾸는 반대 작업은 역직렬화(deserialization)",
+              "py:FastAPI는 path operation이 돌려준 dictionary나 Pydantic model을 JSON 글자로 직렬화해 응답함"] },
+    { id: "api", en: "API", ex: "Application Programming Interface", c: "plain", r: 22, col: 1,
+      def: "프로그램끼리 기능을 주고받기 위해, 무엇을 어떻게 요청하면 무엇을 돌려주는지 정해 둔 약속",
+      orig: "어플리케이션 프로토콜 인터넷",
+      why: "API(Application Programming Interface)의 풀이가 달라 고침. 정의는 TTA(Telecommunications Technology Association) 「응용 프로그래밍 인터페이스」 뜻풀이(규칙을 정해 둔 interface)를 쉬운 말로 씀",
+      notes: ["부르는 쪽은 안의 구현을 몰라도 약속대로 부르기만 하면 됨"] },
+    { id: "webapi", en: "web API", al: ["웹 API"], c: "plain", r: 22, col: 2,
+      def: "HTTP 요청과 응답으로 기능을 주고받는 API",
+      notes: ["URL과 HTTP method로 기능을 고르고, 데이터는 주로 JSON으로 주고받음"] },
+    { id: "rest", en: "REST API", ex: "Representational State Transfer API", al: ["RESTful API", "REST"], c: "plain", r: 22, col: 3,
+      def: "URL로 자원을 가리키고 HTTP method로 그 자원에 할 동작을 나타내도록 설계한 web API",
+      notes: ["예: `GET /users/3`은 3번 회원 조회, `DELETE /users/3`은 3번 회원 삭제"] },
+
+    /* 2 FastAPI로 web API 만들기 */
+    { id: "fw", en: "framework", al: ["프레임워크"], c: "plain", r: 24, col: 1,
+      def: "자주 쓰는 기능과 프로그램의 뼈대를 미리 만들어 두고, 개발자가 정해진 자리에 자기 코드를 채워 넣게 한 코드 묶음",
+      notes: ["library는 내 코드가 불러 쓰고, framework는 framework가 정한 흐름 안에서 내 코드를 불러 씀"] },
+    { id: "micro", en: "micro framework", al: ["마이크로 프레임워크"], c: "plain", r: 24, col: 2,
+      def: "요청 처리와 routing 같은 핵심 기능만 갖추고, 나머지는 필요한 library를 골라 붙여 쓰는 가벼운 framework",
+      notes: ["Flask와 FastAPI가 여기에 듦",
+              "기능을 모두 갖춘 쪽은 full-stack framework(Django, Spring)"] },
+    { id: "fastapi", en: "FastAPI", al: ["Fast API"], c: "plain", r: 24, col: 3, defPy: true,
+      def: "AI(Artificial Intelligence) model 코드와 같은 Python으로 web API를 만들 수 있어 AI 서비스에 많이 쓰는 web framework",
+      orig: "llm 같은 ai 모델 불러오는데 특화되어있어서 쓰는 거",
+      why: "FastAPI에는 AI model 전용 기능이 따로 없음. 범용 web API framework이고, AI model 코드 대부분이 Python이라 같은 언어로 바로 API를 붙일 수 있어 많이 씀 (강의 microFramework.md 「공통 장점」)",
+      notes: ["py:Starlette framework와 Pydantic library 위에 만듦",
+              "py:type hint를 읽어 요청 값 검사와 API 문서(Swagger UI)를 자동으로 만듦",
+              "py:[[`async def`|asyncdef]]를 지원해, LLM(Large Language Model) 응답처럼 오래 걸리는 기다림 중에도 다른 요청을 받음"] },
+    { id: "app", en: "app", ex: "application", c: "plain", r: 25, col: 1, cd: "app = FastAPI()", defPy: true,
+      def: "`FastAPI()`로 만들어, 들어온 요청을 알맞은 path operation 함수에 넘겨주는 web application 객체",
+      notes: ["py:`uvicorn main:app`은 main.py 안의 `app` 객체를 실행하라는 뜻"] },
+    { id: "uvicorn", en: "uvicorn", c: "plain", r: 26, col: 1, cd: "uvicorn main:app", defPy: true,
+      def: "ASGI(Asynchronous Server Gateway Interface) 규약을 따라 HTTP 요청을 받아 FastAPI 같은 Python web app(application)에 넘겨주는 Python web server",
+      notes: ["py:`uvicorn main:app --reload`로 켜며, `--reload`는 코드를 고치면 server를 다시 켬",
+              "py:FastAPI 공식 문서가 기본으로 쓰는 server"] },
+    { id: "asgi", en: "ASGI", ex: "Asynchronous Server Gateway Interface", c: "plain", r: 27, col: 1, defPy: true,
+      def: "Python web server와 web app이 비동기로 요청을 주고받도록 정한 규약",
+      notes: ["py:규약만 맞으면 어떤 ASGI server와 ASGI app도 이어 붙일 수 있음",
+              "py:WebSocket처럼 연결을 길게 유지하는 통신도 다룸"] },
+    { id: "wsgi", en: "WSGI", ex: "Web Server Gateway Interface", c: "plain", r: 28, col: 1, defPy: true,
+      def: "Python web server와 web app이 요청 하나를 동기로 처음부터 끝까지 처리하도록 정한 규약",
+      notes: ["py:2003년에 정해져 Flask와 Django가 오래 써 온 규약이고, ASGI는 그 뒤에 비동기를 위해 나옴"] },
+    { id: "swagger", en: "Swagger UI", al: ["/docs", "자동 문서"], c: "plain", r: 29, col: 1,
+      def: "API 설명서(OpenAPI 문서)를 읽어, browser에서 API 목록을 보고 바로 요청을 보내 볼 수 있게 한 화면 도구",
+      notes: ["py:FastAPI는 path operation과 Pydantic model을 읽어 이 화면을 자동으로 만들고 `/docs` 주소에서 보여 줌"] },
+    { id: "postman", en: "Postman", al: ["포스트맨"], c: "plain", r: 30, col: 1,
+      def: "어떤 언어나 framework로 만든 web API든 요청을 보내 응답을 확인하는 API 테스트 도구",
+      orig: "fastapi 프레임워크에서 자주 쓰이는 서버 테스팅 도구",
+      why: "Postman은 모든 HTTP API에 쓰는 범용 도구라 「fastapi 프레임워크에서 자주 쓰이는」을 「어떤 언어나 framework로 만든 web API든」으로 고침. 하는 일이 server 전체 시험보다 API 요청과 응답 확인에 가까워 「서버 테스팅」을 「API 테스트」로 고침",
+      notes: ["py:Swagger UI는 FastAPI가 자동으로 만드는 화면이고, Postman은 따로 설치해 요청을 모아 저장하고 다시 보내는 프로그램"] },
+    { id: "endpoint", en: "endpoint", al: ["엔드포인트"], c: "plain", r: 31, col: 1,
+      def: "client가 요청을 보낼 수 있는 URL 경로와 HTTP method 한 쌍",
+      notes: ["예: `GET /users`와 `POST /users`는 경로가 같아도 서로 다른 endpoint",
+              "network 장치를 가리키는 endpoint(통신 끝 장치)와 뜻이 다름"] },
+    { id: "pathop", en: "path operation", ko: "경로 연산", al: ["경로 처리", "경로 동작"], c: "meta", r: 32, col: 1, ind: 1, cd: "@app.get(\"/\")", defPy: true,
+      def: "FastAPI에서 URL 경로와 HTTP method 한 쌍에, 그 요청을 처리할 함수를 묶어 둔 단위",
+      notes: ["py:path operation decorator(`@app.get()`)와 그 아래 path operation 함수로 이루어짐",
+              "py:FastAPI 한국어 문서는 「경로 처리」라고 부름"] },
+    { id: "pathp", en: "path parameter", ko: "경로 매개변수", al: ["경로 파라미터"], c: "string", r: 33, col: 1, ind: 2, cd: "\"/users/{user_id}\"",
+      def: "URL 경로 안의 `{}` 자리에 들어온 값을 받는 매개변수",
+      notes: ["py:`/users/{user_id}`의 `user_id`와 같은 이름의 함수 매개변수로 값이 들어옴",
+              "py:type hint가 `int`면 글자 `\"3\"`을 정수 `3`으로 바꾸고, 바꿀 수 없으면 422로 응답함"] },
+    { id: "queryp", en: "query parameter", ko: "쿼리 매개변수", al: ["쿼리 파라미터"], c: "plain", r: 34, col: 1, ind: 2, cd: "?skip=0&limit=10",
+      def: "URL의 물음표(`?`) 뒤에 `이름=값` 쌍으로 붙어 오는 값을 받는 매개변수",
+      notes: ["여러 개는 `&`로 이음",
+              "py:경로에 없는 함수 매개변수는 FastAPI가 query parameter로 봄",
+              "py:기본값을 주면 요청에서 빠져도 되는 값이 됨"] },
+    { id: "routing", en: "routing", al: ["라우팅"], c: "plain", r: 35, col: 1,
+      def: "들어온 요청의 URL 경로와 HTTP method를 보고 그 요청을 처리할 함수를 고르는 일",
+      notes: ["network에서 말하는 routing(packet이 갈 경로를 고르는 일)과 이름이 같음"] },
+    { id: "router", en: "router", al: ["라우터", "APIRouter"], c: "plain", r: 36, col: 1, ind: 1, cd: "APIRouter()", defPy: true,
+      def: "path operation 여러 개를 기능별로 묶어 두었다가 app에 한꺼번에 붙이는 객체",
+      notes: ["py:강의 코드(회원 관리 v2)는 `routers/` 폴더에 회원 API(`api_users.py`)와 화면(`pages.py`)처럼 기능마다 파일을 하나씩 둠",
+              "py:`app.include_router()`로 app에 붙임",
+              "network 장치 router와 이름이 같음"] },
+    { id: "di", en: "dependency injection", ko: "의존성 주입", al: ["DI"], c: "plain", r: 37, col: 1,
+      def: "함수에 필요한 재료(인자)를 바깥에서 만들어 넣어 주는 방식",
+      orig: "함수에 필요한 재료(인자)를 바깥에서 만들어 넣어 준다",
+      why: "뜻은 맞음. 끝을 명사형 「방식」으로 바꿈",
+      notes: ["의존성은 함수가 일하려면 기대야 하는 다른 객체나 함수를 뜻함",
+              "함수는 재료를 어떻게 만드는지 몰라도 되어, 시험할 때 가짜 재료로 바꿔 넣기 쉬움",
+              "py:FastAPI에서는 매개변수 기본값 자리에 [[`Depends()`|depends]]를 적어 선언함"] },
+    { id: "depends", en: "Depends()", code: true, c: "plain", r: 38, col: 1, ind: 1, defPy: true,
+      def: "path operation 함수를 부르기 전에 먼저 실행할 함수를 지정하고, 그 결과를 매개변수에 넣게 하는 FastAPI 표시",
+      notes: ["py:`db: Session = Depends(get_db)`는 요청마다 [[`get_db()`|getdb]]를 먼저 실행해 나온 DB session을 `db`에 넣으라는 뜻",
+              "py:기본값 자리에 적지만, 실제 값은 FastAPI가 요청마다 채움",
+              "py:`Depends(security)`처럼 인증 검사를 넣으면 검사를 통과한 요청만 함수 본문까지 감"] },
+    { id: "pydantic", en: "Pydantic", c: "plain", r: 39, col: 1, defPy: true,
+      def: "type hint로 적어 둔 데이터 모양대로 값을 검사하고 바꿔 주는 Python 데이터 검증 library",
+      notes: ["py:FastAPI는 요청 body와 응답을 Pydantic으로 검사함"] },
+    { id: "pymodel", en: "Pydantic model", al: ["BaseModel", "schema", "스키마"], c: "keyword", r: 40, col: 1, ind: 1, cd: "class UserIn(BaseModel)", defPy: true,
+      def: "`BaseModel`을 물려받아 field 이름과 type을 적어 둔 class로, 요청이나 응답 데이터의 모양을 정함",
+      notes: ["py:강의 코드에서는 `schemas.py`에 모아 둠",
+              "py:모양에 맞지 않는 데이터가 오면 FastAPI가 422로 응답함"] },
+    { id: "valid", en: "data validation", ko: "데이터 검증", al: ["validation"], c: "plain", r: 41, col: 1,
+      def: "들어온 데이터의 값이 정해 둔 type과 조건에 맞는지 확인하는 과정",
+      notes: ["잘못된 데이터를 입구에서 걸러 뒤쪽 코드와 DB를 보호함",
+              "py:`Field(gt=0)`처럼 type 말고 값의 범위 같은 조건도 더할 수 있음"] },
+    { id: "resmodel", en: "response_model", code: true, c: "plain", r: 42, col: 1, defPy: true,
+      def: "path operation이 돌려줄 응답의 모양을 Pydantic model로 지정해, 그 model에 있는 field만 골라 응답하게 하는 FastAPI 설정",
+      notes: ["py:비밀번호 hash 값처럼 DB에는 있어도 밖으로 내보내면 안 되는 field를 걸러 냄",
+              "py:`@app.get(\"/users\", response_model=UserOut)`처럼 path operation decorator에 적음"] },
+    { id: "httpexc", en: "HTTPException", code: true, c: "keyword", r: 43, col: 1, defPy: true,
+      def: "path operation 안에서 `raise`하면 지정한 상태 코드와 message로 오류 응답을 보내는 FastAPI 예외 class",
+      notes: ["py:`raise HTTPException(status_code=404, detail=\"없음\")`처럼 씀",
+              "py:`return`과 달리 함수 안 어디서든 바로 처리를 멈추고 응답함"] },
+    { id: "mw", en: "middleware", al: ["미들웨어"], c: "plain", r: 44, col: 1,
+      def: "모든 요청이 path operation에 닿기 전과 응답이 나가기 전에 끼어들어 공통 작업을 하는 코드",
+      notes: ["요청 기록 남기기, 응답 시간 재기, session 꺼내기를 한곳에서 처리함",
+              "py:강의 코드의 `SessionMiddleware`가 요청마다 cookie를 읽어 session 데이터를 꺼내 줌"] },
+    { id: "tmpl", en: "template", al: ["템플릿", "Jinja2"], c: "plain", r: 45, col: 1,
+      def: "빈자리를 남겨 둔 HTML 파일에 server가 데이터를 채워 완성된 화면을 만드는 틀",
+      notes: ["py:FastAPI는 Jinja2 library로 `{{ name }}` 같은 빈자리를 채움"] },
+
+    /* 3 FastAPI 코드의 Python 문법 */
+    { id: "func", en: "function", ko: "함수", c: "def", r: 47, col: 1, cd: "def f(x):", math: "수학과 다름",
+      def: "입력값을 받아 정해진 일을 하고 결과를 돌려주는, 이름 붙은 코드 묶음 (수학의 함수와 뜻이 조금 다름)",
+      notes: ["수학의 함수는 같은 입력에 늘 같은 값을 내지만, 프로그램의 함수는 값을 돌려주지 않거나 DB를 바꾸는 일도 함",
+              "py:`def` 줄은 module을 읽을 때 한 번 실행되고, 본문은 함수를 부를 때마다 실행됨"] },
+    { id: "gen", en: "generator", al: ["제너레이터"], c: "def", r: 47, col: 2,
+      def: "[[`yield`|yield]]를 만날 때마다 값을 하나 내주고 멈췄다가, 다시 부르면 멈춘 자리부터 이어서 실행하는 함수",
+      notes: ["py:FastAPI는 [[`get_db()`|getdb]] 같은 generator 의존성을 `yield` 앞까지 실행해 값을 쓰고, 응답을 보낸 뒤 `yield` 뒤를 실행함"] },
+    { id: "yield", en: "yield", code: true, c: "keyword", r: 48, col: 2, ind: 1,
+      def: "generator 함수 안에서 값을 내주고, 그 자리에서 실행을 잠시 멈추는 예약어",
+      notes: ["영어 뜻은 「내주다, 양보하다」",
+              "thread가 CPU(Central Processing Unit)를 다른 thread에 내주는 일도 yield라고 부름"] },
+    { id: "param", en: "parameter", ko: "매개변수", al: ["파라미터", "매개 변수"], c: "plain", r: 48, col: 1, ind: 1,
+      def: "함수를 정의할 때 괄호 안에 적어, 부를 때 넘어올 값을 받을 자리로 둔 변수",
+      notes: ["`def f(x):`의 `x`",
+              "py:FastAPI는 매개변수 이름과 type hint를 보고 값을 경로, query, body 중 어디서 꺼낼지 정함"] },
+    { id: "hint", en: "type hint", al: ["타입 힌트", "형 힌트"], c: "plain", r: 49, col: 1, ind: 2, cd: "user_id: int", defPy: true,
+      def: "변수, 매개변수, 반환값에 기대하는 type을 `: int`나 `-> str`처럼 적어 두는 표시",
+      notes: ["py:Python은 실행할 때 type hint를 검사하지 않음",
+              "py:FastAPI와 Pydantic은 type hint를 읽어 값을 검사하고 바꿈"] },
+    { id: "default", en: "default value", ko: "기본값", c: "operator", r: 50, col: 1, ind: 2, cd: "skip: int = 0",
+      def: "인자를 넘기지 않았을 때 매개변수가 대신 갖는 값",
+      notes: ["py:FastAPI에서는 이 자리에 [[`Depends()`|depends]]를 적어 의존성 주입을 선언하기도 함"] },
+    { id: "block", en: "block", al: ["블록", "colon", "콜론"], c: "plain", r: 51, col: 1, ind: 1, cd: ":",
+      def: "여러 문장을 하나로 묶어 함께 실행하게 한 코드 덩어리",
+      notes: ["py:Python은 colon(`:`)으로 끝나는 줄 아래에 들여쓴 줄을 block으로 봄",
+              "py:함수의 block을 함수 본문이라고도 부름",
+              "thread의 Blocked 상태와 이름이 비슷함"] },
+    { id: "arg", en: "argument", ko: "인자", al: ["인수"], c: "plain", r: 52, col: 1, cd: "f(3)",
+      def: "함수를 부를 때 매개변수 자리에 실제로 넘기는 값",
+      notes: ["TTA 정보통신용어사전은 「인수」라고 부름"] },
+    { id: "deco", en: "decorator", al: ["데코레이터"], c: "meta", r: 53, col: 1, cd: "@app.get()", defPy: true,
+      def: "다른 함수를 받아 기능을 덧붙여 돌려주는 함수로, 함수 정의 바로 위에 `@이름`으로 붙여 씀",
+      notes: ["py:`@app.get(\"/\")`는 아래 함수를 그 URL의 GET 요청을 처리할 함수로 app에 등록함"] },
+    { id: "cls", en: "class", al: ["클래스"], c: "keyword", r: 54, col: 1, cd: "class",
+      def: "같은 모양의 객체를 만들기 위해 데이터와 동작을 묶어 정의한 설계도",
+      notes: ["py:Pydantic model과 ORM(Object-Relational Mapping) model은 모두 class로 정의함"] },
+    { id: "inh", en: "inheritance", ko: "상속", al: ["계승"], c: "plain", r: 55, col: 1, ind: 1, cd: "class UserIn(BaseModel)",
+      def: "이미 있는 class의 속성과 동작을 물려받아 새 class를 만드는 방법",
+      notes: ["TTA 정보통신용어사전은 「계승」이라고 부름",
+              "py:`class UserIn(BaseModel):`은 `BaseModel`을 물려받아 검사 기능을 그대로 씀"] },
+    { id: "obj", en: "object", ko: "객체", c: "plain", r: 56, col: 1,
+      def: "데이터와 그 데이터를 다루는 동작을 함께 가진 실체로, 보통 class로 만듦",
+      notes: ["py:Python에서는 숫자, 문자열, 함수, module도 모두 객체"] },
+    { id: "pkg", en: "package", al: ["패키지"], c: "plain", r: 57, col: 1,
+      def: "서로 관련된 module을 한 이름 아래 묶어 둔 모음",
+      notes: ["py:Python에서는 module 파일(.py)을 담은 폴더로 만들고, `import`하면 package도 module 객체가 됨",
+              "py:package 안에 module이, module 안에 class와 함수가 들어감"] },
+    { id: "mod", en: "module", al: ["모듈"], c: "plain", r: 58, col: 1, ind: 1,
+      def: "잘 정해진 한 가지 일을 맡도록 나눈 프로그램 조각",
+      notes: ["py:Python에서는 `.py` 파일 하나가 module 하나이고, `import`로 가져다 씀",
+              "py:`uvicorn main:app`의 `main`은 main.py module"] },
+    { id: "dict", en: "dictionary", al: ["딕셔너리", "dict"], c: "plain", r: 59, col: 1, cd: "{\"alice\": \"1234\"}",
+      def: "key-value 쌍을 모아 두고 key로 value를 찾는 자료형",
+      notes: ["py:Python에서는 `dict`라고 쓰고 `{\"alice\": \"1234\"}`처럼 만듦",
+              "py:path operation이 dictionary를 돌려주면 FastAPI가 JSON으로 바꿔 응답함"] },
+    { id: "exc", en: "exception", ko: "예외", c: "keyword", r: 60, col: 1, cd: "raise",
+      def: "실행 도중 생긴 예상 밖의 상황으로, 정상 흐름을 멈추고 그 상황을 처리하는 코드로 넘어가게 함",
+      notes: ["py:`raise`로 일으키고 `try`와 `except`로 받아 처리함",
+              "py:처리하지 않은 예외가 나면 FastAPI는 500 상태 코드로 응답함"] },
+
+    /* 4 인증 */
+    { id: "authn", en: "authentication", ko: "인증", c: "plain", r: 62, col: 1,
+      def: "요청을 보낸 사용자가 등록된 그 사용자가 맞는지 확인하는 과정",
+      notes: ["실패하면 401 상태 코드로 응답함",
+              "확인 방법으로 Basic 인증, session, token이 있음"] },
+    { id: "basic", en: "HTTP Basic authentication", ko: "Basic 인증", al: ["HTTP 기본 인증", "기본 인증", "HTTPBasic"], c: "plain", r: 62, col: 2, cd: "HTTPBasic()",
+      def: "사용자 이름과 비밀번호를 Base64로 바꿔, 요청마다 Authorization header에 담아 보내는 인증 방식",
+      notes: ["Base64는 누구나 되돌릴 수 있어 HTTPS(HyperText Transfer Protocol Secure)와 함께 써야 함",
+              "py:FastAPI의 `HTTPBasic()`이 header를 읽어 `HTTPBasicCredentials`(username, password)로 넘겨줌"] },
+    { id: "cred", en: "credential", al: ["credentials", "크리덴셜"], c: "plain", r: 63, col: 1, ind: 1,
+      def: "사용자가 자기 신원을 증명하려고 내는 정보",
+      notes: ["아이디와 비밀번호, token이 대표적",
+              "py:`credentials: HTTPBasicCredentials`의 `credentials`가 이 정보를 받는 매개변수"] },
+    { id: "encode", en: "encoding", al: ["인코딩", "encode", "부호화"], c: "property", r: 64, col: 1, cd: ".encode()",
+      def: "데이터를 정해진 규칙에 따라 다른 표현 형식으로 바꾸는 일",
+      notes: ["규칙만 알면 누구나 되돌릴 수 있어 비밀을 지키는 데는 쓸 수 없음",
+              "py:`\"가\".encode()`는 문자열을 UTF-8(Unicode Transformation Format 8-bit) byte로 바꿈"] },
+    { id: "b64", en: "Base64", al: ["Base64URL", "base64url"], c: "plain", r: 64, col: 2,
+      def: "byte 데이터를 영문 대소문자, 숫자, `+`, `/` 64개 글자로만 적는 encoding 방식",
+      notes: ["3 byte를 4글자로 바꿔 크기가 약 4/3배가 됨",
+              "Base64URL은 `+`와 `/`를 `-`와 `_`로 바꾸고 끝의 `=`를 빼서, URL과 header에 그대로 넣을 수 있게 한 변형",
+              "py:`base64.b64encode()`와 `base64.b64decode()`로 바꿈"] },
+    { id: "decode", en: "decoding", al: ["디코딩", "decode"], c: "property", r: 65, col: 1, cd: ".decode()",
+      def: "encoding으로 바꿔 둔 데이터를 같은 규칙으로 원래 데이터로 되돌리는 일",
+      notes: ["키 없이 누구나 할 수 있어 복호화(decryption)와 다름",
+              "py:JWT에서는 Base64URL을 풀어 payload를 읽는 일과, `jwt.decode()`로 서명까지 검증하며 꺼내는 일을 모두 decoding이라 부름"] },
+    { id: "timing", en: "timing attack", ko: "타이밍 공격", c: "plain", r: 66, col: 1,
+      def: "비교나 계산이 끝나기까지 걸리는 시간 차이를 재서, 비밀번호 같은 비밀 값을 한 글자씩 알아내는 공격",
+      notes: ["보통 문자열 비교는 앞 글자부터 비교하다 다른 글자가 나오면 바로 멈춰서, 맞힌 글자 수만큼 시간이 길어짐",
+              "py:`secrets.compare_digest()`는 내용과 관계없이 같은 시간을 들여 비교해 이 공격을 막음"] },
+    { id: "authz", en: "authorization", ko: "인가", al: ["권한 부여"], c: "plain", r: 67, col: 1,
+      def: "인증된 사용자가 요청한 자원이나 기능을 쓸 권한이 있는지 확인하는 과정",
+      notes: ["실패하면 403 상태 코드로 응답함", "인증이 먼저, 인가가 그다음"] },
+    { id: "oauth2", en: "OAuth2", ex: "Open Authorization 2.0", al: ["OAuth 2.0", "OAuth"], c: "plain", r: 67, col: 2,
+      def: "client가 자원에 접근할 때 쓸 access token을 발급받고 보내는 절차를 정한 인가 표준",
+      notes: ["token 발급 방식을 여러 가지 정해 두었고, 강의가 쓰는 Password 흐름은 사용자 이름과 비밀번호를 보내 바로 access token을 받는 방식",
+              "발급받은 access token은 보통 Bearer token으로 보냄",
+              "py:FastAPI의 `OAuth2PasswordRequestForm`이 로그인 요청의 `username`과 `password`를 form 형식으로 읽음",
+              "py:Swagger UI의 Authorize 버튼도 `OAuth2PasswordBearer(tokenUrl=\"token\")`에 적은 주소로 이 흐름을 따라 로그인함"] },
+    { id: "authh", en: "Authorization header", c: "plain", r: 68, col: 1,
+      def: "요청에서 credential을 담아 보내는 HTTP header",
+      notes: ["이름은 인가(authorization)지만 담는 내용은 인증 정보",
+              "값 모양은 `Basic YWxpY2U6MTIzNA==`나 `Bearer eyJhbGciOi...`"] },
+    { id: "token", en: "token", al: ["토큰"], c: "string", r: 69, col: 1,
+      def: "인증에 성공한 사용자에게 server가 발급해, 이후 요청에서 신원 증명으로 내게 하는 문자열",
+      notes: ["JWT처럼 정보를 token 안에 담으면 server가 따로 저장해 두지 않아도 됨",
+              "쓰임에 따라 요청마다 내는 access token과, access token을 다시 발급받을 때 내는 refresh token으로 나눔"] },
+    { id: "access", en: "access token", al: ["access_token", "액세스 토큰"], c: "string", r: 69, col: 2,
+      def: "보호된 자원에 요청할 때마다 담아 보내, 사용자의 신원과 권한을 증명하는 token",
+      notes: ["탈취돼도 피해 시간이 짧도록 유효 기간을 짧게 둠",
+              "JWT(JSON Web Token) 형식이면 server가 저장하지 않고 서명과 만료 시각만 검사해, 로그아웃해도 만료될 때까지 쓸 수 있음",
+              "py:강의 코드는 로그인 응답 JSON(JavaScript Object Notation)의 `access_token`에 담아 주고, refresh token 실습에서는 유효 기간을 15분으로 둠"] },
+    { id: "blacklist", en: "blacklist", ko: "차단 목록", al: ["blocklist", "denylist", "token blacklist"], c: "plain", r: 70, col: 2, ind: 1,
+      def: "만료 전에 끊어야 하는 token의 jti를 모아 두고, 요청이 오면 그 목록에 든 token을 거절하려고 server가 두는 목록",
+      notes: ["access token은 server가 기록하지 않아 로그아웃해도 만료될 때까지 쓸 수 있는데, 로그아웃할 때 그 token의 jti를 여기에 넣으면 바로 끊을 수 있음",
+              "token이 어차피 만료되는 시각까지만 두면 되어서, 유효 시간 TTL(Time To Live)을 걸 수 있는 Redis에 많이 둠",
+              "요즘 문서는 denylist나 blocklist라고도 부름",
+              "강의는 금융 서비스처럼 바로 끊어야 하는 곳이 더해 쓰는 방식으로 소개하고, 실습 코드에는 넣지 않음"] },
+    { id: "refresh", en: "refresh token", al: ["refresh_token", "리프레시 토큰"], c: "string", r: 71, col: 2,
+      def: "access token이 만료됐을 때 다시 로그인하지 않고 새 access token을 발급받는 데 쓰는, 유효 기간이 긴 token",
+      notes: ["새로 발급받을 때만 보내 덜 노출되므로 유효 기간을 길게 둠",
+              "server가 refresh token store에 발급 기록을 남겨 두므로, 로그아웃하거나 탈취가 의심되면 폐기할 수 있음",
+              "py:강의 코드는 유효 기간을 7일로 두고, `/refresh`와 `/logout` 요청에만 보냄"] },
+    { id: "rstore", en: "refresh token store", ko: "서버 저장소", al: ["refresh store", "REFRESH_STORE", "token store"], c: "plain", r: 72, col: 2, ind: 1, cd: "REFRESH_STORE",
+      def: "발급한 refresh token마다 주인과 폐기 여부를 기록해 두고, 그 token이 다시 오면 아직 쓸 수 있는지 확인하려고 server가 두는 저장소",
+      notes: ["서명과 만료 시각은 token만 보고 검사하지만 폐기 여부는 이 기록을 봐야 알 수 있어서, 이 저장소가 있어야 로그아웃과 탈취 대응이 가능해짐",
+              "token 문자열 전체 대신 token마다 다른 jti를 key로 기록함",
+              "server를 다시 켜도 기록이 남고 server 여러 대가 같은 기록을 보도록, 실무에서는 DB(database) table이나 Redis에 둠",
+              "py:강의 코드는 `REFRESH_STORE` dictionary에 jti마다 `username`, `family`, `revoked`, `reason`을 담아서, server를 다시 켜면 기록이 모두 사라짐"] },
+    { id: "rotation", en: "token rotation", ko: "회전", al: ["rotation", "refresh token rotation", "토큰 회전"], c: "plain", r: 73, col: 2, ind: 1,
+      def: "refresh token을 한 번 쓰면 폐기하고 새 refresh token을 함께 발급해, token마다 한 번만 쓸 수 있게 하는 방식",
+      notes: ["reuse detection(재사용 감지): 이미 쓴 refresh token이 다시 오면 복사된 것으로 보고, 그 로그인에서 이어진 token을 모두 폐기함",
+              "회전하지 않으면 공격자와 사용자가 같은 refresh token을 유효 기간 내내 함께 써도 server가 구분하지 못함",
+              "py:강의 코드는 같은 로그인에서 이어진 token 묶음을 family claim으로 표시하고, 재사용을 감지하면 그 묶음만 폐기해 다른 기기의 로그인은 유지함"] },
+    { id: "bearer", en: "Bearer token", al: ["Bearer 토큰", "Bearer"], c: "string", r: 74, col: 2,
+      def: "가진 쪽이면 누구나 그대로 쓸 수 있어, 내는 쪽이 원래 받은 주인인지 따로 증명하지 않는 token",
+      notes: ["Authorization header에 `Bearer <token>` 모양으로 담아 보냄",
+              "훔친 쪽도 그대로 쓸 수 있어 HTTPS(HyperText Transfer Protocol Secure)로만 주고받음",
+              "py:FastAPI의 `OAuth2PasswordBearer`가 Authorization header에서 `Bearer` 뒤의 token을 꺼내 줌"] },
+    { id: "jwt", en: "JWT", ex: "JSON Web Token", c: "string", r: 75, col: 2,
+      def: "'header', payload, 서명 세 부분을 각각 Base64URL로 바꿔 점(`.`)으로 이어 붙인 token 형식",
+      notes: ["payload는 누구나 decoding해 읽을 수 있어 비밀번호를 넣지 않음",
+              "서명 덕분에 내용을 바꾸면 server가 알아챔",
+              "py:강의 코드는 `jwt.encode()`로 만들고 `jwt.decode()`로 서명을 검증하며 payload를 꺼냄"] },
+    { id: "session", en: "session", al: ["세션"], c: "plain", r: 74, col: 1,
+      def: "같은 사용자가 보내는 여러 요청을 하나로 이어, 로그인 같은 상태를 요청이 바뀌어도 유지하는 방식",
+      notes: ["보통 server가 데이터를 저장하고, 그 자리를 가리키는 session ID(identifier)를 cookie로 주고받음",
+              "py:강의에서 쓰는 Starlette framework의 `SessionMiddleware`는 데이터를 server에 두지 않고, 서명한 cookie 안에 담아 주고받음",
+              "DB session과 이름만 같음"] },
+    { id: "payload", en: "payload", al: ["페이로드"], c: "plain", r: 76, col: 2, ind: 1,
+      def: "통신에서 포장 정보를 뺀 실제 내용물로, JWT에서는 claim을 담은 가운데 부분",
+      notes: ["운송에서 「돈 받고 실어 나르는 짐」을 뜻하던 말"] },
+    { id: "cookie", en: "cookie", al: ["쿠키", "Set-Cookie"], c: "plain", r: 75, col: 1, ind: 1,
+      def: "server가 응답의 Set-Cookie header로 보내 browser에 저장하게 하고, browser가 같은 server에 요청할 때마다 자동으로 다시 보내는 작은 데이터",
+      notes: ["Set-Cookie header에 HttpOnly, Secure, SameSite, Path, Max-Age 같은 속성을 붙여 읽기와 전송 범위, 만료를 정함"] },
+    { id: "httponly", en: "HttpOnly", c: "plain", r: 76, col: 1, ind: 2, cd: "httponly=True",
+      def: "JavaScript가 cookie를 읽지 못하게 막는 cookie 속성",
+      notes: ["XSS(Cross-Site Scripting)로 끼워 넣은 script도 cookie 속 token을 꺼내 가지 못함",
+              "browser가 요청에 cookie를 자동으로 붙이는 동작은 그대로라서, CSRF(Cross-Site Request Forgery)는 따로 막아야 함",
+              "py:FastAPI에서는 `response.set_cookie(..., httponly=True)`로 붙임"] },
+    { id: "secure", en: "Secure", c: "plain", r: 77, col: 1, ind: 2, cd: "secure=True",
+      def: "HTTPS(HyperText Transfer Protocol Secure) 요청에만 cookie를 실어 보내게 하는 cookie 속성",
+      notes: ["암호화하지 않은 통신에서 cookie가 엿보이지 않게 함",
+              "py:강의는 http로 여는 로컬 개발 server에서는 `secure=False`로 둬야 cookie가 저장된다고 안내함"] },
+    { id: "samesite", en: "SameSite", c: "plain", r: 78, col: 1, ind: 2, cd: "samesite=\"strict\"",
+      def: "다른 사이트에서 시작된 요청에 cookie를 실을지 정하는 cookie 속성",
+      notes: ["`Strict`는 다른 사이트에서 온 요청에 싣지 않고, `Lax`는 다른 사이트의 링크를 눌러 이동할 때만 싣고, `None`은 늘 실음",
+              "CSRF(Cross-Site Request Forgery)를 막는 주된 수단",
+              "`None`으로 두려면 Secure도 함께 붙여야 함",
+              "py:강의의 refresh token cookie는 `samesite=\"strict\"`, session cookie는 Starlette 기본값 `lax`를 씀"] },
+    { id: "cpath", en: "Path", c: "plain", r: 79, col: 1, ind: 2, cd: "path=\"/refresh\"",
+      def: "cookie를 실어 보낼 URL(Uniform Resource Locator) 경로 범위를 정하는 cookie 속성",
+      notes: ["`Path=/refresh`면 `/refresh`로 시작하는 경로의 요청에만 실음",
+              "cookie가 실리는 요청을 줄이는 용도이고, 다른 경로의 page가 cookie를 읽는 것까지 막지는 못해 보안 경계로는 약함",
+              "py:강의는 refresh token cookie를 `path=\"/refresh\"`로 두어 `/me` 요청에는 실리지 않게 함"] },
+    { id: "maxage", en: "Max-Age", c: "plain", r: 80, col: 1, ind: 2, cd: "max_age=3600",
+      def: "cookie가 몇 초 뒤에 만료될지 정하는 cookie 속성",
+      notes: ["Max-Age와 Expires가 모두 없으면 browser를 닫을 때 지워짐",
+              "0이나 음수를 주면 바로 지워져서, 로그아웃할 때 cookie를 지우는 데 씀",
+              "py:강의의 session cookie는 `max_age=60 * 60`이라 1시간, refresh token cookie는 `max_age=7 * 24 * 3600`이라 7일 뒤 만료됨"] },
+    { id: "lstore", en: "localStorage", code: true, c: "property", r: 70, col: 1,
+      def: "browser가 사이트마다 따로 두고 JavaScript로 key-value 쌍을 읽고 쓰는 저장 공간",
+      notes: ["browser를 닫아도 지워지지 않고, cookie와 달리 요청에 자동으로 실리지 않음",
+              "그 page에서 실행되는 script는 모두 읽을 수 있어서, token을 두면 XSS(Cross-Site Scripting)로 훔쳐 갈 수 있음",
+              "강의는 access token을 `localStorage` 대신 프로그램 memory의 변수에 두고, 새로고침하면 `/refresh`로 다시 받는 방식을 권함"] },
+    { id: "xss", en: "XSS", ex: "Cross-Site Scripting", al: ["스크립트 삽입", "크로스 사이트 스크립팅"], c: "plain", r: 71, col: 1,
+      def: "공격자가 web page에 악성 script를 끼워 넣어, 그 page를 연 사용자의 browser에서 실행되게 하는 공격",
+      notes: ["실행된 script는 그 사이트의 권한으로 동작해, [[`localStorage`|lstore]]처럼 JavaScript로 읽을 수 있는 곳에 둔 token을 훔쳐 갈 수 있음",
+              "HttpOnly를 붙인 cookie는 JavaScript가 읽지 못해 이 공격으로 훔쳐 가지 못함"] },
+    { id: "csrf", en: "CSRF", ex: "Cross-Site Request Forgery", al: ["요청 위조", "사이트 간 요청 위조"], c: "plain", r: 72, col: 1,
+      def: "다른 사이트가 로그인한 사용자의 browser로 몰래 요청을 보내게 해, 사용자가 원하지 않은 일을 그 사용자 이름으로 처리하게 하는 공격",
+      notes: ["browser가 cookie를 요청마다 자동으로 붙이는 점을 노림",
+              "cookie에 SameSite를 붙여 다른 사이트에서 보낸 요청에는 cookie가 실리지 않게 하고, Path로 cookie를 붙일 경로를 좁혀 대비함",
+              "token을 Authorization header에 직접 담아 보내면 자동으로 실리지 않아 이 공격의 대상이 되지 않음"] },
+    { id: "claim", en: "claim", al: ["클레임"], c: "string", r: 77, col: 2, ind: 2, cd: "\"sub\"",
+      def: "payload 안에 사용자나 token에 대한 정보를 담은 key-value 쌍 하나",
+      notes: ["`sub`(사용자), `exp`(만료 시각), `iat`(발급 시각)은 이름을 미리 정해 둔 claim",
+              "py:만료 시각이 지난 token은 `jwt.decode()`가 거절함"] },
+    { id: "jti", en: "jti", ex: "JWT ID", c: "string", r: 77, col: 3, cd: "\"jti\"",
+      def: "token 하나하나를 구별하도록 고유 번호를 담는 claim",
+      notes: ["server가 이 값으로 발급한 token을 기록해 두고, 폐기 표시를 하거나 같은 token이 다시 쓰였는지 확인함",
+              "py:강의 코드는 `uuid.uuid4().hex`로 만들어 refresh token에만 넣고, refresh token store인 `REFRESH_STORE`에서 그 token을 찾는 key로 씀"] },
+    { id: "family", en: "family", al: ["token family"], c: "string", r: 78, col: 3, cd: "\"family\"",
+      def: "로그인 한 번에서 회전으로 이어진 refresh token 묶음을 표시하려고, 그 묶음의 token에 똑같이 넣는 claim",
+      notes: ["jti는 token 한 개마다 다르고, family는 같은 로그인에서 이어진 token끼리 같음",
+              "재사용을 감지하면 그 family의 token을 모두 폐기해, 공격자가 어느 token을 가졌든 막고 다른 로그인은 그대로 둠",
+              "py:강의 코드는 새로 로그인하면 `uuid.uuid4().hex`로 새 family를 만들고, `/refresh`에서는 `issue_tokens(user, family=F)`로 같은 값을 이어받음"] },
+    { id: "typec", en: "type claim", al: ["type 클레임"], c: "string", r: 79, col: 3, cd: "\"type\"",
+      def: "access token인지 refresh token인지 token의 종류를 적어, 한 종류의 token을 다른 종류 자리에 쓰지 못하게 막는 claim",
+      notes: ["두 token을 같은 비밀 키로 서명해서 서명만으로는 종류를 구분할 수 없음",
+              "py:강의 코드는 `decode_token(token, expected_type)`이 `type`을 확인해, refresh token으로 `/me`를 부르거나 access token으로 `/refresh`를 부르면 401 `Invalid token type`으로 응답함"] },
+    { id: "rolec", en: "role claim", c: "string", r: 80, col: 3, cd: "\"role\"",
+      def: "일반 사용자인지 관리자인지 같은 사용자의 역할을 token에 적어 두는 claim",
+      notes: ["역할마다 쓸 수 있는 기능을 정해 두고 사용자에게 역할을 주는 인가 방식을 role-based access control(역할 기반 접근 제어)이라 함",
+              "payload의 role을 admin으로 고친 token은 서명이 맞지 않아 검증에서 걸림",
+              "발급할 때의 값이라, 그 뒤 권한이 바뀌거나 계정이 지워져도 token이 만료될 때까지 그대로 남음",
+              "py:강의 코드는 token에 `role`을 넣지만, 인가할 때는 `USERS_DB`에서 사용자를 다시 읽어 `role`이 `\"admin\"`이 아니면 403으로 응답함"] },
+    { id: "crypt", en: "encryption", ko: "암호화", al: ["encrypt"], c: "plain", r: 81, col: 1,
+      def: "키가 있는 쪽만 원래대로 되돌릴 수 있도록, 데이터를 알아볼 수 없는 형태로 바꾸는 일",
+      notes: ["되돌리는 일은 복호화(decryption)",
+              "HTTPS가 통신 내용을 이 방식으로 보호함"] },
+    { id: "sig", en: "signature", ko: "서명", c: "plain", r: 78, col: 2, ind: 1,
+      def: "데이터가 바뀌지 않았고 정해진 쪽이 만들었음을 확인할 수 있게, 비밀 키로 계산해 붙인 값",
+      notes: ["JWT의 `HS256` 방식은 'header'와 payload를 비밀 키와 섞어 hash function으로 계산함",
+              "누군가 payload를 고치면 서명이 맞지 않아 검증에서 걸림",
+              "내용을 숨기는 암호화와 다르게, 서명한 내용은 누구나 읽을 수 있음"] },
+    { id: "secret", en: "secret key", ko: "비밀 키", al: ["비밀키", "SECRET_KEY"], c: "string", r: 79, col: 2, ind: 2,
+      def: "서명을 만들고 검증할 때 server만 알고 있는 값",
+      notes: ["밖으로 새면 누구나 진짜 같은 token을 만들 수 있어, 코드에 적지 않고 환경 변수로 관리함",
+              "py:session cookie에 서명할 때도 `SessionMiddleware(secret_key=...)`로 씀"] },
+    { id: "hmac", en: "HMAC", ex: "Hash-based Message Authentication Code", al: ["HMAC-SHA256", "HS256"], c: "plain", r: 80, col: 2, ind: 2,
+      def: "비밀 키와 데이터를 함께 hash function에 넣어, 같은 비밀 키를 가진 쪽만 만들고 검증할 수 있는 값을 계산하는 방식",
+      notes: ["JWT(JSON Web Token)의 `HS256`은 hash function으로 SHA-256(Secure Hash Algorithm 256)을 쓰는 HMAC",
+              "만드는 쪽과 검증하는 쪽이 같은 비밀 키를 나눠 가져서, server 한 곳이 token을 만들고 검증할 때 알맞음",
+              "py:표준 library의 `hmac.new(key, data, hashlib.sha256)`로 같은 계산을 할 수 있음"] },
+    { id: "hash", en: "hash function", al: ["해시 함수", "hash", "hashing", "해시", "해싱"], c: "plain", r: 82, col: 1,
+      def: "길이가 제각각인 입력을 정해진 길이의 값(hash 값)으로 바꾸는 함수",
+      notes: ["비밀번호 저장에는 결과에서 입력을 거꾸로 알아낼 수 없는 SHA-256(Secure Hash Algorithm 256) 같은 암호용 hash function을 씀",
+              "같은 입력은 늘 같은 hash 값이 나와, 저장해 둔 hash 값과 새로 계산한 값을 비교해 비밀번호를 확인함"] },
+    { id: "bcrypt", en: "bcrypt", c: "plain", r: 82, col: 2,
+      def: "salt를 자동으로 섞고 일부러 느리게 계산해, 비밀번호를 하나씩 넣어 보는 공격을 어렵게 만든 비밀번호 전용 hash function",
+      notes: ["결과 문자열 안에 salt와 계산 횟수(cost)가 함께 들어 있음",
+              "py:강의 코드는 `bcrypt.hashpw()`로 저장하고 `bcrypt.checkpw()`로 확인함"] },
+    { id: "salt", en: "salt", al: ["솔트"], c: "plain", r: 83, col: 1, ind: 1,
+      def: "같은 비밀번호라도 다른 hash 값이 나오도록, hash function에 넣기 전 비밀번호에 덧붙이는 무작위 문자열",
+      notes: ["미리 계산해 둔 hash 값 목록('rainbow table')으로 비밀번호를 찾는 공격을 막음",
+              "py:강의 코드의 `bcrypt.gensalt()`가 매번 새 salt를 만듦"] },
+
+    /* 5 DB와 ORM */
+    { id: "db", en: "DB", ex: "database", al: ["database", "데이터베이스"], c: "plain", r: 85, col: 1,
+      def: "여러 사용자와 프로그램이 함께 쓰도록 정해진 구조로 모아 저장한 데이터 모음",
+      notes: ["관계형 DB는 데이터를 table로 나눠 저장하고, table끼리 key 값으로 이음",
+              "강의에서는 MySQL DBMS(DataBase Management System)를 씀"] },
+    { id: "mysql", en: "MySQL", c: "plain", r: 85, col: 2,
+      def: "데이터를 table로 나눠 disk에 저장하고 SQL(Structured Query Language)로 읽고 쓰는 관계형 database",
+      notes: ["Oracle이 관리하는 open source DBMS(DataBase Management System)로, web service에서 널리 씀",
+              "Redis보다 느리지만 memory 크기에 묶이지 않고, table끼리 이어 복잡한 조회를 할 수 있음",
+              "py:강의 코드는 회원 관리 실습에서 PyMySQL library로 SQL을 직접 보내고, ORM(Object-Relational Mapping) 실습에서는 SQLAlchemy의 `create_engine(\"mysql+pymysql://…\")`로 연결함"] },
+    { id: "redis", en: "Redis", ex: "Remote Dictionary Server", c: "plain", r: 86, col: 2,
+      def: "모든 데이터를 memory에 key-value 쌍으로 두어, MySQL처럼 disk에 저장하는 관계형 database보다 훨씬 빠르게 읽고 쓰는 database",
+      notes: ["Redis를 쓰는 server 프로그램과 따로 도는 process라서, 그 프로그램을 다시 켜도 데이터가 남고 server 여러 대가 같은 데이터를 함께 씀",
+              "key마다 유효 시간 TTL(Time To Live)을 걸면 시간이 지난 데이터를 저절로 지워서, refresh token store나 blacklist처럼 정해진 기간만 필요한 기록에 알맞음",
+              "자주 읽는 데이터를 잠깐 담아 두어 응답을 빠르게 하는 cache로도 많이 씀",
+              "py:Python dictionary를 프로그램 밖 별도 server에 둔 것과 비슷하고, `redis` library에서는 `r.set(key, value, ex=604800)`처럼 `ex`에 TTL을 초 단위로 줌"] },
+    { id: "table", en: "table", al: ["테이블"], c: "plain", r: 86, col: 1, ind: 1,
+      def: "같은 종류의 데이터를 [[행|row]]과 [[열|col]]로 정리해 저장하는 DB의 기본 단위",
+      notes: ["pandas DataFrame 하나와 비슷함",
+              "ERD(Entity Relationship Diagram)의 entity(실체) 하나가 table 하나가 됨"] },
+    { id: "row", en: "row", ko: "행", al: ["로우", "레코드"], c: "plain", r: 87, col: 1, ind: 2,
+      def: "table에서 데이터 한 건을 이루는 가로 줄",
+      notes: ["회원 table이면 회원 한 명이 한 행",
+              "ORM에서는 행 하나가 ORM model 객체 하나에 대응함"] },
+    { id: "col", en: "column", ko: "열", al: ["컬럼", "칼럼"], c: "plain", r: 88, col: 1, ind: 2, cd: "Column()",
+      def: "table에서 같은 종류의 값을 모은 세로 줄로, 이름과 type이 정해져 있음",
+      notes: ["pandas DataFrame의 열과 같은 개념",
+              "py:ORM model에서는 `Column()`으로 적은 class 속성 하나가 열 하나"] },
+    { id: "pk", en: "primary key", ko: "기본 키", al: ["일차 키", "기본키", "PK"], c: "plain", r: 89, col: 1, ind: 2,
+      def: "table의 각 [[행|row]]을 하나씩 구별하는 [[열|col]] 값으로, 겹치거나 비어 있을 수 없음",
+      notes: ["TTA 정보통신용어사전은 「일차 키」라고 부름",
+              "py:`Column(Integer, primary_key=True)`처럼 지정함"] },
+    { id: "sql", en: "SQL", ex: "Structured Query Language", c: "plain", r: 90, col: 1,
+      def: "관계형 DB에 데이터를 넣고 찾고 고치고 지우라고 명령하는 언어",
+      notes: ["`SELECT * FROM users WHERE id = 3;`처럼 씀"] },
+    { id: "crud", en: "CRUD", ex: "Create, Read, Update, Delete", c: "plain", r: 91, col: 1,
+      def: "데이터를 다루는 네 가지 기본 동작인 생성, 조회, 수정, 삭제",
+      notes: ["SQL(Structured Query Language)로는 `INSERT`, `SELECT`, `UPDATE`, `DELETE`",
+              "REST(Representational State Transfer) API에서는 POST, GET, PUT, DELETE에 대응함",
+              "py:강의 코드의 `crud.py`에 이 네 동작을 함수로 모아 둠"] },
+    { id: "orm", en: "ORM", ex: "Object-Relational Mapping", c: "plain", r: 92, col: 1,
+      def: "DB의 table을 class에, [[행|row]]을 객체에 대응시켜, SQL 대신 객체를 다루는 코드로 DB를 쓰게 하는 기법",
+      notes: ["ORM이 객체 조작을 SQL로 바꿔 DB에 보냄"] },
+    { id: "sqla", en: "SQLAlchemy", c: "plain", r: 92, col: 2, defPy: true,
+      def: "Python에서 ORM과 DB 연결을 맡는 library",
+      notes: ["py:engine, DB session, ORM model을 이 library로 만듦"] },
+    { id: "ormmodel", en: "ORM model", c: "keyword", r: 93, col: 1, ind: 1, cd: "class User(Base)",
+      def: "table 하나에 대응하는 class로, class 속성 하나가 [[열|col]] 하나에 대응함",
+      notes: ["py:강의 코드는 `Base = declarative_base()`로 만든 `Base`를 물려받아 `class User(Base):`처럼 정의함",
+              "py:`Base.metadata.create_all()`이 ORM model을 보고 DB에 table을 만듦"] },
+    { id: "engine", en: "engine", al: ["엔진", "create_engine"], c: "plain", r: 94, col: 1, cd: "create_engine()", defPy: true,
+      def: "DB 주소와 접속 정보를 갖고 DB 연결을 만들어 관리하는 SQLAlchemy 객체",
+      notes: ["py:프로그램 전체에서 하나만 만들어 같이 씀"] },
+    { id: "pool", en: "connection pool", ko: "연결 풀", al: ["커넥션 풀", "QueuePool"], c: "plain", r: 95, col: 1, ind: 1,
+      def: "DB 연결을 미리 여러 개 만들어 모아 두고, 필요할 때 빌려주고 다 쓰면 돌려받아 다시 쓰는 방식",
+      notes: ["연결을 매번 새로 맺는 시간을 아낌",
+              "py:SQLAlchemy 기본값은 연결 5개에 넘침 10개를 더해 15개까지이고, 빈 연결이 없으면 30초까지 기다림"] },
+    { id: "dbs", en: "DB session", al: ["DB 세션"], c: "plain", r: 96, col: 1, cd: "Session", defPy: true,
+      def: "한 작업 동안 DB 연결 하나를 빌려 쓰며, 바꾼 객체를 모아 두었다가 commit 때 한꺼번에 DB에 반영하는 SQLAlchemy 객체",
+      notes: ["py:thread 여러 개가 함께 쓰면 안 되는 객체라, 요청마다 새로 만들고 다 쓰면 닫음",
+              "py:SQLite DB의 `check_same_thread` 검사도 같은 까닭으로 있음",
+              "로그인에 쓰는 session과 이름만 같음"] },
+    { id: "smaker", en: "sessionmaker()", code: true, c: "keyword", r: 97, col: 1, ind: 1, defPy: true,
+      def: "같은 설정의 DB session을 찍어 내는 factory(객체를 만들어 주는 객체)를 만드는 SQLAlchemy class",
+      notes: ["py:`SessionLocal = sessionmaker(bind=engine)`으로 factory를 만들고, `SessionLocal()`을 부를 때마다 새 DB session이 나옴",
+              "py:이름이 소문자로 시작해 함수처럼 보이지만 class임"] },
+    { id: "getdb", en: "get_db()", code: true, c: "def", r: 98, col: 1, ind: 1, defPy: true,
+      def: "요청마다 DB session을 열어 [[`yield`|yield]]로 넘겨주고, 응답이 끝나면 닫는 의존성 함수",
+      notes: ["py:path operation에 `db: Session = Depends(get_db)`로 붙임",
+              "py:`finally`에서 닫아, 오류가 나도 연결을 connection pool에 돌려줌"] },
+    { id: "tx", en: "transaction", al: ["트랜잭션"], c: "plain", r: 99, col: 1,
+      def: "모두 반영되거나 하나도 반영되지 않아야 하는 DB 작업 묶음",
+      notes: ["계좌 이체의 출금과 입금은 함께 성공하거나 함께 취소되어야 함"] },
+    { id: "commit", en: "commit", al: ["커밋"], c: "property", r: 100, col: 1, ind: 1, cd: "db.commit()",
+      def: "transaction 안에서 한 변경을 DB에 확정해 반영하는 일",
+      notes: ["py:`db.add()`만 하고 `db.commit()`을 하지 않으면 DB에 저장되지 않음"] },
+    { id: "rollback", en: "rollback", al: ["롤백"], c: "property", r: 101, col: 1, ind: 1, cd: "db.rollback()",
+      def: "transaction 안에서 한 변경을 모두 취소해 시작 전 상태로 되돌리는 일",
+      notes: ["py:commit 도중 오류가 나면 `db.rollback()`으로 되돌린 뒤 다시 씀"] },
+
+    /* 6 동시 처리 */
+    { id: "proc", en: "process", al: ["프로세스"], c: "plain", r: 103, col: 1,
+      def: "실행 중인 프로그램 하나로, 운영체제가 memory 공간을 따로 나눠 줌",
+      notes: ["같은 프로그램을 두 번 실행하면 process가 두 개 생김",
+              "process끼리는 memory를 나눠 쓰지 않아 서로 영향을 덜 받음"] },
+    { id: "thread", en: "thread", al: ["스레드", "쓰레드"], c: "keyword", r: 104, col: 1, ind: 1, cd: "threading.Thread()",
+      def: "process 안에서 운영체제가 CPU를 나눠 주는 실행 단위로, 같은 process의 thread끼리 memory를 함께 씀",
+      orig: "실행 단위",
+      why: "「실행 단위」는 맞음. 어디 안에서(process) 누가(운영체제) 실행 차례를 주는지 밝히고, process와 다른 점인 memory 공유를 더함",
+      notes: ["한 process 안의 thread 여러 개가 번갈아 또는 동시에 실행됨",
+              "py:FastAPI는 `def`로 만든 path operation을 thread pool의 thread에서 실행함"] },
+    { id: "tlc", en: "thread life cycle", al: ["life cycle", "생명 주기", "스레드 생명주기"], c: "plain", r: 105, col: 1,
+      def: "thread가 만들어져 실행되다 끝날 때까지 거치는 상태의 흐름",
+      notes: ["New, Runnable, Running, Blocked, Terminated 순서로 바뀌고, 실행 중에는 Running과 Runnable, Running과 Blocked 사이를 여러 번 오감",
+              "py:Python의 `threading`은 이 상태 이름을 직접 보여 주지 않고, `is_alive()`로 살아 있는지만 알려 줌"] },
+    { id: "st_new", en: "New", c: "plain", r: 105, col: 2,
+      def: "thread 객체를 만들었지만 아직 실행을 시작하지 않은 상태",
+      notes: ["py:`start()`를 부르면 Runnable이 됨"] },
+    { id: "sched", en: "scheduler", al: ["스케줄러", "scheduling"], c: "plain", r: 106, col: 1,
+      def: "운영체제에서 Runnable 상태의 thread 가운데 다음에 CPU를 쓸 thread를 고르는 부분",
+      notes: ["CPU core 하나는 한 순간에 thread 하나만 실행해서, 짧은 시간씩 번갈아 나눠 줌"] },
+    { id: "st_runnable", en: "Runnable", al: ["Ready"], c: "plain", r: 106, col: 2,
+      def: "실행할 준비가 끝나 CPU 차례를 기다리는 상태",
+      notes: ["scheduler가 고르면 Running이 됨",
+              "LangChain library의 `Runnable`(chain을 이루는 실행 단위)과 이름만 같음"] },
+    { id: "ctx", en: "context switching", ko: "문맥 전환", al: ["context switch", "컨텍스트 스위칭"], c: "plain", r: 107, col: 1,
+      def: "CPU가 실행하던 thread의 상태를 저장하고, 다른 thread의 상태를 불러와 이어서 실행하는 일",
+      notes: ["바꾸는 동안에는 실제 작업을 못 해서, thread가 너무 많으면 이 비용이 커짐"] },
+    { id: "st_running", en: "Running", c: "plain", r: 107, col: 2,
+      def: "CPU를 받아 코드를 실제로 실행하는 상태",
+      notes: ["받은 시간을 다 쓰거나 스스로 CPU를 내주면(yield) 다시 Runnable로 돌아감",
+              "I/O(Input/Output)나 lock을 기다려야 하면 Blocked가 됨"] },
+    { id: "conc", en: "concurrency", ko: "동시성", c: "plain", r: 108, col: 1,
+      def: "여러 작업을 짧게 번갈아 실행해, 함께 진행되는 것처럼 처리하는 성질",
+      notes: ["CPU core가 하나여도 가능함"] },
+    { id: "st_blocked", en: "Blocked", al: ["Waiting"], c: "plain", r: 108, col: 2,
+      def: "I/O 결과나 lock을 기다리느라 CPU 차례를 받지 않는 상태",
+      notes: ["Waiting이라고도 부름", "기다리던 일이 끝나면 Runnable로 돌아감"] },
+    { id: "para", en: "parallelism", ko: "병렬성", c: "plain", r: 109, col: 1,
+      def: "여러 작업을 여러 CPU core에서 같은 순간에 실제로 함께 실행하는 성질",
+      notes: ["py:GIL(Global Interpreter Lock) 때문에 Python thread끼리는 Python 코드를 병렬로 실행하지 못하고, process를 여러 개 쓰면 병렬로 실행됨"] },
+    { id: "st_term", en: "Terminated", c: "plain", r: 109, col: 2,
+      def: "맡은 함수가 끝나 다시 시작할 수 없는 상태",
+      notes: ["py:`join()`은 thread가 이 상태가 될 때까지 기다림"] },
+    { id: "race", en: "race condition", ko: "경쟁 상태", al: ["Lost Update"], c: "plain", r: 110, col: 1,
+      def: "여러 thread가 같은 데이터를 확인하고 고치는 사이에 다른 thread가 끼어들어, 실행 순서에 따라 결과가 달라지는 상황",
+      notes: ["재고 15개에 주문 20건이 동시에 들어오면 재고가 음수가 되거나 한쪽 변경이 덮어써짐(Lost Update)",
+              "같은 process의 thread끼리 memory를 함께 써서 생김"] },
+    { id: "lock", en: "lock", al: ["락", "Lock"], c: "keyword", r: 111, col: 1, cd: "with lock:",
+      def: "한 번에 thread 하나만 공유 데이터를 다루게 막아 주는 장치",
+      notes: ["확인과 수정을 함께 lock 안에 넣어야 race condition이 막힘",
+              "오래 걸리는 작업까지 lock 안에 넣으면 다른 thread가 모두 기다려 느려짐",
+              "py:`threading.Lock()`을 만들고 `with lock:` block 안에서 데이터를 다룸"] },
+    { id: "gil", en: "GIL", ex: "Global Interpreter Lock", c: "plain", r: 111, col: 2, defPy: true,
+      def: "한 Python process 안에서 한 순간에 thread 하나만 Python 코드를 실행하게 막는 lock",
+      notes: ["py:thread가 I/O를 기다리는 동안에는 GIL을 내려놓아 다른 thread가 실행됨",
+              "py:그래서 thread를 쓰면 I/O-bound 작업은 빨라지고 CPU-bound 작업은 그대로임"] },
+    { id: "iob", en: "I/O-bound", al: ["I/O 바운드", "IO-bound"], c: "plain", r: 112, col: 1,
+      def: "계산보다 network, 파일, DB 응답을 기다리는 시간이 대부분인 작업",
+      notes: ["web server가 하는 일 대부분이 여기에 듦",
+              "thread나 비동기 방식으로 기다리는 동안 다른 일을 하면 빨라짐"] },
+    { id: "cpub", en: "CPU-bound", al: ["CPU 바운드"], c: "plain", r: 113, col: 1,
+      def: "기다림 없이 CPU 계산이 대부분인 작업",
+      notes: ["예: 이미지 처리, 대량 계산",
+              "py:GIL 때문에 thread를 늘려도 빨라지지 않아 `ProcessPoolExecutor`로 process를 여러 개 씀"] },
+    { id: "tpool", en: "thread pool", al: ["스레드 풀", "쓰레드 풀", "ThreadPoolExecutor"], c: "keyword", r: 114, col: 1, cd: "ThreadPoolExecutor()",
+      def: "thread를 미리 여러 개 만들어 두고, 작업이 들어오면 쉬고 있는 thread에 맡기는 방식",
+      notes: ["thread를 매번 새로 만드는 비용을 아끼고, 동시에 도는 thread 수를 제한함",
+              "py:FastAPI는 `def` path operation을 AnyIO library의 thread 40개짜리 thread pool에서 실행하고, 동시 요청이 40개를 넘으면 빈 thread가 생길 때까지 기다리게 함"] },
+    { id: "sync", en: "synchronous", ko: "동기", al: ["sync"], c: "plain", r: 115, col: 1,
+      def: "작업 하나가 끝날 때까지 기다렸다가 다음 작업을 시작하는 방식",
+      notes: ["코드가 적힌 순서대로 실행되어 따라가기 쉬움"] },
+    { id: "async", en: "asynchronous", ko: "비동기", al: ["async"], c: "plain", r: 116, col: 1,
+      def: "결과를 기다리는 동안 다른 작업을 먼저 하고, 결과가 오면 이어서 처리하는 방식",
+      notes: ["LLM API처럼 응답에 몇 초씩 걸리는 일을 기다리는 동안 다른 요청을 받을 수 있음"] },
+    { id: "eloop", en: "event loop", al: ["이벤트 루프"], c: "plain", r: 117, col: 1,
+      def: "thread 하나가 비동기 작업 여러 개를 돌아가며 실행하고, 기다리던 결과가 준비된 작업부터 이어서 실행하는 반복 구조",
+      notes: ["py:FastAPI는 [[`async def`|asyncdef]] path operation을 main thread의 event loop에서 실행함",
+              "py:event loop 안에서 `time.sleep()`처럼 thread를 멈추는 함수를 부르면 모든 요청이 함께 멈춤"] },
+    { id: "asyncdef", en: "async def", code: true, c: "keyword", r: 118, col: 1, ind: 1, defPy: true,
+      def: "event loop에서 실행되고, `await`에서 기다리는 동안 다른 작업에 차례를 넘기는 함수를 정의하는 문법",
+      notes: ["py:`await`가 없는 동기 함수(`db.commit()` 같은)를 안에서 부르면 event loop 전체가 멈춰, 그럴 때는 `def`로 정의함"] }
+  ];
+
+  // 오른쪽 실선 = 포함 (상위 → 하위, 종류)
+  const INC = [
+    ["http", "https"], ["method", "get"], ["method", "post"], ["method", "put"], ["method", "del"],
+    ["status", "s200"], ["status", "s201"], ["status", "s401"], ["status", "s403"], ["status", "s404"], ["status", "s409"], ["status", "s422"],
+    ["api", "webapi"], ["webapi", "rest"],
+    ["fw", "micro"], ["micro", "fastapi"],
+    ["func", "gen"],
+    ["authn", "basic"], ["encode", "b64"], ["authz", "oauth2"],
+    ["token", "access"], ["token", "refresh"], ["token", "bearer"], ["token", "jwt"], ["claim", "jti"], ["claim", "family"], ["claim", "typec"], ["claim", "rolec"], ["hash", "bcrypt"],
+    ["db", "mysql"], ["db", "redis"], ["orm", "sqla"],
+    ["tlc", "st_new"], ["tlc", "st_runnable"], ["tlc", "st_running"], ["tlc", "st_blocked"], ["tlc", "st_term"],
+    ["lock", "gil"]
+  ];
+  // 아래 실선 + 화살표 = 구성 요소나 수단 → 상위
+  const COMP = [
+    ["html", "fe"], ["js", "fe"], ["req", "http"], ["res", "http"],
+    ["method", "req"], ["url", "req"], ["header", "req"], ["body", "req"], ["status", "res"],
+    ["pathop", "endpoint"], ["pathp", "pathop"], ["queryp", "pathop"], ["router", "routing"], ["depends", "di"], ["pymodel", "pydantic"],
+    ["param", "func"], ["hint", "param"], ["default", "param"], ["block", "func"], ["yield", "gen"], ["inh", "cls"], ["mod", "pkg"],
+    ["cred", "authn"], ["cookie", "session"], ["payload", "jwt"], ["claim", "payload"], ["sig", "jwt"], ["secret", "sig"], ["salt", "hash"],
+    ["blacklist", "access"], ["rstore", "refresh"], ["rotation", "refresh"],
+    ["httponly", "cookie"], ["secure", "cookie"], ["samesite", "cookie"], ["cpath", "cookie"], ["maxage", "cookie"], ["hmac", "sig"],
+    ["table", "db"], ["row", "table"], ["col", "table"], ["pk", "table"], ["ormmodel", "orm"], ["pool", "engine"],
+    ["smaker", "dbs"], ["getdb", "dbs"], ["commit", "tx"], ["rollback", "tx"],
+    ["thread", "proc"], ["asyncdef", "eloop"]
+  ];
+  // 점선 = 그 밖의 관계 (네 번째 값 true = 혼동 주의)
+  const REL = [
+    ["client", "req", "보냄"], ["server", "res", "돌려줌"],
+    ["fe", "client", "client에서 실행"], ["be", "server", "server에서 실행"], ["fe", "be", "web API로 요청"],
+    ["http", "stateless", "이 성질을 가짐"], ["https", "crypt", "통신 내용을 암호화"],
+    ["header", "res", "응답에도 있음"], ["body", "res", "응답에도 있음"], ["body", "json", "주로 담는 형식"],
+    ["webapi", "http", "HTTP로 주고받음"], ["webapi", "json", "주로 쓰는 데이터 형식"],
+    ["rest", "url", "자원을 가리킴"], ["rest", "method", "동작을 나타냄"],
+    ["ser", "json", "JSON 글자로 바꿈"], ["xml", "json", "JSON 전에 많이 씀"], ["json", "js", "객체 표기 문법에서 나옴"],
+    ["s401", "authn", "인증 실패"], ["s403", "authz", "인가 실패"], ["s422", "valid", "검증 실패"], ["s404", "httpexc", "직접 보낼 때 씀"],
+    ["app", "fastapi", "`FastAPI()`로 만듦"], ["uvicorn", "app", "실행함"], ["uvicorn", "asgi", "규약을 따름"], ["fastapi", "asgi", "이 규약으로 동작"],
+    ["fastapi", "swagger", "자동으로 만듦"], ["postman", "webapi", "요청을 보내 시험"],
+    ["endpoint", "method", "URL 경로와 한 쌍"], ["pathop", "deco", "decorator로 등록"],
+    ["pathp", "url", "경로에서 꺼냄"], ["queryp", "url", "물음표 뒤에서 꺼냄"],
+    ["routing", "pathop", "처리할 것을 고름"], ["router", "app", "app에 붙임"],
+    ["depends", "default", "기본값 자리에 적음"], ["depends", "getdb", "먼저 실행함"],
+    ["pydantic", "valid", "수행함"], ["pydantic", "hint", "type hint를 읽음"],
+    ["resmodel", "pymodel", "응답 모양으로 씀"], ["httpexc", "exc", "예외의 하나"], ["httpexc", "status", "상태 코드를 정함"],
+    ["mw", "session", "session을 꺼내 줌"], ["tmpl", "html", "HTML을 만듦"],
+    ["fastapi", "tpool", "`def` 함수를 실행"], ["fastapi", "eloop", "`async def` 함수를 실행"],
+    ["arg", "param", "자리에 들어감"], ["deco", "func", "감싸서 기능을 더함"], ["cls", "obj", "만듦"], ["getdb", "gen", "generator 함수"],
+    ["basic", "authh", "담아 보냄"], ["basic", "b64", "아이디와 비밀번호를 바꿈"], ["basic", "https", "함께 써야 함"],
+    ["timing", "basic", "비밀번호 비교 때 막음"],
+    ["authh", "header", "header의 하나"], ["authh", "cred", "실어 보냄"],
+    ["jwt", "authh", "Bearer 뒤에 담음"], ["jwt", "json", "JSON을 담음"], ["jwt", "b64", "Base64URL로 바꿈"],
+    ["token", "stateless", "요청마다 신원을 알림"], ["session", "stateless", "요청 사이 상태를 이어 줌"],
+    ["cookie", "header", "Set-Cookie와 Cookie header로 오감"],
+    ["refresh", "access", "새로 발급받는 데 씀"], ["rstore", "jti", "key로 씀"], ["blacklist", "jti", "jti를 모아 둠"], ["rolec", "authz", "인가 판단에 씀"], ["rstore", "redis", "실무에서 여기에 둠"], ["rotation", "family", "묶음째 폐기"],
+    ["oauth2", "access", "발급 절차를 정함"], ["bearer", "authh", "담아 보냄"],
+    ["httponly", "xss", "막음"], ["samesite", "csrf", "막음"], ["xss", "lstore", "읽어 감"], ["csrf", "cookie", "자동 전송을 노림"],
+    ["hmac", "hash", "hash function을 씀"], ["decode", "encode", "되돌림"], ["bcrypt", "salt", "자동으로 섞음"],
+    ["sql", "db", "명령함"], ["crud", "sql", "SQL 명령에 대응"], ["crud", "method", "HTTP method에 대응"],
+    ["orm", "sql", "SQL로 바꿔 보냄"], ["ormmodel", "table", "table 하나에 대응"], ["ormmodel", "cls", "class로 정의"],
+    ["engine", "db", "연결을 만듦"], ["smaker", "engine", "engine에 묶음"],
+    ["getdb", "yield", "`yield`로 넘겨줌"], ["getdb", "pool", "닫으면 연결을 돌려줌"],
+    ["dbs", "tx", "transaction을 묶음"], ["dbs", "thread", "thread끼리 같이 쓰면 안 됨"],
+    ["tlc", "thread", "thread가 거침"], ["sched", "st_runnable", "여기서 고름"], ["sched", "ctx", "고른 뒤 일어남"],
+    ["gil", "para", "thread끼리는 막음"], ["gil", "iob", "기다릴 때 풀림"],
+    ["lock", "race", "막음"], ["race", "thread", "같은 데이터를 함께 고칠 때"],
+    ["tpool", "thread", "미리 만들어 둠"], ["eloop", "async", "비동기를 돌림"],
+    ["s401", "s403", "혼동 주의: 누구인지 모름 ↔ 권한 없음", true],
+    ["json", "dict", "혼동 주의: 글자 ↔ memory 속 객체", true],
+    ["asgi", "wsgi", "혼동 주의: 비동기 ↔ 동기", true],
+    ["pymodel", "ormmodel", "혼동 주의: 주고받는 데이터 모양 ↔ DB table 모양", true],
+    ["authn", "authz", "혼동 주의: 누구인지 ↔ 무엇을 해도 되는지", true],
+    ["encode", "crypt", "혼동 주의: 누구나 되돌림 ↔ 키로만 되돌림", true],
+    ["xss", "csrf", "혼동 주의: script 실행 ↔ 요청 위조", true],
+    ["crypt", "hash", "혼동 주의: 되돌릴 수 있음 ↔ 되돌릴 수 없음", true],
+    ["dbs", "session", "혼동 주의: DB 작업 단위 ↔ 로그인 상태", true],
+    ["yield", "sched", "혼동 주의: 값을 내줌 ↔ CPU를 내줌", true],
+    ["block", "st_blocked", "혼동 주의: 코드 묶음 ↔ 기다리는 상태", true],
+    ["conc", "para", "혼동 주의: 번갈아 ↔ 같은 순간에", true],
+    ["iob", "cpub", "혼동 주의: 기다림 ↔ 계산", true],
+    ["sync", "async", "혼동 주의: 끝날 때까지 기다림 ↔ 그동안 다른 일", true]
+  ];
+  // 구조·표시 수정 내역
+  const STRUCT = [
+    ["(처음 작성) 사용자가 대화에서 말한 설명 6개 말고는 정의 없음",
+     "그 6개는 최소한으로 고쳐 넣고, 나머지 정의는 강의 자료인 교안 md, LAB.md, 실습 .py, 동작원리 PDF(Portable Document Format)와 TTA 정보통신용어사전, MDN(Mozilla Developer Network), Python, FastAPI 문서를 바탕으로 새로 작성"],
+    ["이전 계층도처럼 용어 이름을 「한글(원어)」로 표시",
+     "write_st 규칙대로 「원어(한국 대응어)」로 표시. 대응어는 강의 자료에서 쓰는 한국어를 먼저 쓰고, 강의가 음차로 부르면 원어만 씀. 강의에 없는 말은 TTA 정보통신용어사전, Python, MDN, FastAPI 한국어 문서 순서로 찾음. TTA 표제어 「인수」, 「일차 키」, 「계승」과 Python 한국어 문서의 「형 힌트」, 강의에서 부르는 말 「타입 힌트」, 「헤더」, 「바디」, 「쓰레드」로도 검색과 밑줄이 됨"],
+    ["인증 교안의 서명 계산(03), OAuth2 흐름(04), refresh token(05), 회원 가입 응답(07)에 나오는 용어가 계층도에 없음",
+     "2026-12-04 access token, refresh token, token rotation(회전), Bearer token, jti(JWT ID), family, OAuth2(Open Authorization 2.0), HMAC(Hash-based Message Authentication Code), XSS(Cross-Site Scripting), CSRF(Cross-Site Request Forgery), 201 Created, 409 Conflict를 더함. token의 다른 이름이던 access token은 따로 칸을 만들고, signature에서 hash function으로 가던 점선은 HMAC에서 가게 옮김"],
+    ["교안이 설명하는 refresh token 서버 저장소(`REFRESH_STORE`)와 실무 저장 도구 Redis를, 코드 변수 이름과 한 줄짜리 실무 대안으로만 보고 빠뜨림",
+     "2026-12-04 refresh token store(서버 저장소)를 refresh token의 구성 요소(수단)로, Redis(Remote Dictionary Server)를 DB(database)의 하위(종류)로 더함. refresh token에서 jti로 가던 점선은 refresh token store에서 가게 옮김"],
+    ["교안과 실습 코드의 영어 낱말을 계층도 이름 목록과 대조하니 type claim, role claim, 차단 목록, `localStorage`, cookie 속성, MySQL이 빠져 있음",
+     "2026-12-04 type claim과 role claim을 claim의 하위로, blacklist(차단 목록)를 access token의 구성 요소로, cookie 속성 HttpOnly, Secure, SameSite, Path, Max-Age를 cookie의 구성 요소로, `localStorage`를 XSS 옆에, MySQL을 DB의 하위로 더함. XSS에서 cookie로 가던 점선은 HttpOnly에서 XSS로 가게 바꿈"]
+  ];
+
+  const by = {};
+  T.forEach((t) => { by[t.id] = t; });
+  const colorCls = (t) => (t.c === "plain" ? "k-plain" : "cm-" + t.c);
+  // s: 구획을 직접 지정할 때 (배치 규칙 9), 없으면 행 번호로 구획 결정
+  const secOf = (t) => (t.s ? SECTIONS[t.s - 1] : SECTIONS.filter((s) => s.r < t.r).pop());
+  const stripTicks = (s) => s.replace(/^`|`$/g, "");
+  const paren = (t) => t.ex || t.ko || "";                          // 괄호 속: 약어 풀이나 한국 대응어
+  const nameDisp = (t) => (t.code ? "`" + t.en + "`" : t.en);      // (= 원어) 표시용
+  const names = (t) => [t.en, t.ko, ...(t.al || [])].filter(Boolean);
+
+  // 정의 문장: [[밑줄 표현|id]] → 흰색 물결 밑줄 + (= 원어), `코드` → 코드 글꼴 + 백틱 그대로
+  const codeSpan = (s) => (/^`[^`]+`$/.test(s)
+    ? `<code class="ic"><span class="bt">\`</span>${hl(s.slice(1, -1))}<span class="bt">\`</span></code>`
+    : esc(s));
+  const codeOnly = (s) => s.split(/(`[^`]+`)/).map(codeSpan).join("");
+  // 자동 밑줄: 문장마다 다른 용어 이름(원어, 한국 대응어, 강의에서 쓰는 말)이 처음 나오는 곳에 밑줄
+  // (자기 자신, 따옴표 안, 백틱 안, 약어 풀이 괄호 안, 이미 밑줄 친 용어는 제외. 일반 낱말로도 쓰이는 이름은 제외)
+  // 소문자로만 된 영어 이름은 대소문자를 가리지 않고, 대문자가 든 이름(GET, New, JSON)은 그대로 맞춤
+  const NOAUTO = new Set(["app"]);
+  const NOAUTO_NAME = new Set(["본문", "표", "행", "열"]);
+  const AUTO = [];
+  T.filter((t) => !t.code && !NOAUTO.has(t.id)).forEach((t) =>
+    names(t).forEach((n) => { if (!NOAUTO_NAME.has(n)) AUTO.push([n, t.id, /[A-Z]/.test(n)]); }));
+  AUTO.sort((a, b) => b[0].length - a[0].length);
+  const isWord = (ch) => /[가-힣A-Za-z0-9_]/.test(ch || "");
+  const isAlnum = (ch) => /[A-Za-z0-9_]/.test(ch || "");
+  function autoLink(text, selfId, used) {
+    const low = text.toLowerCase();
+    let out = "", i = 0, quoted = false;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "'") { quoted = !quoted; out += esc(ch); i++; continue; }
+      // 약어 풀이 괄호 JWT(JSON Web Token)처럼 영문자 바로 뒤에 붙은 영어 괄호 안은 밑줄 없이 그대로 둠
+      if (ch === "(" && isAlnum(text[i - 1])) {
+        const j = text.indexOf(")", i);
+        if (j > i && /^[A-Za-z][A-Za-z0-9 ,.\/-]*$/.test(text.slice(i + 1, j))) { out += esc(text.slice(i, j + 1)); i = j + 1; continue; }
+      }
+      let hit = null;
+      if (!quoted && !isWord(text[i - 1])) {
+        for (const [name, id, exact] of AUTO) {
+          const ok = exact ? text.startsWith(name, i) : low.startsWith(name.toLowerCase(), i);
+          if (!ok) continue;
+          // 영어 이름은 낱말 중간에서 끊지 않음 (token → tokens 안 됨)
+          if (/[A-Za-z0-9]$/.test(name) && isAlnum(text[i + name.length])) continue;
+          hit = [name.length, id];
+          break;
+        }
+      }
+      if (!hit) { out += esc(ch); i++; continue; }
+      const [len, id] = hit;
+      const seg = text.substr(i, len);
+      if (id !== selfId && !used.has(id)) {
+        used.add(id);
+        out += `<span class="lk" data-go="${id}" tabindex="0" role="link">${esc(seg)}</span>`;
+      } else out += esc(seg);
+      i += len;
+    }
+    return out;
+  }
+  function linkify(s, selfId) {
+    const used = new Set([...s.matchAll(/\|(\w+)\]\]/g)].map((m) => m[1]));
+    return s.split(/(\[\[[^\]]+\]\]|`[^`]+`)/).map((part) => {
+      const m = part.match(/^\[\[(.+)\|(\w+)\]\]$/);
+      if (m) {
+        const t = by[m[2]];
+        const small = names(t).includes(stripTicks(m[1])) ? "" : `<span class="gl">(= ${codeSpan(nameDisp(t))})</span>`;
+        return `<span class="lk" data-go="${t.id}" tabindex="0" role="link">${codeSpan(m[1])}</span>${small}`;
+      }
+      if (/^`[^`]+`$/.test(part)) return codeSpan(part);
+      return selfId ? autoLink(part, selfId, used) : esc(part);
+    }).join("");
+  }
+  const plain = (s) => s.replace(/\[\[([^|\]]+)\|\w+\]\]/g, "$1");
+  const isPy = (n) => n.startsWith("py:");
+  const noteText = (n) => (isPy(n) ? n.slice(3) : n);
+  // 정의는 # 로, 보충 문장은 ※ 로 시작, Python에서만 해당되는 문장은 기울임
+  const defHTML = (t) => `<div class="def${t.defPy ? " py" : ""}"><span class="hash">#</span> ${linkify(t.def, t.id)}</div>`;
+  const notesHTML = (t) => (t.notes || []).map((n) =>
+    `<div class="nt${isPy(n) ? " py" : ""}"><span class="mark">※</span>${linkify(noteText(n), t.id)}</div>`).join("");
+  // 원어 뒤 괄호 속 대응어(또는 약어 풀이)는 일반 글꼴로 원어와 같은 색, 코드 표현은 백틱 + 코드 글꼴
+  const nameHTML = (t) => (t.code
+    ? `<b class="${colorCls(t)} cname">\`${esc(t.en)}\`</b>`
+    : `<b class="${colorCls(t)}">${esc(t.en)}${paren(t) ? `<span class="pa">(${esc(paren(t))})</span>` : ""}</b>`) +
+    (t.math ? `<span class="mt">(${esc(t.math)})</span>` : "");
+
+  /* ---------- 선 범례 ---------- */
+  const lineSvg = (kind) => {
+    if (kind === "inc") return '<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="var(--line)" stroke-width="1.6"/></svg>';
+    if (kind === "comp") return '<svg width="34" height="16" aria-hidden="true"><path d="M2 14 H24 V5" fill="none" stroke="var(--line)" stroke-width="1.6"/><path d="M20 6 L24 0 L28 6 z" fill="var(--line)"/></svg>';
+    const col = kind === "warn" ? "var(--jp-warn-color1)" : "var(--text)";
+    return `<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/></svg>`;
+  };
+  document.getElementById("lines").innerHTML = [
+    `<span>${lineSvg("inc")}오른쪽 실선: 포함 (하위 집합과 종류)</span>`,
+    `<span>${lineSvg("comp")}아래 실선 + 화살표: 구성 요소나 수단 → 상위</span>`,
+    `<span>${lineSvg("rel")}점선: 그 밖의 관계</span>`,
+    `<span>${lineSvg("warn")}주황 점선: 혼동 주의</span>`,
+    `<span><i class="pyl">기울인 주황 ※ 문장</i>: Python(FastAPI 포함)에서만 해당</span>`,
+    `<span style="color: var(--jp-ui-font-color2)">회색 ※ 문장: 보충 설명</span>`
+  ].join("");
+
+  /* ---------- 색 읽는 법 셀 ---------- */
+  document.getElementById("sample").innerHTML = hl(
+    "from fastapi import FastAPI, Depends, HTTPException\n" +
+    "from pydantic import BaseModel\n\n" +
+    "app = FastAPI()\n\n" +
+    "class UserOut(BaseModel):\n" +
+    "    id: int\n" +
+    "    name: str\n\n" +
+    "def get_db():\n" +
+    "    db = SessionLocal()\n" +
+    "    try:\n" +
+    "        yield db\n" +
+    "    finally:\n" +
+    "        db.close()\n\n" +
+    "@app.get(\"/users/{user_id}\", response_model=UserOut)\n" +
+    "def read_user(user_id: int, db: Session = Depends(get_db)):\n" +
+    "    user = db.get(User, user_id)\n" +
+    "    if user is None:\n" +
+    "        raise HTTPException(status_code=404)\n" +
+    "    return user");
+  document.getElementById("keys").innerHTML = [
+    `<div>${chip("class")}${chip("yield")}${chip("raise")}<span>예약어(keyword) → <b class="cm-keyword">${codeOnly("class와 코드에서 class로 쓰는 개념(Pydantic model, ORM model, exception, `HTTPException`, `sessionmaker()`, thread, lock, thread pool), `yield`, `async def`")}</b></span></div>`,
+    `<div>${chip("def read_user")}<span>정의되는 함수 이름 → <b class="cm-def">${codeOnly("function, generator, `get_db()`")}</b></span></div>`,
+    `<div>${chip("db.commit")}<span>${codeOnly("점(`.`) 뒤 이름")} → <b class="cm-property">commit, rollback, encoding, decoding</b></span></div>`,
+    `<div>${chip("@app.get")}<span>${codeOnly("decorator(`@`와 뒤 이름 전체)")} → <b class="cm-meta">decorator, path operation, HTTP method(GET, POST, PUT, DELETE)</b></span></div>`,
+    `<div>${chip("\"/users/{user_id}\"")}<span>문자열 → <b class="cm-string">URL, path parameter, JSON, XML, token, JWT, claim, secret key</b></span></div>`,
+    `<div>${chip("404")}<span>숫자 → <b class="cm-number">status code와 그 종류(200, 201, 401, 403, 404, 409, 422)</b></span></div>`,
+    `<div>${chip("=")}<span>연산자 → <b class="cm-operator">${codeOnly("default value(매개변수 뒤 `=`)")}</b></span></div>`,
+    `<div>${chip("# 정의")}<span>주석 → 정의 문장 전체 (밑줄 친 다른 용어만 흰색)</span></div>`,
+    `<div class="note">${codeOnly("`app`, `Depends`, `Session`, `int`처럼 다크 테마에서 색이 없는 이름은 흰색 → 나머지 용어도 흰색")}</div>`
+  ].join("");
+
+  /* ---------- 대표 한 줄 트리 풀이 (write_st format/code-annotation.md)
+     조각마다 │ └─ 로 「CS 용어: 뜻」, 번호는 첫 줄 세로줄 옆에 실행 순서대로 (0 = server를 켤 때 한 번).
+     [[라벨|id]]는 그 용어 색 + 밑줄 이동, [[라벨|=색]]은 색만 ---------- */
+  const TREE = [
+    "def   read_user(user_id:   int,   db:   Session   =   Depends(get_db))   :",
+    "│0    │1        │6         │5     │4    │3        │0  │2                 └─ 7 [[block|block]]: 매개변수가 다 채워지면 들여쓴 본문을 실행함",
+    "│     │         │          │      │     │         │   └─ [[의존성 주입|di]]: 본문보다 먼저 get_db()를 yield까지 실행해 DB session을 만듦",
+    "│     │         │          │      │     │         └─ [[기본값|default]]: def를 실행할 때 Depends(get_db) 표시를 기본값으로 넣어 둠",
+    "│     │         │          │      │     └─ [[type hint|hint]]: 2에서 받은 값은 Session 객체",
+    "│     │         │          │      └─ [[매개변수|param]]: 2에서 만든 DB session이 이 자리에 들어감",
+    "│     │         │          └─ [[type hint|hint]]: URL에서 꺼낸 글자 \"3\"을 정수 3으로 바꿈 (못 바꾸면 422로 응답)",
+    "│     │         └─ [[경로 매개변수|pathp]]: 5에서 바꾼 3이 이 자리에 들어감",
+    "│     └─ [[함수|func]]: GET /users/3 요청이 오면 FastAPI가 부를 함수로 고름",
+    "└─ [[예약어|=keyword]]: server를 켤 때 한 번 함수를 정의함 (요청마다 실행되지 않음)"
+  ];
+  document.getElementById("treeHead").innerHTML = codeOnly("대표 한 줄 풀이: 번호는 실행 순서이고, 0은 server를 켤 때 한 번, 1부터는 `GET /users/3` 요청이 올 때마다 일어남");
+  document.getElementById("tree").innerHTML = TREE.map((line, i) => (i === 0 ? hl(line) :
+    esc(line).replace(/\[\[([^|\]]+)\|(=?)(\w+)\]\]/g, (all, label, onlyColor, id) => (onlyColor
+      ? `<span class="cm-${id}">${label}</span>`
+      : `<span class="lk ${colorCls(by[id])}" data-go="${id}" tabindex="0" role="link">${label}</span>`)))).join("\n");
+  document.getElementById("treeNote").innerHTML = codeOnly("FastAPI는 매개변수를 채울 때 `Depends()` 의존성부터 실행하고, 경로 값은 그다음에 바꿈 (FastAPI 0.162 `solve_dependencies` 순서). 응답을 보낸 뒤에는 `get_db()`의 `yield` 다음 줄이 DB session을 닫음.");
+
+  /* ---------- 계층도 ---------- */
+  const board = document.getElementById("board"), svg = document.getElementById("links"), tip = document.getElementById("tip");
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let active = null, pinned = null;
+  let drag = null, dragged = false, skipClick = false;   // 설명 박스 끌기 상태
+  // 구획 배치 (SECTIONS 순서 번호): 왼쪽 1·4·5, 오른쪽 2·3·6. 구획 이름은 계층도에 쓰지 않음
+  const LAYOUT = [[1, 4, 5], [2, 3, 6]];
+  const blkOf = {};
+  LAYOUT.forEach((list, p) => {
+    const pan = document.createElement("div");
+    pan.className = "panel";
+    board.appendChild(pan);
+    list.forEach((n) => {
+      const b = document.createElement("div");
+      b.className = "blk";
+      b.dataset.p = p;
+      pan.appendChild(b);
+      blkOf[n] = b;
+    });
+  });
+  function togglePin(id) {
+    if (pinned === id) { pinned = null; hide(); } else { pinned = id; show(id); }
+  }
+  T.forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "t" + (t.ind ? " ind" + t.ind : "");
+    const sec = secOf(t);
+    t.blk = blkOf[SECTIONS.indexOf(sec) + 1];
+    d.style.gridRow = t.lr || (t.r - sec.r);
+    d.style.gridColumn = t.col;
+    d.tabIndex = 0;
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-label", t.en + (paren(t) ? `(${paren(t)})` : ""));
+    d.innerHTML = nameHTML(t) + (t.cd ? chip(t.cd) : "");
+    t.el = d;
+    t.blk.appendChild(d);
+    d.addEventListener("mouseenter", () => { if (!pinned) show(t.id); });
+    d.addEventListener("mouseleave", () => { if (!pinned) hide(); });
+    d.addEventListener("click", (e) => { e.stopPropagation(); togglePin(t.id); });
+    d.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePin(t.id); }
+    });
+  });
+
+  /* ---------- 계층별 너비 맞추기: 같은 열·같은 들여쓰기 단계의 칸은 그 단계에서 가장 긴 칸의 너비로,
+                열 사이 간격은 모두 같게 ---------- */
+  const IND = 46, GAP = 48, PAD = 24;
+  function equalize() {
+    T.forEach((t) => { t.el.style.width = ""; });
+    // 같은 열(왼쪽·오른쪽 구획 열)·같은 칸 열·같은 들여쓰기 단계끼리 너비를 맞춤
+    const groups = {};
+    T.forEach((t) => { const k = t.blk.dataset.p + "-" + t.col + "-" + (t.ind || 0); (groups[k] = groups[k] || []).push(t); });
+    const ext = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
+    Object.values(groups).forEach((list) => {
+      const w = Math.ceil(Math.max(...list.map((t) => t.el.getBoundingClientRect().width)));
+      list.forEach((t) => { t.el.style.width = w + "px"; });
+      const p = +list[0].blk.dataset.p, c = list[0].col;
+      ext[p][c] = Math.max(ext[p][c], (list[0].ind || 0) * IND + w);
+    });
+    board.querySelectorAll(".blk").forEach((b) => {
+      const e = ext[+b.dataset.p];
+      let last = 4;
+      while (last > 1 && !e[last]) last--;
+      b.style.gridTemplateColumns = [1, 2, 3, 4].slice(0, last).map((c) => Math.max(e[c], 40) + "px").join(" ");
+      b.style.columnGap = GAP + "px";
+    });
+  }
+
+  /* ---------- 선 (단어 칸과 글자보다 앞에 그림) ---------- */
+  const mctx = document.createElement("canvas").getContext("2d");
+  mctx.font = '600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif';
+  const relEls = [], lineEls = [];
+  function box(id) {
+    const b = board.getBoundingClientRect(), r = by[id].el.getBoundingClientRect();
+    return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top, my: (r.top + r.bottom) / 2 - b.top };
+  }
+  function mk(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  // 관계선 이름 속 `코드`도 설명 박스와 같은 문법 색
+  function labelSpans(tx, label) {
+    const add = (text, cls) => { if (!text) return; const ts = mk("tspan", cls ? { class: cls } : {}, tx); ts.textContent = text; };
+    label.split(/(`[^`]+`)/).forEach((part) => {
+      if (!/^`[^`]+`$/.test(part)) { add(part, ""); return; }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = hl(part.slice(1, -1));
+      add("`", "code");
+      tmp.childNodes.forEach((nd) => add(nd.textContent, ((nd.className || "") + " code").trim()));
+      add("`", "code");
+    });
+  }
+  function draw() {
+    svg.innerHTML =
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>' +
+      '<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahr" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+    relEls.length = 0;
+    lineEls.length = 0;
+    const nodeBoxes = T.map((t) => box(t.id)), placed = [];
+    const hits = (q, list) => list.filter((o) => q.l < o.r && q.r > o.l && q.t < o.b && q.b > o.t).length;
+    INC.forEach(([a, b]) => {
+      const A = box(a), B = box(b);
+      let d;
+      if (Math.abs(A.my - B.my) < 2) d = `M${A.r},${A.my} H${B.l}`;
+      else {
+        let x = Math.min(A.r + 22, B.l - 12);
+        if (x < A.r + 6) x = A.r + 6;
+        d = `M${A.r},${A.my} H${x} V${B.my} H${B.l}`;
+      }
+      lineEls.push({ a, b, p: mk("path", { d, class: "inc" }) });
+    });
+    COMP.forEach(([c, p]) => {
+      const C = box(c), P = box(p), x = P.l + 20;
+      lineEls.push({ a: c, b: p, p: mk("path", { d: `M${C.l},${C.my} H${x} V${P.b + 1}`, class: "comp", "marker-end": "url(#ah)" }) });
+    });
+    REL.forEach(([a, b, label, warn]) => {
+      const A = box(a), B = box(b);
+      let p0, p1, c1, c2;
+      if (B.r < A.l - 10) {
+        const k = Math.max(40, (A.l - B.r) / 2);
+        p0 = [A.l, A.my]; p1 = [B.r, B.my]; c1 = [A.l - k, A.my]; c2 = [B.r + k, B.my];
+      } else if (A.r < B.l - 10) {
+        const k = Math.max(40, (B.l - A.r) / 2);
+        p0 = [A.r, A.my]; p1 = [B.l, B.my]; c1 = [A.r + k, A.my]; c2 = [B.l - k, B.my];
+      } else {
+        const x = Math.max(A.r, B.r) + 50 + Math.abs(A.my - B.my) * 0.42;
+        p0 = [A.r, A.my]; p1 = [B.r, B.my]; c1 = [x, A.my]; c2 = [x, B.my];
+      }
+      const d = `M${p0} C${c1} ${c2} ${p1}`;
+      const cs = mk("path", { d, class: "case" });
+      const attrs = { d, class: "rel" + (warn ? " warn" : "") };
+      if (!warn) attrs["marker-end"] = "url(#ahr)";
+      const e = mk("path", attrs);
+      // 선 이름: 곡선을 따라가며 단어 칸·다른 선 이름과 겹치지 않는 자리
+      const w = Math.ceil(mctx.measureText(label).width) + 8 + (label.includes("`") ? 14 : 0);
+      const at = (s) => {
+        const u = 1 - s;
+        return [u * u * u * p0[0] + 3 * u * u * s * c1[0] + 3 * u * s * s * c2[0] + s * s * s * p1[0],
+                u * u * u * p0[1] + 3 * u * u * s * c1[1] + 3 * u * s * s * c2[1] + s * s * s * p1[1]];
+      };
+      let best = null;
+      for (const s of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
+        const [x, y] = at(s);
+        const q = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - 11, b: y + 11 };
+        const n = hits(q, nodeBoxes) * 2 + hits(q, placed);
+        if (!best || n < best.n) best = { x, y, n, q };
+        if (n === 0) break;
+      }
+      placed.push(best.q);
+      // Python에서만 해당되는 관계(이름에 Python·코드가 있거나 Python 전용 용어에 닿음)는 기울인 주황
+      const py = /python|`/i.test(label) || !!by[a].defPy || !!by[b].defPy;
+      const g = mk("g", { class: "rl" + (warn ? " warn" : "") + (py ? " py" : ""), transform: `translate(${best.x},${best.y})` });
+      mk("rect", { x: -w / 2, y: -9, width: w, height: 18, rx: 2 }, g);
+      const tx = mk("text", { x: 0, y: 1 }, g);
+      labelSpans(tx, label);
+      relEls.push({ a, b, cs, e, g, q: best.q });
+    });
+    paintRel();
+  }
+  // 관계선은 커서를 올리거나 고정한 단어의 것만 보임
+  // 초점 효과: 이 단어와 실선·점선으로 직접 이어진 단어·선만 그대로, 나머지는 흐리게
+  function paintRel() {
+    const touch = (a, b) => !!active && (a === active || b === active);
+    const rel = new Set(active ? [active] : []);
+    relEls.concat(lineEls).forEach(({ a, b }) => { if (touch(a, b)) { rel.add(a); rel.add(b); } });
+    board.classList.toggle("focus", !!active);
+    T.forEach((t) => t.el.classList.toggle("rel", rel.has(t.id)));
+    lineEls.forEach(({ a, b, p }) => p.classList.toggle("on", touch(a, b)));
+    relEls.forEach(({ a, b, cs, e, g }) => {
+      const on = touch(a, b);
+      cs.classList.toggle("show", on);
+      e.classList.toggle("show", on);
+      g.classList.toggle("show", on);
+    });
+  }
+
+  /* ---------- 정의 말풍선 (단어·원어 줄 없이 정의부터) ---------- */
+  function show(id) {
+    // 사용자가 끌어서 옮긴 고정 박스는 스크롤·창 크기 변경 때도 그 자리에 둠
+    const keep = dragged && pinned === id && active === id;
+    if (!keep) dragged = false;
+    active = id;
+    T.forEach((t) => t.el.classList.toggle("on", t.id === id));
+    const t = by[id];
+    tip.innerHTML = `${defHTML(t)}${notesHTML(t)}` +
+      `<div class="hint">${pinned === id ? "고정됨 · 끌면 이동 · 누르거나 Esc로 닫기" : "누르면 고정 → 끌면 이동"}</div>`;
+    if (!keep) {
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+    }
+    tip.classList.add("show");
+    tip.classList.toggle("pin", pinned === id);
+    paintRel();
+    if (!keep) place(t);
+  }
+  // 말풍선 자리 (모든 용어 같은 규칙): 단어 칸 아래쪽 끝에서 10px 아래, 박스 왼쪽변을 칸 왼쪽변에 맞춤.
+  // 화면 밖으로 나가면 안쪽으로만 밀고, 다른 요소를 가려도 됨(맨 앞)
+  function place(t) {
+    const r = t.el.getBoundingClientRect(), w = tip.offsetWidth;
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const x = Math.max(8, Math.min(r.left, vw - w - 8));
+    tip.style.left = (x + window.scrollX) + "px";
+    tip.style.top = Math.max(0, r.bottom + 10 + window.scrollY) + "px";
+  }
+  function hide() {
+    active = null;
+    dragged = false;
+    drag = null;
+    tip.classList.remove("show", "pin", "dragging");
+    T.forEach((t) => t.el.classList.remove("on"));
+    paintRel();
+  }
+  function go(id) {
+    const t = by[id];
+    t.el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center", inline: "center" });
+    t.el.classList.add("flash");
+    setTimeout(() => t.el.classList.remove("flash"), 1200);
+    pinned = id;
+    setTimeout(() => { show(id); t.el.focus({ preventScroll: true }); }, reduce ? 0 : 380);
+  }
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) { e.stopPropagation(); go(g.dataset.go); return; }
+    if (!e.target.closest(".tip")) { pinned = null; hide(); }
+  });
+  /* ---------- 고정된 설명 박스: 4px 넘게 끌면 이동, 움직이지 않고 누르기만 하면 닫기 ----------
+     밑줄 단어 위에서 누르기만 하면 그 단어로 이동(기존 동작), 끌기로 끝나면 이동만 하고 단어로는 가지 않음 */
+  tip.addEventListener("pointerdown", (e) => {
+    if (!pinned || e.button !== 0) return;
+    const lk = e.target.closest("[data-go]");
+    skipClick = false;
+    drag = { x: e.clientX, y: e.clientY, l: parseFloat(tip.style.left) || 0, t: parseFloat(tip.style.top) || 0,
+             moving: false, link: lk ? lk.dataset.go : null };
+    tip.setPointerCapture(e.pointerId);
+    e.preventDefault();   // 끄는 동안 글자가 선택되지 않게
+  });
+  tip.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moving && Math.hypot(dx, dy) < 4) return;
+    drag.moving = true;
+    dragged = true;
+    tip.classList.add("dragging");
+    // 화면 밖으로 다 나가지 않게 박스 일부(왼쪽·오른쪽 40px, 위쪽 24px)는 화면에 남김
+    const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, w = tip.offsetWidth;
+    const l = Math.min(Math.max(drag.l + dx, window.scrollX + 40 - w), window.scrollX + vw - 40);
+    const t = Math.min(Math.max(drag.t + dy, window.scrollY), window.scrollY + vh - 24);
+    tip.style.left = l + "px";
+    tip.style.top = t + "px";
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const { moving, link } = drag;
+    drag = null;
+    tip.classList.remove("dragging");
+    if (e.type !== "pointerup") return;
+    skipClick = true;                       // 뒤따르는 click은 여기서 처리했으므로 무시
+    if (moving) return;                     // 끌기였으면 이동만
+    if (link) go(link);                     // 밑줄 단어를 누르기만 했으면 그 단어로 이동
+    else { pinned = null; hide(); }         // 박스를 누르기만 했으면 닫기
+  };
+  tip.addEventListener("pointerup", endDrag);
+  tip.addEventListener("pointercancel", endDrag);
+  tip.addEventListener("click", (e) => {
+    if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { pinned = null; hide(); return; }
+    const g = e.target.closest && e.target.closest("[data-go]");
+    if (g && e.key === "Enter") { e.preventDefault(); go(g.dataset.go); }
+  });
+
+  /* ---------- 오른쪽 위 단어 검색: 원어, 한국 대응어, 약어 풀이, 강의에서 쓰는 말(띄어쓰기·대소문자 무시)로 찾고, 고르면 그 칸으로 이동 ---------- */
+  const q = document.getElementById("q"), qres = document.getElementById("qres");
+  const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+  let hits = [], cur = 0;
+  function renderHits() {
+    const k = norm(q.value);
+    if (!k) { qres.hidden = true; return; }
+    hits = T.map((t) => {
+      const ks = [t.en, t.ko, t.ex, ...(t.al || [])].filter(Boolean).map(norm);
+      const rank = ks.some((s) => s.startsWith(k)) ? 0 : ks.some((s) => s.includes(k)) ? 1 : -1;
+      return { t, rank };
+    }).filter((h) => h.rank >= 0).sort((a, b) => a.rank - b.rank || a.t.en.length - b.t.en.length).map((h) => h.t);
+    cur = 0;
+    qres.innerHTML = hits.length
+      ? hits.map((t, i) => `<li role="option" data-go="${t.id}" class="${i === cur ? "cur" : ""}">${nameHTML(t)}</li>`).join("")
+      : `<li class="empty">찾는 단어가 없음</li>`;
+    qres.hidden = false;
+  }
+  const pick = (id) => { qres.hidden = true; q.blur(); go(id); };
+  q.addEventListener("input", renderHits);
+  q.addEventListener("focus", renderHits);
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!hits.length) return;
+      e.preventDefault();
+      cur = (cur + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      [...qres.children].forEach((li, i) => li.classList.toggle("cur", i === cur));
+      qres.children[cur].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (hits[cur]) pick(hits[cur].id);
+    } else if (e.key === "Escape") {
+      q.value = ""; qres.hidden = true;
+    }
+  });
+  qres.addEventListener("click", () => { qres.hidden = true; });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) qres.hidden = true; });
+
+  /* ---------- 수정 내역 ---------- */
+  const fixes = document.getElementById("fixes");
+  T.filter((t) => t.orig).forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p>${nameHTML(t)}</p>` +
+      `<p><span class="lbl">처음</span><span class="cmt before"># ${esc(t.orig)}</span></p>` +
+      `<p><span class="lbl">수정</span><span class="cmt${t.defPy ? " py" : ""}"># ${codeOnly(plain(t.def))}</span></p>` +
+      `<p><span class="lbl">까닭</span>${esc(t.why)}</p>`;
+    fixes.appendChild(d);
+  });
+  STRUCT.forEach(([before, after]) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p><span class="lbl">처음</span><span class="before">${codeOnly(before)}</span></p><p><span class="lbl">수정</span>${codeOnly(after)}</p>`;
+    fixes.appendChild(d);
+  });
+
+  /* ---------- 위쪽·왼쪽 스크롤바: 계층도 상자와 같이 움직임 ---------- */
+  const sc = document.getElementById("scroll"), sbTop = document.getElementById("sbTop"), sbLeft = document.getElementById("sbLeft");
+  function syncBars() {
+    document.getElementById("sbTopIn").style.width = (sc.scrollWidth - sc.clientWidth + sbTop.clientWidth) + "px";
+    document.getElementById("sbLeftIn").style.height = (sc.scrollHeight - sc.clientHeight + sbLeft.clientHeight) + "px";
+    sbTop.scrollLeft = sc.scrollLeft;
+    sbLeft.scrollTop = sc.scrollTop;
+  }
+  sc.addEventListener("scroll", () => {
+    if (sbTop.scrollLeft !== sc.scrollLeft) sbTop.scrollLeft = sc.scrollLeft;
+    if (sbLeft.scrollTop !== sc.scrollTop) sbLeft.scrollTop = sc.scrollTop;
+  });
+  sbTop.addEventListener("scroll", () => { if (sc.scrollLeft !== sbTop.scrollLeft) sc.scrollLeft = sbTop.scrollLeft; });
+  sbLeft.addEventListener("scroll", () => { if (sc.scrollTop !== sbLeft.scrollTop) sc.scrollTop = sbLeft.scrollTop; });
+
+  const reposition = () => { if (active) show(active); };
+  sc.addEventListener("scroll", reposition);
+  window.addEventListener("resize", () => { draw(); syncBars(); reposition(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { equalize(); draw(); syncBars(); });
+  equalize();
+  syncBars();
+  draw();
+})();
+</script>
+</body>
+</html>

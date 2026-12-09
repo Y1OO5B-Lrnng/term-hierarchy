@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어 계층도 모음</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --card: #212121;
+    --line: #424242;
+    --hint: rgba(255, 255, 255, .54);
+    --text: rgba(255, 255, 255, .87);
+    --blue: #79c0ff;
+    --font: system-ui, -apple-system, "Segoe UI", helvetica, arial, "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  .lead { color: var(--hint); margin: 0 0 32px; }
+  ul.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .cards h2 { font-size: 18px; margin: 0 0 4px; }
+  .cards h2 a { color: var(--text); text-decoration: none; }
+  .cards h2 a:hover { color: var(--blue); }
+  .cards p { margin: 0 0 8px; color: var(--hint); font-size: 14px; }
+  .links { font-size: 13px; color: var(--hint); }
+  .links a { color: var(--blue); text-underline-offset: 3px; }
+  footer { margin-top: 40px; font-size: 13px; color: var(--hint); }
+  footer a { color: var(--hint); }
+</style>
+</head>
+<body>
+<main>
+  <h1>용어 계층도 모음</h1>
+  <p class="lead">수업에서 나온 용어를 포함 관계와 구성 관계로 한 장에 정리한 그림. 단어에 커서를 올리면 정의가 나옴.</p>
+  <ul class="cards">
+    <li>
+      <h2><a href="oop.html">객체지향 용어 계층도(Python ver.)</a></h2>
+      <p>객체에서 시작해 class, 상속, 다형성, 캡슐화까지.</p>
+      <div class="links"><a href="oop.html">열기</a> · <a href="https://claude.ai/artifact/9od78VdbV97qNqizGM9MyQ" target="_blank" rel="noopener">claude.ai 아티팩트</a></div>
+    </li>
+    <li>
+      <h2><a href="network.html">네트워크 프로그래밍 용어 계층도(Python ver.)</a></h2>
+      <p>소켓에서 시작해 TCP, UDP, 서버와 클라이언트 흐름까지.</p>
+      <div class="links"><a href="network.html">열기</a> · <a href="https://claude.ai/artifact/AeQQ6CKYvNA6ebjctjrMmx" target="_blank" rel="noopener">claude.ai 아티팩트</a></div>
+    </li>
+    <li>
+      <h2><a href="web-api-backend.html">web API backend 용어 계층도(Python ver.)</a></h2>
+      <p>client와 framework 두 열에서 시작해 HTTP 요청, FastAPI, DB 연결, 인증까지.</p>
+      <div class="links"><a href="web-api-backend.html">열기</a> · <a href="https://claude.ai/artifact/NGH1hQfe4Hz85TfHEHD6Qg" target="_blank" rel="noopener">claude.ai 아티팩트</a></div>
+    </li>
+    <li>
+      <h2><a href="language-family.html">C · C++ · Java · Python 탄생 계보</a></h2>
+      <p>ALGOL에서 갈라져 나온 언어들이 무엇을 물려받았는지.</p>
+      <div class="links"><a href="language-family.html">열기</a></div>
+    </li>
+  </ul>
+  <footer>작성 규칙: <a href="https://github.com/Y1OO5B-Lrnng/term-hierarchy/blob/main/writing-rules.md">writing-rules.md</a> · <a href="https://github.com/Y1OO5B-Lrnng/term-hierarchy">GitHub 저장소</a></footer>
+</main>
+</body>
+</html>

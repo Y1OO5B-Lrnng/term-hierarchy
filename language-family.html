@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>언어 탄생 계보</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1f2328; --muted: #5f6670;
+    --line: #d8dbe0; --code-bg: #f3f4f6; --anc: #8a919b; --anc-bg: #eef0f2;
+    --c: #2563eb;    --c-bg: #dbeafe;
+    --cpp: #7c3aed;  --cpp-bg: #ede9fe;
+    --java: #c2410c; --java-bg: #ffedd5;
+    --py: #047857;   --py-bg: #d1fae5;
+    --cmt: #6a7d5a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181c; --card: #1f2227; --text: #e6e8eb; --muted: #9aa2ad;
+      --line: #343840; --code-bg: #262a30; --anc: #8c949f; --anc-bg: #2a2e35;
+      --c: #93c5fd;    --c-bg: #1e2f4d;
+      --cpp: #c4b5fd;  --cpp-bg: #2e2650;
+      --java: #fdba74; --java-bg: #3d2614;
+      --py: #6ee7b7;   --py-bg: #143a2f;
+      --cmt: #8fae7a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16181c; --card: #1f2227; --text: #e6e8eb; --muted: #9aa2ad;
+    --line: #343840; --code-bg: #262a30; --anc: #8c949f; --anc-bg: #2a2e35;
+    --c: #93c5fd;    --c-bg: #1e2f4d;
+    --cpp: #c4b5fd;  --cpp-bg: #2e2650;
+    --java: #fdba74; --java-bg: #3d2614;
+    --py: #6ee7b7;   --py-bg: #143a2f;
+    --cmt: #8fae7a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic", -apple-system, system-ui, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 1.8rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.25rem; margin: 0 0 14px; }
+  h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .lead { color: var(--muted); margin-bottom: 26px; }
+  section { margin-top: 36px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  code, pre { font-family: "JetBrains Mono", Consolas, "D2Coding", monospace; font-size: .88em; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+
+  /* 계보도 */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 5px 14px; font: inherit; font-size: .9rem; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
+  .chip .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  svg#tree { display: block; width: 100%; min-width: 900px; height: auto; }
+  .hint { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .node { cursor: pointer; transition: opacity .2s; }
+  .node:focus { outline: none; }
+  .node:focus-visible rect { stroke-width: 3; }
+  .edge { fill: none; stroke-width: 1.6; transition: opacity .2s, stroke-width .2s; }
+  .edge-label { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+  .axis text { font-size: 12px; fill: var(--muted); }
+  .axis line { stroke: var(--line); }
+
+  .detail { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .detail .meta { color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
+  .detail ul { margin: 4px 0 0; padding-left: 18px; }
+  .detail li { margin-bottom: 3px; }
+  .detail .k { font-weight: 700; }
+  .empty { color: var(--muted); }
+
+  /* 네 언어 카드 */
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .lang { border-top: 4px solid var(--accent); }
+  .lang .tag { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--accent); background: var(--accent-bg); border-radius: 4px; padding: 1px 8px; margin-bottom: 6px; }
+  .lang dl { margin: 8px 0 0; display: grid; grid-template-columns: 74px 1fr; gap: 4px 10px; font-size: .93rem; }
+  .lang dt { color: var(--muted); }
+  .lang dd { margin: 0; }
+
+  /* Java 섹션 */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+  .pill { border-radius: 8px; padding: 6px 12px; font-weight: 700; background: var(--anc-bg); }
+  .pill.java { background: var(--java-bg); color: var(--java); }
+  .arrow { color: var(--muted); }
+  .parents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .parent { background: var(--code-bg); border-radius: 10px; padding: 14px; font-size: .93rem; }
+  .parent .role { font-size: .8rem; color: var(--muted); }
+  .removed { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .removed span { text-decoration: line-through; color: var(--muted); background: var(--code-bg); border-radius: 6px; padding: 2px 10px; font-size: .9rem; }
+  blockquote { margin: 18px 0 0; padding: 12px 16px; border-left: 4px solid var(--java); background: var(--java-bg); border-radius: 0 8px 8px 0; }
+
+  /* 비교 표 · 코드 */
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: .92rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  thead th { font-size: .9rem; }
+  tbody th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .tabs { display: flex; gap: 6px; margin: 18px 0 0; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--line); border-bottom: none; background: var(--code-bg); color: var(--muted); border-radius: 8px 8px 0 0; padding: 6px 14px; font: inherit; font-size: .9rem; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--card); color: var(--text); font-weight: 700; }
+  pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 0 8px 8px 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.55; }
+  pre .cm { color: var(--cmt); }
+  .note { font-size: .85rem; color: var(--muted); margin-top: 28px; }
+
+  @media (max-width: 720px) {
+    .detail, .grid4, .parents { grid-template-columns: 1fr; }
+    h1 { font-size: 1.45rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>C · C++ · Java · Python 탄생 계보</h1>
+  <p class="lead">네 언어가 어떤 언어에서 무엇을 물려받았는지 연도 순으로 그렸습니다. 언어 상자를 누르면 그 언어가 물려받은 것과 물려준 것이 표시됩니다.</p>
+
+  <!-- 1. 계보도 -->
+  <section class="card" style="margin-top:0">
+    <div class="chips" id="chips"></div>
+    <div class="scroll"><svg id="tree" viewBox="0 0 1300 520" role="img" aria-label="ALGOL 60에서 C, C++, Java, Python으로 이어지는 언어 계보도"></svg></div>
+    <p class="hint">화면이 좁으면 계보도를 옆으로 밀어서 보세요. 회색 상자는 조상 언어입니다.</p>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <!-- 2. 네 언어 한눈에 -->
+  <section>
+    <h2>네 언어 한눈에</h2>
+    <div class="grid4">
+      <div class="card lang" style="--accent:var(--c);--accent-bg:var(--c-bg)">
+        <span class="tag">1972</span>
+        <h3>C</h3>
+        <p>Unix 운영체제를 어셈블리어 대신 고급 언어로 다시 쓰려고 만들었습니다. B 언어에 <code>int</code>, <code>char</code> 같은 자료형을 더한 언어입니다.</p>
+        <dl>
+          <dt>만든 사람</dt><dd>데니스 리치 (Bell Labs)</dd>
+          <dt>부모</dt><dd>B ← BCPL ← CPL ← ALGOL 60</dd>
+          <dt>특징</dt><dd>포인터로 메모리를 직접 다룸, 클래스 없음</dd>
+          <dt>물려준 것</dt><dd><code>{}</code>, <code>;</code>, <code>if</code>/<code>for</code> 문법. Python 기본 구현(CPython)도 C로 작성됨</dd>
+        </dl>
+      </div>
+      <div class="card lang" style="--accent:var(--cpp);--accent-bg:var(--cpp-bg)">
+        <span class="tag">1979 → 1983</span>
+        <h3>C++</h3>
+        <p>스트롭스트룹은 박사과정 때 Simula의 클래스로 설계하기 좋다는 걸 겪었지만 Simula는 느렸습니다. 그래서 <b>C의 속도에 Simula의 클래스</b>를 붙였습니다.</p>
+        <dl>
+          <dt>만든 사람</dt><dd>비야네 스트롭스트룹 (Bell Labs)</dd>
+          <dt>부모</dt><dd>C (문법·속도), Simula 67 (클래스·상속·가상 함수)</dd>
+          <dt>이름</dt><dd>처음엔 "C with Classes". <code>++</code>는 "C에서 한 단계 올림"이라는 뜻</dd>
+          <dt>특징</dt><dd>다중 상속, 포인터, 수동 메모리 해제를 모두 가짐</dd>
+        </dl>
+      </div>
+      <div class="card lang" style="--accent:var(--java);--accent-bg:var(--java-bg)">
+        <span class="tag">1991 Oak → 1995 Java</span>
+        <h3>Java</h3>
+        <p>셋톱박스, TV 같은 가전제품용 소프트웨어를 만들려고 시작했습니다. 기기마다 CPU가 달라도 똑같이 돌아가야 해서 가상 머신(JVM) 위에서 실행합니다.</p>
+        <dl>
+          <dt>만든 사람</dt><dd>제임스 고슬링 (Sun Microsystems)</dd>
+          <dt>부모</dt><dd>C/C++ (문법), Smalltalk (VM·객체), Objective-C (interface)</dd>
+          <dt>이름</dt><dd>Oak는 이미 등록된 상표라서 Java(커피)로 바꿈</dd>
+          <dt>특징</dt><dd>클래스 단일 상속 + interface, 메모리 자동 관리(GC)</dd>
+        </dl>
+      </div>
+      <div class="card lang" style="--accent:var(--py);--accent-bg:var(--py-bg)">
+        <span class="tag">1989 시작 → 1991 공개</span>
+        <h3>Python</h3>
+        <p>귀도 반 로섬이 1989년 크리스마스 휴가에 취미로 시작했습니다. 예전에 개발에 참여한 교육용 언어 ABC의 읽기 쉬운 문법에 실무용 기능을 더했습니다.</p>
+        <dl>
+          <dt>만든 사람</dt><dd>귀도 반 로섬 (네덜란드 CWI)</dd>
+          <dt>부모</dt><dd>ABC (들여쓰기), Modula-3 (모듈·예외·<code>self</code>), C++ (클래스), C (구현)</dd>
+          <dt>이름</dt><dd>뱀이 아니라 영국 코미디 "Monty Python"에서 따옴</dd>
+          <dt>특징</dt><dd>다중 상속 가능, 순서는 MRO로 결정, 접근 제어는 <code>_</code>·<code>__</code> 관례</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Java 탄생 -->
+  <section class="card">
+    <h2>Java는 어떻게 태어났나</h2>
+    <p>Java의 직접적인 부모 언어는 C와 C++이고, 처음 프로젝트 이름은 <b>Oak(오크)</b>였습니다. 1991년 썬 마이크로시스템즈의 제임스 고슬링이 가전제품(셋톱박스, TV 등)에 들어갈 소프트웨어를 만들려고 개발을 시작했습니다.</p>
+    <div class="flow">
+      <span class="pill">C / C++</span><span class="pill">Smalltalk</span><span class="pill">Objective-C</span>
+      <span class="arrow">──▶</span><span class="pill java">Oak (1991)</span>
+      <span class="arrow">──▶</span><span class="pill java">Java (1995)</span>
+    </div>
+    <div class="parents">
+      <div class="parent">
+        <div class="role">문법과 기본 구조의 부모</div>
+        <h3>C / C++</h3>
+        <p>개발자들에게 가장 익숙한 문법을 그대로 가져왔습니다. 중괄호 <code>{}</code>, 세미콜론 <code>;</code>, 기본 자료형 <code>int</code>·<code>double</code>, 제어문 <code>if</code>·<code>for</code>.</p>
+      </div>
+      <div class="parent">
+        <div class="role">순수 객체 지향과 가상 머신의 부모</div>
+        <h3>Smalltalk</h3>
+        <p>"모든 것은 객체다"라는 철학, 그리고 코드를 바이트코드로 바꿔 가상 머신 위에서 실행해 운영체제와 상관없이 돌아가게 하는 아이디어.</p>
+      </div>
+      <div class="parent">
+        <div class="role">interface 설계의 부모</div>
+        <h3>Objective-C</h3>
+        <p>C++의 복잡한 다중 상속 대신 기능의 규격만 정해 여러 개 구현하는 <code>interface</code>. Objective-C의 프로토콜(Protocol)에서 영감을 받았습니다.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:18px">C++에서 일부러 뺀 것</h3>
+    <div class="removed"><span>포인터 (메모리 주소 직접 조작)</span><span>클래스 다중 상속</span><span>수동 메모리 해제 free / delete</span></div>
+    <blockquote>Java는 C++의 복잡한 기능과 메모리 위험 요소를 덜어내고, Smalltalk의 가상 머신과 안전한 객체 지향 구조를 결합해 다시 만든 언어입니다.</blockquote>
+  </section>
+
+  <!-- 4. 상속 비교 -->
+  <section class="card">
+    <h2>오늘 배운 상속을 네 언어로</h2>
+    <p>Java가 다중 상속을 뺀 것과 Python이 다중 상속을 남기고 MRO로 순서를 정한 것은 계보에서 갈라진 선택입니다. 노트북에서 본 <code>__mro__</code>, <code>_call_count</code>, <code>super()</code>가 다른 언어에서는 이렇게 생겼습니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th style="color:var(--c)">C</th><th style="color:var(--cpp)">C++</th><th style="color:var(--java)">Java</th><th style="color:var(--py)">Python</th></tr></thead>
+        <tbody>
+          <tr><th>클래스</th><td>없음 (<code>struct</code>만)</td><td>있음</td><td>있음</td><td>있음</td></tr>
+          <tr><th>상속 문법</th><td>없음</td><td><code>class Dog : public Animal</code></td><td><code>class Dog extends Animal</code></td><td><code>class Dog(Animal):</code></td></tr>
+          <tr><th>다중 상속</th><td>없음</td><td>가능</td><td>클래스는 불가, interface는 여러 개 가능</td><td>가능 (MRO로 찾는 순서 결정)</td></tr>
+          <tr><th>접근 제어</th><td>없음</td><td><code>public</code> <code>protected</code> <code>private</code> 키워드</td><td><code>public</code> <code>protected</code> <code>private</code> 키워드</td><td>키워드 없음. <code>_</code>는 관례, <code>__</code>는 이름 맹글링</td></tr>
+          <tr><th>부모 메서드 호출</th><td>없음</td><td><code>Animal::speak()</code></td><td><code>super.speak()</code></td><td><code>super().speak()</code></td></tr>
+          <tr><th>오버라이딩 표시</th><td>없음</td><td>부모에 <code>virtual</code>, 자식에 <code>override</code></td><td><code>@Override</code> (선택)</td><td>표시 없음, 같은 이름이면 덮어씀</td></tr>
+          <tr><th>메모리 관리</th><td>수동 <code>malloc</code>/<code>free</code></td><td>수동 <code>new</code>/<code>delete</code> (스마트 포인터로 보완)</td><td>자동 (GC)</td><td>자동 (참조 카운트 + GC)</td></tr>
+          <tr><th>실행 방식</th><td>기계어로 컴파일</td><td>기계어로 컴파일</td><td>바이트코드 → JVM</td><td>바이트코드 → 인터프리터</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <pre id="code"></pre>
+  </section>
+
+  <p class="note">연도는 처음 공개되거나 이름이 붙은 해를 기준으로 했습니다. 문서마다 1~2년 차이가 날 수 있습니다.</p>
+</main>
+
+<script>
+const X = y => 50 + (y - 1958) * 32;
+
+const NODES = [
+  { id: 'algol',   name: 'ALGOL 60',       year: 1960, y: 230, g: 'anc', who: '국제 위원회 (유럽·미국)', desc: '블록 구조와 구조적 문법을 정한 언어. 오늘날 대부분 언어의 공통 조상입니다.' },
+  { id: 'cpl',     name: 'CPL',            year: 1963, y: 230, g: 'anc', who: '케임브리지·런던 대학', desc: 'ALGOL을 실무용으로 키우려 했지만 너무 커서 완성이 어려웠던 언어.' },
+  { id: 'bcpl',    name: 'BCPL',           year: 1967, y: 230, g: 'anc', who: '마틴 리처즈 (케임브리지)', desc: 'CPL에서 핵심만 남긴 언어. 자료형이 없어 모든 값을 같은 크기로 다룹니다.' },
+  { id: 'b',       name: 'B',              year: 1969, y: 230, g: 'anc', who: '켄 톰프슨 (Bell Labs)', desc: 'BCPL을 더 줄여서 초기 Unix용으로 만든 언어.' },
+  { id: 'c',       name: 'C',              year: 1972, y: 230, g: 'c',   who: '데니스 리치 (Bell Labs)', desc: 'Unix를 다시 쓰려고 B에 자료형을 더한 언어. 포인터로 메모리를 직접 다룹니다.' },
+  { id: 'simula',  name: 'Simula 67',      year: 1967, y: 140, g: 'anc', who: '달·뉘고르 (노르웨이 컴퓨팅 센터)', desc: '최초의 객체 지향 언어. 클래스, 객체, 상속, 가상 함수(오버라이딩)를 처음 도입했습니다.' },
+  { id: 'cwc',     name: 'C with Classes', year: 1979, y: 140, g: 'cpp', who: '비야네 스트롭스트룹 (Bell Labs)', desc: 'C++의 첫 이름. C에 Simula식 클래스를 붙인 실험.' },
+  { id: 'cpp',     name: 'C++',            year: 1983, y: 140, g: 'cpp', who: '비야네 스트롭스트룹 (Bell Labs)', desc: 'C with Classes의 새 이름. 다중 상속, 가상 함수, 연산자 오버로딩을 갖춤.' },
+  { id: 'smalltalk', name: 'Smalltalk',    year: 1972, y: 60,  g: 'anc', who: '앨런 케이 외 (Xerox PARC)', desc: '"모든 것은 객체" 철학. 객체끼리 메시지를 주고받고, 바이트코드를 가상 머신에서 실행합니다.' },
+  { id: 'objc',    name: 'Objective-C',    year: 1984, y: 60,  g: 'anc', who: '브래드 콕스·톰 러브', desc: 'C에 Smalltalk식 메시지 전달을 얹은 언어. 프로토콜(규격만 정의)이 있습니다.' },
+  { id: 'oak',     name: 'Oak',            year: 1991, y: 140, g: 'java', who: '제임스 고슬링 (Sun, Green 프로젝트)', desc: '가전제품용 언어로 시작한 Java의 첫 이름.' },
+  { id: 'java',    name: 'Java',           year: 1995, y: 140, g: 'java', who: '제임스 고슬링 (Sun Microsystems)', desc: 'Oak의 새 이름. "한 번 작성하면 어디서나 실행"을 내세워 웹과 함께 퍼졌습니다.' },
+  { id: 'pascal',  name: 'Pascal',         year: 1970, y: 330, g: 'anc', who: '니클라우스 비르트 (ETH 취리히)', desc: '구조적 프로그래밍 교육용 언어.' },
+  { id: 'modula2', name: 'Modula-2',       year: 1978, y: 330, g: 'anc', who: '니클라우스 비르트', desc: 'Pascal에 모듈 개념을 더한 언어.' },
+  { id: 'modula3', name: 'Modula-3',       year: 1988, y: 330, g: 'anc', who: 'DEC·Olivetti 연구소', desc: 'Modula-2에 객체, 예외 처리, 자동 메모리 관리를 더한 언어.' },
+  { id: 'abc',     name: 'ABC',            year: 1987, y: 430, g: 'anc', who: 'CWI (네덜란드)', desc: '초보자용 교육 언어. 들여쓰기로 블록을 나눕니다. 귀도 반 로섬이 개발에 참여했습니다.' },
+  { id: 'python',  name: 'Python',         year: 1991, y: 380, g: 'py',  who: '귀도 반 로섬 (CWI)', desc: 'ABC의 읽기 쉬움에 C 확장, 모듈, 예외 같은 실무 기능을 더한 언어.' },
+];
+
+const EDGES = [
+  ['algol', 'cpl', '블록 구조'],
+  ['cpl', 'bcpl', '핵심만 남김'],
+  ['bcpl', 'b', '더 줄임'],
+  ['b', 'c', '자료형 추가'],
+  ['algol', 'simula', 'ALGOL 위에 클래스'],
+  ['algol', 'pascal', '구조적 문법'],
+  ['pascal', 'modula2', '모듈 추가'],
+  ['modula2', 'modula3', '객체·예외 추가'],
+  ['simula', 'cwc', '클래스·상속·가상 함수'],
+  ['c', 'cwc', '문법·속도'],
+  ['cwc', 'cpp', '이름 변경'],
+  ['simula', 'smalltalk', '객체 개념'],
+  ['c', 'objc', 'C를 그대로 포함'],
+  ['smalltalk', 'objc', '메시지 전달'],
+  ['c', 'oak', '자료형·제어문'],
+  ['cpp', 'oak', '문법·클래스 (포인터·다중 상속 제거)'],
+  ['smalltalk', 'oak', 'VM·바이트코드, 모든 것은 객체'],
+  ['objc', 'oak', '프로토콜 → interface'],
+  ['oak', 'java', '이름 변경'],
+  ['abc', 'python', '들여쓰기 블록, 고수준 자료형'],
+  ['modula3', 'python', '모듈·예외·명시적 self'],
+  ['cpp', 'python', '클래스 체계 (Modula-3와 섞음)'],
+  ['c', 'python', 'CPython 구현 언어'],
+];
+
+const MAIN = [['c', 'C'], ['cpp', 'C++'], ['java', 'Java'], ['python', 'Python']];
+const GVAR = { anc: '--anc', c: '--c', cpp: '--cpp', java: '--java', py: '--py' };
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('tree');
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+NODES.forEach(n => {
+  n.x = X(n.year);
+  n.w = Math.max(58, n.name.length * 8.2 + 24);
+  n.h = 44;
+});
+
+// 화살표 머리 (색마다 하나)
+const defs = el('defs', {}, svg);
+Object.entries(GVAR).forEach(([g, v]) => {
+  const m = el('marker', { id: 'ar-' + g, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: `var(${v})` }, m);
+});
+
+// 연도 축
+const axis = el('g', { class: 'axis' }, svg);
+for (let yr = 1960; yr <= 1995; yr += 5) {
+  el('line', { x1: X(yr), x2: X(yr), y1: 20, y2: 480, 'stroke-dasharray': '2 5' }, axis);
+  const t = el('text', { x: X(yr), y: 505, 'text-anchor': 'middle' }, axis);
+  t.textContent = yr;
+}
+
+// 선
+const edgeLayer = el('g', {}, svg);
+const labelLayer = el('g', {}, svg);
+const edgeEls = EDGES.map(([f, t, label]) => {
+  const a = byId[f], b = byId[t];
+  const x1 = a.x + a.w / 2, y1 = a.y, x2 = b.x - b.w / 2 - 2, y2 = b.y;
+  const dx = Math.max(40, (x2 - x1) * 0.5);
+  const c1x = x1 + dx, c2x = x2 - dx;
+  const g = b.g;
+  const path = el('path', {
+    class: 'edge', d: `M${x1},${y1} C${c1x},${y1} ${c2x},${y2} ${x2},${y2}`,
+    stroke: `var(${GVAR[g]})`, 'marker-end': `url(#ar-${g})`
+  }, edgeLayer);
+  // 베지어 중간점
+  const mx = (x1 + 3 * c1x + 3 * c2x + x2) / 8, my = (y1 + 3 * y1 + 3 * y2 + y2) / 8;
+  const text = el('text', { class: 'edge-label', x: mx, y: my - 6, 'text-anchor': 'middle', visibility: 'hidden' }, labelLayer);
+  text.textContent = label;
+  return { f, t, label, path, text };
+});
+
+// 상자
+const nodeLayer = el('g', {}, svg);
+const nodeEls = {};
+NODES.forEach(n => {
+  const isMain = n.g !== 'anc';
+  const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': `${n.name} ${n.year}` }, nodeLayer);
+  el('rect', {
+    x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: 9,
+    fill: `var(${GVAR[n.g]}-bg)`, stroke: `var(${GVAR[n.g]})`, 'stroke-width': isMain ? 2 : 1.2
+  }, g);
+  const name = el('text', { x: n.x, y: n.y - 2, 'text-anchor': 'middle', 'font-size': isMain ? 15 : 13.5, 'font-weight': isMain ? 800 : 600, fill: isMain ? `var(${GVAR[n.g]})` : 'var(--text)' }, g);
+  name.textContent = n.name;
+  const yr = el('text', { x: n.x, y: n.y + 15, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--muted)' }, g);
+  yr.textContent = n.year;
+  g.addEventListener('click', () => select(n.id));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(n.id); } });
+  nodeEls[n.id] = g;
+});
+
+// 칩
+const chips = document.getElementById('chips');
+const chipEls = {};
+MAIN.forEach(([id, label]) => {
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.style.color = `var(${GVAR[byId[id].g]})`;
+  b.innerHTML = `<span class="dot" style="background:currentColor"></span><span style="color:var(--text)">${label}</span>`;
+  b.addEventListener('click', () => select(id));
+  chips.appendChild(b);
+  chipEls[id] = b;
+});
+const all = document.createElement('button');
+all.className = 'chip';
+all.textContent = '전체 보기';
+all.addEventListener('click', () => select(null));
+chips.appendChild(all);
+
+const detail = document.getElementById('detail');
+function select(id) {
+  Object.entries(chipEls).forEach(([k, b]) => b.setAttribute('aria-pressed', k === id));
+  all.setAttribute('aria-pressed', id === null);
+  const near = new Set(id ? [id] : []);
+  edgeEls.forEach(e => {
+    const on = id && (e.f === id || e.t === id);
+    if (on) { near.add(e.f); near.add(e.t); }
+    e.path.style.opacity = !id ? 0.55 : on ? 1 : 0.08;
+    e.path.style.strokeWidth = on ? 2.6 : 1.6;
+    e.text.setAttribute('visibility', on ? 'visible' : 'hidden');
+  });
+  NODES.forEach(n => { nodeEls[n.id].style.opacity = !id || near.has(n.id) ? 1 : 0.3; });
+
+  if (!id) {
+    detail.innerHTML = '<p class="empty">상자나 위 버튼을 누르면 그 언어가 누구에게서 무엇을 물려받았는지 여기 나옵니다.</p>';
+    return;
+  }
+  const n = byId[id];
+  const li = arr => arr.length ? '<ul>' + arr.join('') + '</ul>' : '<p class="empty">없음 (이 그림 범위 안에서)</p>';
+  const ins = edgeEls.filter(e => e.t === id).map(e => `<li><span class="k">${byId[e.f].name}</span>: ${e.label}</li>`);
+  const outs = edgeEls.filter(e => e.f === id).map(e => `<li><span class="k">${byId[e.t].name}</span>: ${e.label}</li>`);
+  detail.innerHTML = `
+    <div>
+      <h3 style="color:var(${GVAR[n.g]})">${n.name} <span style="color:var(--muted);font-weight:400">${n.year}</span></h3>
+      <div class="meta">${n.who}</div>
+      <p>${n.desc}</p>
+    </div>
+    <div>
+      <div class="k">물려받은 것</div>${li(ins)}
+      <div class="k" style="margin-top:10px">물려준 것</div>${li(outs)}
+    </div>`;
+}
+select('java');
+
+// 코드 탭
+const CODE = {
+  'Python': { cm: '#', src:
+`class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        print(f"{self.name}: ...")
+
+
+class Dog(Animal):                  # 상속
+    def __init__(self, name):
+        super().__init__(name)      # 부모 생성자 호출
+
+    def speak(self):                # 오버라이딩
+        super().speak()             # 가려진 부모 메서드 호출
+        print(f"{self.name}: 멍멍!")` },
+  'Java': { cm: '//', src:
+`class Animal {
+    protected String name;
+
+    Animal(String name) { this.name = name; }
+
+    void speak() { System.out.println(name + ": ..."); }
+}
+
+class Dog extends Animal {               // 상속
+    Dog(String name) { super(name); }    // 부모 생성자 호출 (첫 줄 필수)
+
+    @Override                            // 오버라이딩 표시 (선택)
+    void speak() {
+        super.speak();                   // 가려진 부모 메서드 호출
+        System.out.println(name + ": 멍멍!");
+    }
+}` },
+  'C++': { cm: '//', src:
+`class Animal {
+public:
+    Animal(std::string name) : name(name) {}
+    virtual void speak() { std::cout << name << ": ...\\n"; }  // virtual 있어야 덮어쓰기
+protected:
+    std::string name;
+};
+
+class Dog : public Animal {                 // 상속
+public:
+    Dog(std::string name) : Animal(name) {} // 부모 생성자 호출
+    void speak() override {                 // 오버라이딩
+        Animal::speak();                    // super 키워드 없음, 부모 이름으로 호출
+        std::cout << name << ": 멍멍!\\n";
+    }
+};` },
+  'C': { cm: '//', src:
+`// C에는 class, 상속, 오버라이딩이 없다.
+// struct에 함수 포인터를 넣어 비슷하게 흉내만 낸다.
+typedef struct {
+    const char *name;
+    void (*speak)(const char *name);   // 함수를 갈아끼우면 오버라이딩 비슷
+} Animal;
+
+void dog_speak(const char *name) { printf("%s: 멍멍!\\n", name); }
+
+Animal d = { "초코", dog_speak };
+d.speak(d.name);` },
+};
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function render(lang) {
+  const { cm, src } = CODE[lang];
+  document.getElementById('code').innerHTML = src.split('\n').map(line => {
+    const i = line.indexOf(cm);
+    if (i < 0) return esc(line);
+    return esc(line.slice(0, i)) + '<span class="cm">' + esc(line.slice(i)) + '</span>';
+  }).join('\n');
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.lang === lang));
+}
+const tabs = document.getElementById('tabs');
+Object.keys(CODE).forEach(lang => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.setAttribute('role', 'tab'); b.dataset.lang = lang; b.textContent = lang;
+  b.addEventListener('click', () => render(lang));
+  tabs.appendChild(b);
+});
+render('Python');
+</script>
+</body>
+</html>

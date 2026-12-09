@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네트워크 프로그래밍 용어 계층도(Python ver.)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 배치: 왼쪽 열 = 큰 개념, 들여쓰기 = 구성 요소(아래 화살표), 오른쪽 열 = 포함(종류)
+     색: 바탕·칸은 JupyterLab 4 다크 값, 문법 색은 다크 편집기 계열(GitHub Dark 값), 설명 박스는 어두운 유리 */
+  :root {
+    color-scheme: dark;
+    --jp-layout-color0: #111111;
+    --jp-layout-color1: #212121;
+    --jp-border-color1: #616161;
+    --jp-border-color2: #424242;
+    --jp-ui-font-color2: rgba(255, 255, 255, .54);
+    --jp-brand-color1: #2196f3;
+    --jp-brand-glow: rgba(33, 150, 243, .55);
+    --jp-error-color1: #f44336;
+    --jp-error-wash: rgba(244, 67, 54, .15);
+    --jp-warn-color1: #ff9800;
+    --jp-cell-inprompt-font-color: #307fc1;
+    --jp-ui-font-family: system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", helvetica, arial, "Malgun Gothic", sans-serif;
+    --jp-code-font-family: menlo, consolas, "DejaVu Sans Mono", "D2Coding", "Malgun Gothic", monospace;
+    --shadow: rgba(0, 0, 0, .55);
+    /* 문법 색: 다크 편집기 계열 (GitHub Dark 값. concept_hierarchy_writing_rules.md 7장) */
+    --cm-keyword: #79c0ff;   /* class def return … 굵게 (파랑) */
+    --cm-def: #d2a8ff;       /* def·class 바로 뒤에 정의되는 이름 (보라) */
+    --cm-property: #d2a8ff;  /* 점(.) 뒤 이름 (메서드 보라) */
+    --cm-operator: #e6edf3;  /* = + - * … 굵게 */
+    --cm-meta: #d2a8ff;      /* 데코레이터 @ */
+    --cm-number: #79c0ff;
+    --cm-string: #a5d6ff;
+    --cm-comment: #8b949e;   /* 주석 (회색) */
+    --cm-bracket: #e6edf3;
+    --text: #ffffff;
+    --line: #e0e0e0;
+    --hover-border: #9e9e9e;
+    --strike: rgba(64, 128, 128, .8);
+    --hint: #4d4d4d;         /* 말풍선 안내 문구: 말풍선 배경에 가까운 희미한 색 */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--jp-layout-color0); color: var(--text); font-family: var(--jp-ui-font-family); font-size: 14px; line-height: 1.6;
+         word-break: keep-all; overflow-wrap: break-word; }
+  code, pre { font-family: var(--jp-code-font-family); }
+  .wrap { max-width: none; margin: 0 auto; padding-block: 18px 48px;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font-size: 1.55rem; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; font-weight: 600; }
+  .sub { margin: 0 0 12px; color: var(--hint); }
+  ul.sub { padding-left: 1.2em; } ul.sub li { margin: 2px 0; }
+  .sub2 { margin: 0 0 10px; color: var(--hint); }
+
+  .lines { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+  .lines > span { display: inline-flex; gap: 8px; align-items: center; }
+  .lines svg { display: block; flex: none; }
+  #fixes, .cell { max-width: 1180px; }
+
+  /* 코드 셀 (색 읽는 법) */
+  .cell { display: grid; grid-template-columns: 56px minmax(0, 1fr); margin: 0 0 14px; }
+  .prompt { font-family: var(--jp-code-font-family); font-size: 13px; color: var(--jp-cell-inprompt-font-color); text-align: right; padding: 7px 8px 0 0; }
+  .editor { background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px;
+            display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 10px 32px; }
+  .editor > * { min-width: 0; }
+  .editor pre { margin: 0; font-size: 13px; line-height: 1.6; overflow-x: auto; color: var(--text); }
+  .keys { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  .keys > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .keys code { font-size: 13px; }
+  .keys .note { color: var(--jp-ui-font-color2); font-size: 12px; }
+  @media (max-width: 760px) {
+    .editor { grid-template-columns: minmax(0, 1fr); }
+    .cell { grid-template-columns: minmax(0, 1fr); }
+    .prompt { text-align: left; padding: 0 0 2px; }
+  }
+
+  .cm-keyword { color: var(--cm-keyword); font-weight: 700; }
+  .cm-def { color: var(--cm-def); }
+  .cm-property { color: var(--cm-property); }
+  .cm-operator { color: var(--cm-operator); font-weight: 700; }
+  .cm-meta { color: var(--cm-meta); }
+  .cm-number { color: var(--cm-number); }
+  .cm-string { color: var(--cm-string); }
+  .cm-comment { color: var(--cm-comment); font-style: italic; }
+  .cm-bracket { color: var(--cm-bracket); }
+  .k-plain { color: var(--text); }
+  .cname { font-family: var(--jp-code-font-family); }
+  .en { font-family: var(--jp-ui-font-family); font-size: 12px; font-weight: 400; color: inherit; }
+  .mt { font-family: var(--jp-ui-font-family); font-size: 11px; font-weight: 400; color: var(--jp-warn-color1); margin-left: 4px; }
+  .bt { color: var(--text); font-weight: 400; }
+
+  /* 계층도 */
+  /* 얇고 반투명한 스크롤바 (페이지 전체) */
+  * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 3px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  /* 계층도: 화면 높이 상자 안에서 가로·세로 스크롤, 위쪽·왼쪽에도 같이 움직이는 스크롤바 */
+  /* 왼쪽 막대는 흐름에서 빼서(absolute) 줄 높이에 영향을 주지 않게 함.
+     흐름 안에 두면 막대 안쪽 높이(넘친 길이 + 막대 높이)가 줄을 키우고, 커진 줄이 다시 막대를 키워 아래 여백이 끝없이 늘어남 */
+  .vrow { position: relative; display: flex; }
+  /* 위쪽·왼쪽 스크롤바도 계층도 박스 테두리 안에 들어가도록 바깥 틀에 테두리를 줌 */
+  .frame { border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color0); }
+  /* 높이는 고정하지 않고 최대값만 둠: 내용이 짧으면 내용 높이만큼만 차지 (아래 빈 여백 방지) */
+  .scroll { flex: 1; min-width: 0; margin-left: 12px; max-height: calc(100vh - 160px); overflow: auto; }
+  .sbtop { margin-left: 12px; overflow-x: auto; overflow-y: hidden; }
+  .sbtop > div { height: 1px; }
+  .sbleft { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; overflow-y: auto; overflow-x: hidden; }
+  .sbleft > div { width: 1px; }
+  /* 2열 구획: 왼쪽 = 소켓과 주소 / 소켓 API / 동시 처리,
+     오른쪽 = 프로토콜과 TCP 연결 / 네트워크 계층과 경로 / 진단과 보안. 구획 경계는 흐릿한 회색 파선 */
+  .board { position: relative; display: flex; align-items: flex-start; width: max-content; padding: 4px 24px; }
+  .panel { display: flex; flex-direction: column; }
+  .panel + .panel { border-left: 1.5px dashed var(--hint); margin-left: 32px; padding-left: 32px; }
+  .blk { display: grid; grid-auto-rows: 46px; column-gap: 48px; padding: 16px 0; }
+  /* 구획 사이 가로 파선은 없음, 두 열 사이 세로 파선만 */
+  /* 선은 단어 칸과 글자보다 앞에 그림 */
+  .board svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+  .sec { grid-column: 1 / -1; align-self: end; font-size: 13px; font-weight: 600; padding-bottom: 4px; color: var(--hint);
+         border-bottom: 1px solid var(--jp-border-color2); }
+  .t { align-self: center; justify-self: start; position: relative; z-index: 1; cursor: pointer; white-space: nowrap;
+       background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 3px 10px;
+       transition: border-color .15s, box-shadow .15s, opacity .2s; }
+  /* 초점 효과: 설명 박스가 떠 있는 동안 누른 단어와 선·점선으로 이어진 단어·선만 남기고 나머지는 흐리게.
+     색을 칠하지 않고 투명도(opacity)를 낮추므로 뒤의 배경이 비쳐, 배경색이 바뀌어도 똑같이 동작 */
+  .board.focus .t:not(.rel) { opacity: .12; }
+  path.inc, path.comp { transition: opacity .2s; }
+  .board.focus path.inc:not(.on), .board.focus path.comp:not(.on) { opacity: .08; }
+
+  /* 오른쪽 위 단어 검색 */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+  .top > div:first-child { min-width: 0; }
+  .search { position: relative; width: 380px; max-width: 100%; margin-top: 4px; }
+  .search input { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--jp-layout-color1);
+                  border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px; }
+  .search input::placeholder { color: var(--hint); }
+  .search input:focus { outline: none; border-color: var(--jp-brand-color1); }
+  .qres { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 120; margin: 0; padding: 4px 0; list-style: none;
+          max-height: 340px; overflow: auto; background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1);
+          box-shadow: 0 6px 16px var(--shadow); }
+  .qres[hidden] { display: none; }
+  .qres li { padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  .qres li b, .qres li .en { font-weight: 700; font-size: 17px; }
+  .qres li.cur, .qres li:hover { background: rgba(33, 150, 243, .18); }
+  .qres li.empty { cursor: default; color: var(--jp-ui-font-color2); }
+  .t.ind1 { margin-left: 46px; }
+  .t.ind2 { margin-left: 92px; }
+  .t b { font-weight: 700; font-size: 17px; }
+  .t .en { font-size: 17px; font-weight: 700; }
+  .t .cd { font-size: 12px; margin-left: 8px; }
+  .t:hover { border-color: var(--hover-border); }
+  .t:focus-visible, .lk:focus-visible { outline: 2px solid var(--jp-brand-color1); outline-offset: 2px; }
+  .t.on { border-color: var(--jp-brand-color1); box-shadow: inset 4px 0 0 var(--jp-brand-color1); }
+  .t.flash { box-shadow: 0 0 0 3px var(--jp-brand-glow), inset 4px 0 0 var(--jp-brand-color1); }
+
+  path.inc, path.comp { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  /* 관계선 밑에 배경색 테두리를 깔아 칸·글자를 덮고 지나가게 함 */
+  path.case { fill: none; stroke: var(--jp-layout-color0); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+  path.case.show { opacity: .92; }
+  path.rel { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0; transition: opacity .15s; }
+  path.rel.warn { stroke: var(--jp-warn-color1); }
+  path.rel.show { opacity: 1; }
+  g.rl { opacity: 0; transition: opacity .15s; }
+  g.rl.show { opacity: 1; }
+  g.rl rect { fill: var(--jp-layout-color0); }
+  g.rl text { fill: var(--text); font-family: var(--jp-ui-font-family); font-size: 11.5px; font-weight: 600; dominant-baseline: central; text-anchor: middle; }
+  g.rl.warn text { fill: var(--jp-warn-color1); }
+  g.rl.py text { font-style: italic; fill: var(--jp-warn-color1); }
+  g.rl tspan.code { font-family: var(--jp-code-font-family); font-style: normal; font-weight: 400; fill: var(--text); }
+  g.rl tspan.cm-keyword { fill: var(--cm-keyword); font-weight: 700; }
+  g.rl tspan.cm-def { fill: var(--cm-def); }
+  g.rl tspan.cm-property { fill: var(--cm-property); }
+  g.rl tspan.cm-operator { fill: var(--cm-operator); font-weight: 700; }
+  g.rl tspan.cm-meta { fill: var(--cm-meta); }
+  g.rl tspan.cm-number { fill: var(--cm-number); }
+  .ah { fill: var(--line); }
+  .ahr { fill: var(--text); }
+
+  /* 정의 말풍선 */
+  .tip { position: absolute; z-index: 100; max-width: min(640px, calc(100vw - 32px)); display: none; background: var(--jp-layout-color1);
+         border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 8px 12px;
+         box-shadow: 0 3px 5px -1px var(--shadow), 0 6px 10px 0 var(--shadow), 0 1px 18px 0 var(--shadow); }
+  .tip.show { display: block; }
+  /* 설명 박스: 어두운 유리. 바탕보다 한 단계 밝은 어두운 회색을 살짝 비치게 하고, 뒤는 강하게 흐리고 어둡게 눌러서
+     지나가는 선과 글자가 형태만 흐릿하게 남게 함. 글자는 계층도와 같은 다크 색 그대로 */
+  .tip {
+    --hint: rgba(255, 255, 255, .6);
+    --cm-comment: #aeb6bf;                          /* # 정의: #8b949e → 한 단계 밝게 */
+    --jp-ui-font-color2: rgba(255, 255, 255, .7);   /* ※ 보충: .54 → .7 */
+    background: rgba(30, 30, 30, .25);                       /* 어두운 회색 25%, 뒤가 75% 비침 */
+    border-color: rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(2.5px) brightness(.75); backdrop-filter: blur(2.5px) brightness(.75);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  }
+  .tip .hint { font-size: 11px; color: var(--hint); margin-top: 6px; }
+  .tip .def { font-weight: 600; }
+  /* 고정된 설명 박스: 끌어서 옮김, 움직이지 않고 누르기만 하면 닫힘 */
+  .tip.pin { cursor: grab; touch-action: none; }
+  .tip.dragging { cursor: grabbing; user-select: none; }
+  /* 정의 주석: 문장 전체는 주석 색, 밑줄 친 용어만 흰색, python에서만 해당되는 문장은 기울임 */
+  .def, .nt { font-family: var(--jp-ui-font-family); color: var(--cm-comment); overflow-wrap: anywhere; }
+  .def { font-size: 13.5px; line-height: 1.8; }
+  .nt { font-size: 13px; line-height: 1.7; margin-top: 3px; }
+  .py, .fix .cmt.py { font-style: italic; color: var(--jp-warn-color1); }
+  .pyl { font-style: italic; color: var(--jp-warn-color1); }
+  .py .ic { font-style: normal; }
+  .hash { font-family: var(--jp-code-font-family); font-style: italic; margin-right: 2px; }
+  .mark { font-style: normal; margin-right: 6px; }
+  /* 설명 속 python 코드도 계층도·코드 셀과 같은 문법 색 (색이 없는 이름은 흰색) */
+  .ic { font-family: var(--jp-code-font-family); font-size: .94em; font-style: normal; color: var(--text); }
+  .lk { cursor: pointer; text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--jp-error-color1);
+        text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .def .lk, .nt .lk { color: var(--text); }
+  .lk:hover { background: var(--jp-error-wash); }
+  /* 표시 규칙 (계층도·설명 박스 공통)
+     1. # 정의 문장: 주석 색
+     2. ※ 보충 문장: python에서만 해당하면 기울인 주황, 아니면 밝은 회색
+     3. 밑줄 친 다른 용어: 흰색(코드면 문법 색) + 빨간 물결 밑줄, 바로 뒤 (= 용어)는 밑줄과 같은 빨간색
+        문장마다 다른 용어 이름이 처음 나오는 곳에 자동으로 밑줄 (자기 자신·따옴표 안·백틱 안 제외)
+     4. 백틱 코드: Jupyter 문법 색 (설명 박스·관계선 이름·범례·수정 내역 모두)
+     5. ※ 보충 문장에는 다른 용어의 정의를 되풀이하지 않음 (그 내용은 밑줄 친 용어를 눌러 확인)
+     6. python에서만 해당되는 정의·보충 문장·관계선 이름은 기울인 주황
+     7. 안내 문장·단원 표기·'누르면 고정'은 희미한 회색
+     8. 설명 박스는 흰 배경: 흰 글씨는 검정, 색 있는 글씨는 같은 규칙을 Jupyter 밝은 테마 색으로
+     9. 배치: 용어를 정의하거나 더할 때 서로 연관된 개념이 같은 구획 안 가까운 자리에 오도록 놓음
+        (예: 포트 상태·포트 점검·방화벽은 같은 '진단과 보안' 구획에 둠) */
+  .nt:not(.py) { color: var(--jp-ui-font-color2); }
+  .gl { font-family: var(--jp-ui-font-family); font-size: 11px; margin-right: 3px; white-space: nowrap; color: var(--jp-error-color1); font-style: normal; }
+
+  /* 수정 내역 */
+  #fixes { margin-top: 18px; border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color1); }
+  #fixes > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; }
+  .fix { padding: 8px 14px; border-top: 1px solid var(--jp-border-color2); }
+  .fix p { margin: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .fix .lbl { display: inline-block; min-width: 34px; color: var(--jp-ui-font-color2); font-size: 12px; }
+  .fix .before { text-decoration: line-through; text-decoration-color: var(--strike); }
+  .fix .cmt { color: var(--cm-comment); }
+  .fix b { font-weight: 600; font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .sibs { margin: 0 0 10px; font-size: 13px; color: var(--hint); }
+  .sibs a { color: var(--hint); text-decoration: underline; text-underline-offset: 3px; }
+  .sibs a:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="sibs">다른 계층도: <a href="./">목록</a> · <a href="oop.html">객체지향 용어 계층도</a> · <a href="web-api-backend.html">web API backend 용어 계층도</a></nav>
+  <header class="top">
+    <div>
+      <h1>네트워크 프로그래밍 용어 계층도(Python ver.)</h1>
+      <ul class="sub">
+        <li>왼쪽 위 소켓에서 시작해 아래로 읽는 순서.</li>
+        <li>단어에 커서를 올리면 # 정의, 누르면 고정.</li>
+        <li>빨간 물결 밑줄 단어를 누르면 그 단어 위치로 이동.</li>
+        <li>오른쪽 위에서 단어 검색.</li>
+      </ul>
+    </div>
+    <div class="search">
+      <input type="search" id="q" placeholder="단어 검색 (한글·원어)" autocomplete="off" aria-label="단어 검색">
+      <ul class="qres" id="qres" role="listbox" hidden></ul>
+    </div>
+  </header>
+
+  <div class="lines" id="lines"></div>
+
+  <div class="frame">
+    <div class="sbtop" id="sbTop"><div id="sbTopIn"></div></div>
+    <div class="vrow">
+      <div class="sbleft" id="sbLeft"><div id="sbLeftIn"></div></div>
+      <div class="scroll" id="scroll"><div class="board" id="board"><svg class="links" id="links" aria-hidden="true"></svg></div></div>
+    </div>
+  </div>
+
+  <h2>색 읽는 법</h2>
+  <p class="sub2">아래 코드를 다크 테마 편집기에서 보면 이렇게 칠해짐. 용어 이름의 색은 그 개념이 코드에서 받는 색과 같음.</p>
+  <div class="cell">
+    <div class="prompt">[1]:</div>
+    <div class="editor"><pre id="sample"></pre><div class="keys" id="keys"></div></div>
+  </div>
+
+
+  <details id="fixes"><summary>수정 내역 · 처음 정의 → 고친 정의</summary></details>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Jupyter(CodeMirror 6 + lezer-python) 방식의 간단한 문법 색칠 ---------- */
+  const KW = new Set(("for while if elif else try except finally return raise break continue with pass assert await yield " +
+    "match case in not and or is del from def class global nonlocal lambda import as print True False").split(" "));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
+  function hl(src) {
+    const re = /(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_ㄱ-힣][\wㄱ-힣]*)|(==|!=|<=|>=|\*\*|\/\/|[=+\-*\/%<>])|([\[\]{}])|(@)|(\s+)|([\s\S])/gm;
+    let out = "", prev = "", deco = false, m;
+    while ((m = re.exec(src))) {
+      const [tok, cm, st, nu, id, op, br, at, ws] = m;
+      // 데코레이터는 @ 뒤 이름(점으로 이어진 부분 포함)까지 @와 같은 색 (VS Code와 같은 방식)
+      if (deco && (id || tok === ".")) { out += span("cm-meta", tok); prev = tok; continue; }
+      deco = false;
+      if (cm) out += span("cm-comment", tok);
+      else if (st) out += span("cm-string", tok);
+      else if (nu) out += span("cm-number", tok);
+      else if (id) {
+        const c = KW.has(id) ? "cm-keyword" : (prev === "def" || prev === "class") ? "cm-def" : prev === "." ? "cm-property" : "";
+        out += c ? span(c, tok) : esc(tok);
+      } else if (op) out += span("cm-operator", tok);
+      else if (br) out += span("cm-bracket", tok);
+      else if (at) { out += span("cm-meta", tok); deco = true; }
+      else out += esc(tok);
+      if (!ws) prev = tok;
+    }
+    return out;
+  }
+  // python 코드 표현은 괄호 대신 백틱으로 감쌈
+  const chip = (src) => `<code class="cd"><span class="bt">\`</span>${hl(src)}<span class="bt">\`</span></code>`;
+
+  /* ---------- 섹션 (계층도의 읽는 순서) ---------- */
+  const SECTIONS = [
+    { r: 1, t: "1 · 소켓과 주소" },
+    { r: 13, t: "2 · 소켓 API" },
+    { r: 24, t: "3 · 프로토콜과 TCP 연결" },
+    { r: 43, t: "4 · 네트워크 계층과 경로" },
+    { r: 56, t: "5 · 동시 처리" },
+    { r: 64, t: "6 · 진단과 보안" }
+  ];
+
+  /* ---------- 용어 ----------
+     c     : 이 개념이 Jupyter 코드에서 받는 문법 색 (keyword · def · property · operator · meta · number · string · plain)
+     code  : 용어 자체가 코드·명령 표현이면 true (괄호 대신 백틱으로 표시)
+     r, col, ind : 행 · 열 · 들여쓰기 단계(구성 요소)
+     def   : 컴퓨터과학 공통 뜻, [[밑줄 표현|대상 id]]와 `코드` 표기, 명사형 종결
+     defPy : 용어 자체가 python에만 있어 정의 문장도 python에만 해당되면 true (기울임)
+     notes : ※ 보충 문장, "py:"로 시작하면 python에서만 해당되는 문장 (기울임) */
+  const T = [
+    /* 1 · 소켓과 주소 */
+    { id: "sock", ko: "소켓", en: "Socket", c: "plain", r: 2, col: 1,
+      def: "[[프로세스|proc]]가 네트워크로 데이터를 주고받기 위해 운영체제에 요청해 여는 통신의 끝점",
+      notes: ["연결 하나는 양쪽 끝의 IP 주소와 포트 쌍으로 구별됨",
+              "py:python에서는 `socket` 모듈의 `socket.socket()`으로 만듦"] },
+    { id: "lsock", ko: "리스닝 소켓", en: "Listening socket", c: "plain", r: 2, col: 2,
+      def: "[[서버|server]]에서 [[`bind()`|bind]]와 [[`listen()`|listen]]을 거쳐 새 연결 요청만 기다리는 [[소켓|sock]]",
+      notes: ["데이터를 직접 주고받지 않고, 연결을 받을 때마다 새 연결 소켓을 만들어 줌"] },
+    { id: "csock", ko: "연결 소켓", en: "Connected socket", c: "plain", r: 3, col: 2,
+      def: "연결이 맺어진 상대 한 곳과 실제로 데이터를 주고받는 [[소켓|sock]]",
+      notes: ["서버에서는 [[`accept()`|accept]]가 클라이언트마다 하나씩 돌려줌",
+              "클라이언트 쪽 소켓은 [[`connect()`|connect]]가 성공하면 연결 소켓이 됨"] },
+    { id: "ip", ko: "IP 주소", en: "IP address", c: "string", r: 4, col: 1, ind: 1, cd: "\"192.168.0.10\"",
+      def: "네트워크에 연결된 장치(호스트)를 찾아가기 위해 붙인 논리 주소",
+      notes: ["IPv4는 점으로 나눈 0~255 숫자 네 개로 씀",
+              "장치가 놓인 네트워크에 따라 바뀔 수 있어, 장치 고유의 MAC 주소와 다름"] },
+    { id: "privip", ko: "사설 IP", en: "Private IP", c: "string", r: 4, col: 2,
+      def: "같은 내부 네트워크 안에서만 쓰도록 따로 정해 둔 [[IP 주소|ip]] 범위",
+      notes: ["10.x.x.x · 172.16~31.x.x · 192.168.x.x 대역이 있으며, 인터넷에서 직접 찾아올 수 없음",
+              "교실의 다른 PC가 내 서버에 접속할 때는 이 주소를 씀"] },
+    { id: "pubip", ko: "공인 IP", en: "Public IP", c: "string", r: 5, col: 2,
+      def: "인터넷 전체에서 하나뿐이어서 외부에서 직접 찾아올 수 있는 [[IP 주소|ip]]",
+      notes: ["사설 IP 장치는 공유기가 가진 공인 IP를 거쳐 인터넷에 나감"] },
+    { id: "lo", ko: "루프백 주소", en: "Loopback address", c: "string", r: 6, col: 2, cd: "\"127.0.0.1\"",
+      def: "보낸 데이터가 네트워크로 나가지 않고 자기 컴퓨터로 되돌아오는 특수 [[IP 주소|ip]]",
+      notes: ["이름은 localhost이며, 같은 PC에서 서버와 클라이언트를 시험할 때 씀"] },
+    { id: "anyaddr", ko: "모든 주소", en: "Any address", c: "string", r: 7, col: 2, cd: "\"0.0.0.0\"",
+      def: "[[서버|server]]가 [[`bind()`|bind]]할 때, 그 컴퓨터의 모든 네트워크 장치로 들어오는 연결을 받겠다는 뜻으로 쓰는 특수 주소",
+      notes: ["루프백 주소에 묶은 서버는 같은 PC에서만 접속할 수 있어, 다른 PC가 접속하려면 이 주소에 묶어야 함"] },
+    { id: "port", ko: "포트", en: "Port", c: "number", r: 8, col: 1, ind: 1, cd: "9000",
+      def: "한 장치 안에서 데이터를 받을 [[프로세스|proc]]를 구별하기 위해 쓰는 0~65535 사이의 번호",
+      notes: ["IP 주소가 건물 주소라면 포트는 호수에 해당함",
+              "한 포트에는 보통 소켓 하나만 묶을 수 있어, 이미 쓰는 포트에 묶으면 오류가 남"] },
+    { id: "wkport", ko: "잘 알려진 포트", en: "Well-known port", c: "number", r: 8, col: 2, cd: "80",
+      def: "HTTP 80 · HTTPS 443처럼 널리 쓰는 서비스에 미리 정해 둔 0~1023번 [[포트|port]]" },
+    { id: "ephport", ko: "임시 포트", en: "Ephemeral port", c: "number", r: 9, col: 2,
+      def: "[[클라이언트|client]]가 연결할 때 운영체제가 자동으로 골라 붙여 주는, 그 연결 동안만 쓰는 [[포트|port]]",
+      notes: ["[[`netstat -n`|netstat]]으로 보면 내 쪽 주소에 큰 번호로 나타남"] },
+    { id: "client", ko: "클라이언트", en: "Client", c: "plain", r: 10, col: 1,
+      def: "서비스를 받기 위해 [[서버|server]]에 먼저 연결을 요청하고 요청 메시지를 보내는 쪽 프로그램" },
+    { id: "server", ko: "서버", en: "Server", c: "plain", r: 11, col: 1,
+      def: "정해진 [[포트|port]]에서 연결을 기다렸다가 [[클라이언트|client]]의 요청을 받아 처리하고 응답하는 쪽 프로그램",
+      notes: ["서버·클라이언트는 컴퓨터의 종류가 아니라 통신에서 맡은 역할을 뜻함"] },
+    { id: "proc", ko: "프로세스", en: "Process", c: "plain", r: 12, col: 1,
+      def: "실행 중인 프로그램 하나로, 운영체제가 메모리 같은 자원을 따로 나누어 주는 단위",
+      notes: ["운영체제는 프로세스마다 번호(PID)를 붙이며, [[`netstat -ano`|netstat]]로 포트를 쓰는 프로세스의 PID를 확인함"] },
+
+    /* 2 · 소켓 API */
+    { id: "sockapi", ko: "소켓 API", en: "Socket API", c: "property", r: 14, col: 1,
+      def: "응용 프로그램이 운영체제의 네트워크 기능을 쓰도록 [[소켓|sock]]을 만들고 연결하고 데이터를 주고받는 함수 모음",
+      notes: ["BSD 소켓에서 시작해 대부분의 언어가 같은 이름의 함수를 씀",
+              "py:python에서는 `socket` 모듈이 이 함수들을 감싸 제공함"] },
+    { id: "sockf", ko: "socket()", code: true, c: "property", r: 14, col: 2,
+      def: "새 [[소켓|sock]]을 만드는 함수",
+      notes: ["주소 체계(IPv4 = `AF_INET`)와 종류(TCP = `SOCK_STREAM`, UDP = `SOCK_DGRAM`)를 정함"] },
+    { id: "bind", ko: "bind()", code: true, c: "property", r: 15, col: 2,
+      def: "[[소켓|sock]]에 내 [[IP 주소|ip]]와 [[포트|port]]를 묶는 함수",
+      notes: ["주로 서버가 정해진 포트에서 기다리려고 호출하며, 클라이언트는 보통 생략해 임시 포트를 받음"] },
+    { id: "listen", ko: "listen()", code: true, c: "property", r: 16, col: 2,
+      def: "주소를 묶은 소켓을 연결 요청을 기다리는 [[리스닝 소켓|lsock]]으로 바꾸는 함수" },
+    { id: "accept", ko: "accept()", code: true, c: "property", r: 17, col: 2,
+      def: "대기 중인 연결 요청 하나를 꺼내 새 [[연결 소켓|csock]]과 상대 주소를 돌려주는 함수",
+      notes: ["요청이 올 때까지 블로킹됨"] },
+    { id: "connect", ko: "connect()", code: true, c: "property", r: 18, col: 2,
+      def: "[[서버|server]]의 [[IP 주소|ip]]와 [[포트|port]]로 연결을 요청하는 함수",
+      notes: ["TCP에서는 이때 3-way 핸드셰이크가 일어남",
+              "상대 포트에서 기다리는 소켓이 없으면 연결 거부 오류가 남",
+              "py:python에서는 `ConnectionRefusedError`가 발생함"] },
+    { id: "connex", ko: "connect_ex()", code: true, c: "property", r: 18, col: 3, defPy: true,
+      def: "실패해도 예외를 일으키지 않고 오류 번호를 돌려주는 [[`connect()`|connect]]",
+      notes: ["py:성공하면 `0`을 돌려주므로 포트 점검에 씀"] },
+    { id: "send", ko: "send()", code: true, c: "property", r: 19, col: 2,
+      def: "연결된 상대에게 [[바이트열|bytes]]을 보내는 함수",
+      notes: ["한 번에 다 보내지 못하면 실제로 보낸 길이만 돌려줌"] },
+    { id: "sendall", ko: "sendall()", code: true, c: "property", r: 19, col: 3, defPy: true,
+      def: "데이터를 모두 보낼 때까지 [[`send()`|send]]를 되풀이하는 함수",
+      notes: ["py:실습 코드에서는 남김없이 보내기 위해 이것을 씀"] },
+    { id: "recv", ko: "recv()", code: true, c: "property", r: 20, col: 2,
+      def: "받은 데이터를 정해 둔 최대 크기까지 [[바이트열|bytes]]로 꺼내는 함수",
+      notes: ["받은 데이터가 없으면 블로킹되고, 상대가 연결을 정상 종료하면 빈 바이트열 `b''`을 돌려줌",
+              "`recv()` 한 번이 상대의 `send()` 한 번과 일치한다는 보장이 없음"] },
+    { id: "closef", ko: "close()", code: true, c: "property", r: 21, col: 2,
+      def: "[[소켓|sock]]을 닫아 연결을 끝내고 운영체제 자원을 돌려주는 함수",
+      notes: ["TCP에서는 상대에게 FIN 신호가 감"] },
+    { id: "sockopt", ko: "setsockopt()", code: true, c: "property", r: 22, col: 2,
+      def: "[[소켓|sock]]의 동작 방식을 바꾸는 옵션을 설정하는 함수",
+      notes: ["`SO_REUSEADDR`를 켜면 서버를 껐다 바로 켤 때 [[TIME_WAIT|timewait]] 때문에 포트를 못 쓰는 문제를 피함"] },
+
+    /* 3 · 프로토콜과 TCP 연결 */
+    { id: "proto", ko: "프로토콜", en: "Protocol", c: "plain", r: 25, col: 1,
+      def: "통신하는 양쪽이 데이터의 형식·순서·의미를 미리 맞춰 둔 약속",
+      notes: ["실습의 `CALC 10 / 4` → `OK 2.5`처럼 직접 정한 명령 형식도 응용 프로토콜임"] },
+    { id: "tcp", ko: "TCP", en: "Transmission Control Protocol", c: "plain", r: 25, col: 2,
+      def: "연결을 먼저 맺고, 데이터가 빠짐없이 순서대로 도착하도록 확인하며 보내는 전송 [[프로토콜|proto]]",
+      notes: ["잃어버린 데이터는 스스로 다시 보내며, 받는 쪽에는 경계 없는 스트림으로 전달됨"] },
+    { id: "hs", ko: "3-way 핸드셰이크", en: "3-way handshake", c: "plain", r: 26, col: 2, ind: 1,
+      def: "SYN → SYN+ACK → ACK 세 번의 신호를 주고받아 [[TCP|tcp]] 연결을 맺는 절차",
+      notes: ["클라이언트의 [[`connect()`|connect]] 호출에서 시작되고, 서버의 [[`accept()`|accept]]는 이미 맺어진 연결을 꺼내 옴"] },
+    { id: "stream", ko: "스트림", en: "Stream", c: "plain", r: 27, col: 2, ind: 1,
+      def: "보낸 데이터가 경계 없이 이어진 바이트의 흐름으로 전달되는 방식",
+      notes: ["두 번 보낸 `b\"hello\"`와 `b\"world\"`가 한 덩어리로 오거나 다르게 나뉘어 올 수 있음"] },
+    { id: "udp", ko: "UDP", en: "User Datagram Protocol", c: "plain", r: 28, col: 2,
+      def: "연결을 맺지 않고 도착 확인 없이 [[데이터그램|dgram]] 단위로 보내는 전송 [[프로토콜|proto]]",
+      notes: ["빠르고 단순하지만, 잃어버리거나 순서가 바뀌어도 알려 주지 않음",
+              "`listen()`·`accept()` 없이 `sendto()`·`recvfrom()`으로 주고받음"] },
+    { id: "dgram", ko: "데이터그램", en: "Datagram", c: "plain", r: 29, col: 2, ind: 1,
+      def: "보낸 단위 그대로 경계가 지켜져 도착하는, 독립된 메시지 하나" },
+    { id: "http", ko: "HTTP", en: "HyperText Transfer Protocol", c: "plain", r: 30, col: 2, cd: "GET / HTTP/1.1",
+      def: "웹 브라우저와 웹 [[서버|server]]가 [[TCP|tcp]] 위에서 요청·응답을 주고받는 응용 [[프로토콜|proto]]",
+      notes: ["요청 첫 줄·헤더 줄·빈 줄로 이루어진 텍스트 형식이며, 기본 포트는 80임"] },
+    { id: "dns", ko: "DNS", en: "Domain Name System", c: "plain", r: 31, col: 2,
+      def: "example.com 같은 도메인 이름을 [[IP 주소|ip]]로 바꾸어 주는 체계",
+      notes: ["py:python에서는 `socket.gethostbyname()`으로 조회하며, 실패하면 `socket.gaierror`가 남"] },
+    { id: "icmp", ko: "ICMP", en: "Internet Control Message Protocol", c: "plain", r: 32, col: 2,
+      def: "IP 계층에서 네트워크 상태 확인과 오류 알림에 쓰는 [[프로토콜|proto]]",
+      notes: ["포트를 쓰지 않아 TCP·UDP보다 한 층 아래에서 동작함"] },
+    { id: "framing", ko: "메시지 구분", en: "Message framing", c: "plain", r: 33, col: 1,
+      def: "경계가 없는 [[스트림|stream]]에서 메시지 하나가 어디서 끝나는지 받는 쪽이 알 수 있게 정한 규칙",
+      notes: ["TCP 위에 프로토콜을 만들 때 가장 먼저 정해야 함"] },
+    { id: "delim", ko: "구분자 방식", en: "Delimiter", c: "plain", r: 33, col: 2, cd: "\"\\n\"",
+      def: "메시지 끝에 줄바꿈 같은 약속된 문자를 붙여 경계를 나타내는 방식",
+      notes: ["받는 쪽은 구분자가 나올 때까지 받은 데이터를 모아 두었다가 한 줄씩 꺼냄",
+              "본문 안에 구분자가 들어가면 안 됨"] },
+    { id: "lenhdr", ko: "길이 헤더 방식", en: "Length prefix", c: "plain", r: 34, col: 2,
+      def: "메시지 앞에 본문 길이를 정해진 크기의 [[헤더|header]]로 붙여, 받는 쪽이 그 길이만큼 읽는 방식",
+      notes: ["본문에 어떤 바이트가 와도 됨",
+              "py:python에서는 `struct.pack(\"!I\", n)`으로 4바이트 길이를 만듦"] },
+    { id: "bytes", ko: "바이트열", en: "Bytes", c: "string", r: 35, col: 1, cd: "b\"hi\"",
+      def: "0~255 값을 가진 바이트를 순서대로 늘어놓은 데이터로, 네트워크로 실제 오가는 형태",
+      notes: ["py:python에서 문자열(`str`)은 바로 보낼 수 없어 `encode()`로 `bytes`로 바꾸어 보냄"] },
+    { id: "enc", ko: "인코딩", en: "Encoding", c: "plain", r: 36, col: 1, ind: 1,
+      def: "문자를 정해진 규칙에 따라 [[바이트|bytes]]로 바꾸는 것",
+      notes: ["반대로 바이트를 문자로 되돌리는 것은 디코딩(decoding)이라 함",
+              "보내는 쪽과 받는 쪽이 같은 인코딩을 써야 글자가 깨지지 않음"] },
+    { id: "utf8", ko: "UTF-8", en: "Unicode Transformation Format", c: "plain", r: 36, col: 2,
+      def: "유니코드 문자를 1~4바이트로 나타내는 [[인코딩|enc]] 방식",
+      notes: ["영문은 1바이트, 한글은 대부분 3바이트라 글자 수와 바이트 수가 다름"] },
+    { id: "reqres", ko: "요청·응답", en: "Request-response", c: "plain", r: 37, col: 1,
+      def: "[[클라이언트|client]]가 요청 메시지를 보내면 [[서버|server]]가 그에 맞는 응답 메시지를 돌려주는 통신 방식" },
+    { id: "tcpstate", ko: "TCP 상태", en: "TCP state", c: "plain", r: 38, col: 1,
+      def: "[[TCP|tcp]] 연결이 맺어지고 끊기는 과정에서 각 [[소켓|sock]]이 놓인 단계",
+      notes: ["[[`netstat`|netstat]] 결과의 상태 열에 나타남"] },
+    { id: "listenst", ko: "연결 대기", en: "LISTENING", c: "plain", r: 38, col: 2,
+      def: "[[리스닝 소켓|lsock]]이 연결 요청을 기다리는 상태" },
+    { id: "estab", ko: "연결됨", en: "ESTABLISHED", c: "plain", r: 39, col: 2,
+      def: "연결이 맺어져 데이터를 주고받을 수 있는 상태",
+      notes: ["같은 PC에서 접속하면 서버 쪽·클라이언트 쪽 두 줄이 보임"] },
+    { id: "timewait", ko: "종료 대기", en: "TIME_WAIT", c: "plain", r: 40, col: 2,
+      def: "먼저 연결을 끊은 쪽이 늦게 도착할 수 있는 데이터를 정리하려고 잠시 머무는 상태",
+      notes: ["보통 수십 초에서 몇 분 동안 유지되며, 그동안 같은 포트를 다시 묶기 어려움"] },
+    { id: "close", ko: "연결 종료", en: "Connection close", c: "plain", r: 41, col: 1,
+      def: "주고받기를 마친 [[TCP|tcp]] 연결을 끝내는 것" },
+    { id: "fin", ko: "정상 종료", en: "FIN", c: "plain", r: 41, col: 2,
+      def: "보낼 데이터를 다 보냈다는 FIN 신호를 주고받아 차례로 연결을 닫는 [[연결 종료|close]]",
+      notes: ["받는 쪽의 [[`recv()`|recv]]는 빈 바이트열 `b''`을 돌려받음"] },
+    { id: "rst", ko: "강제 종료", en: "RST", c: "plain", r: 42, col: 2,
+      def: "오류나 비정상 상황에서 RST 신호로 연결을 즉시 끊는 [[연결 종료|close]]",
+      notes: ["상대 프로그램이 갑자기 꺼지거나 닫힌 포트에 연결을 요청하면 생김",
+              "py:python에서는 `ConnectionResetError`가 발생함"] },
+
+    /* 4 · 네트워크 계층과 경로 */
+    { id: "net", ko: "네트워크", en: "Network", c: "plain", r: 44, col: 1,
+      def: "여러 장치가 통신 회선으로 연결되어 데이터를 주고받는 체계" },
+    { id: "internet", ko: "인터넷", en: "Internet", c: "plain", r: 44, col: 2,
+      def: "전 세계의 [[네트워크|net]]들이 [[라우터|router]]로 이어져 이루어진 하나의 거대한 네트워크" },
+    { id: "layer", ko: "계층 모델", en: "Layer model", c: "plain", r: 45, col: 1,
+      def: "통신 과정을 역할별 층으로 나누어, 각 층이 아래층 기능을 쓰고 위층에 기능을 제공하게 한 구조",
+      notes: ["문제가 생기면 층별로 원인을 좁혀 갈 수 있음"] },
+    { id: "osi", ko: "OSI 7계층", en: "OSI model", c: "plain", r: 45, col: 2,
+      def: "물리·데이터링크·네트워크·전송·세션·표현·응용의 7개 층으로 나눈 표준 참조 [[모델|layer]]" },
+    { id: "tcpip", ko: "TCP/IP 4계층", en: "TCP/IP model", c: "plain", r: 46, col: 2,
+      def: "네트워크 접근·인터넷·전송·응용의 4개 층으로 나눈, 실제 인터넷이 쓰는 [[모델|layer]]",
+      notes: ["소켓 프로그래밍은 전송 계층(TCP·UDP) 바로 위인 응용 계층에서 코드를 씀"] },
+    { id: "packet", ko: "패킷", en: "Packet", c: "plain", r: 47, col: 1,
+      def: "네트워크로 보내기 위해 데이터를 잘게 나누고 주소 같은 제어 정보를 붙인 전송 단위" },
+    { id: "header", ko: "헤더", en: "Header", c: "plain", r: 48, col: 1, ind: 1,
+      def: "데이터 앞에 붙어 주소·길이·순서 같은 제어 정보를 담는 부분",
+      notes: ["보내는 쪽은 층마다 자기 헤더를 덧붙이고, 받는 쪽은 층마다 하나씩 떼어 냄"] },
+    { id: "mac", ko: "MAC 주소", en: "MAC address", c: "plain", r: 49, col: 1, ind: 2,
+      def: "네트워크 장치(랜카드)에 만들 때 새겨지는 고유한 물리 주소",
+      notes: ["같은 네트워크 안에서 바로 다음 장치까지 전달할 때 씀"] },
+    { id: "ttl", ko: "TTL", en: "Time To Live", c: "plain", r: 50, col: 1, ind: 2,
+      def: "[[패킷|packet]]이 [[라우터|router]]를 하나 지날 때마다 1씩 줄어 0이 되면 버려지게 하는 남은 수명 값",
+      notes: ["패킷이 경로에서 끝없이 도는 것을 막음"] },
+    { id: "routing", ko: "라우팅", en: "Routing", c: "plain", r: 51, col: 1,
+      def: "목적지 [[IP 주소|ip]]까지 [[패킷|packet]]이 갈 경로를 골라 다음 장치로 넘기는 과정" },
+    { id: "static", ko: "정적 라우팅", en: "Static routing", c: "plain", r: 51, col: 2,
+      def: "관리자가 경로를 직접 적어 넣는 [[라우팅|routing]] 방식" },
+    { id: "dyn", ko: "동적 라우팅", en: "Dynamic routing", c: "plain", r: 52, col: 2,
+      def: "라우터끼리 경로 정보를 주고받아 경로를 자동으로 정하고 고치는 [[라우팅|routing]] 방식" },
+    { id: "router", ko: "라우터", en: "Router", c: "plain", r: 52, col: 1, ind: 1,
+      def: "서로 다른 [[네트워크|net]]를 잇고, 받은 [[패킷|packet]]을 목적지 쪽으로 내보내는 장치" },
+    { id: "rtable", ko: "라우팅 테이블", en: "Routing table", c: "plain", r: 53, col: 1, ind: 1,
+      def: "목적지 [[네트워크|net]]마다 [[패킷|packet]]을 내보낼 다음 장치와 출구를 적어 둔 표" },
+    { id: "gw", ko: "게이트웨이", en: "Gateway", c: "plain", r: 54, col: 1, ind: 1,
+      def: "내 [[네트워크|net]] 밖으로 나가는 [[패킷|packet]]이 거쳐 가는 출입구 장치",
+      notes: ["가정·교실에서는 보통 공유기가 기본 게이트웨이임"] },
+    { id: "isp", ko: "ISP", en: "Internet Service Provider", c: "plain", r: 55, col: 1,
+      def: "가정·회사를 [[인터넷|internet]]에 연결해 주고 [[공인 IP|pubip]]를 나누어 주는 사업자",
+      notes: ["인터넷 서비스 제공자라고도 부름"] },
+
+    /* 5 · 동시 처리 */
+    { id: "block", ko: "블로킹", en: "Blocking", c: "plain", r: 57, col: 1,
+      def: "호출한 작업이 끝날 때까지 프로그램이 다음 줄로 넘어가지 않고 멈춰 기다리는 것",
+      notes: ["[[`accept()`|accept]]·[[`recv()`|recv]]가 대표적이라, 스레드 하나로는 한 번에 클라이언트 하나만 처리함"] },
+    { id: "timeout", ko: "시간 제한", en: "Timeout", c: "plain", r: 58, col: 1, cd: "settimeout(1.0)",
+      def: "정해 둔 시간 안에 작업이 끝나지 않으면 기다리기를 그만두고 오류로 돌아오게 하는 제한",
+      notes: ["서버가 Ctrl+C에 바로 반응하게 할 때도 씀",
+              "py:python에서는 `settimeout()`을 지정하면 시간이 지날 때 `socket.timeout` 예외가 남"] },
+    { id: "thread", ko: "스레드", en: "Thread", c: "keyword", r: 59, col: 1, cd: "Thread(target=f)",
+      def: "한 [[프로세스|proc]] 안에서 동시에 따로 실행되는 작업 흐름",
+      notes: ["같은 프로세스의 스레드는 메모리를 함께 씀",
+              "py:python에서는 `threading.Thread`로 만들고 `start()`로 실행함"] },
+    { id: "daemon", ko: "데몬 스레드", en: "Daemon thread", c: "keyword", r: 59, col: 2,
+      def: "주 프로그램이 끝나면 함께 끝나는 보조 [[스레드|thread]]",
+      notes: ["py:python에서는 `daemon=True`로 지정함"] },
+    { id: "shared", ko: "공유 자원", en: "Shared resource", c: "plain", r: 60, col: 1,
+      def: "여러 [[스레드|thread]]가 함께 읽고 쓰는 변수·목록 같은 데이터" },
+    { id: "race", ko: "경쟁 상태", en: "Race condition", c: "plain", r: 61, col: 1,
+      def: "여러 [[스레드|thread]]가 [[공유 자원|shared]]을 동시에 바꿀 때 실행 순서에 따라 결과가 달라지는 문제",
+      notes: ["접속자 수를 세는 `count += 1`도 읽기·더하기·쓰기 세 단계라 값이 틀어질 수 있음"] },
+    { id: "lock", ko: "락", en: "Lock", c: "keyword", r: 62, col: 1, cd: "with lock:",
+      def: "한 번에 하나의 [[스레드|thread]]만 [[공유 자원|shared]]을 쓰도록 막는 잠금 장치",
+      notes: ["py:python에서는 `threading.Lock()`을 만들어 `with lock:` 블록 안에서만 공유 자원을 바꿈"] },
+    { id: "bcast", ko: "브로드캐스트", en: "Broadcast", c: "plain", r: 63, col: 1,
+      def: "받은 메시지 하나를 연결된 모든 [[클라이언트|client]]에게 똑같이 보내는 것",
+      notes: ["채팅 서버에서 쓰며, 보내는 동안 접속자 목록이 바뀌지 않게 락을 씀",
+              "네트워크 계층에서는 같은 네트워크의 모든 장치에 보내는 주소 방식을 뜻하기도 함"] },
+
+    /* 6 · 진단과 보안 */
+    { id: "netstat", ko: "netstat", code: true, c: "plain", r: 65, col: 1,
+      def: "현재 컴퓨터의 연결·[[포트|port]]·[[TCP 상태|tcpstate]]를 보여 주는 명령",
+      notes: ["`-a` 모든 연결, `-n` 숫자 주소, `-o` 프로세스 번호(Windows) 옵션을 씀"] },
+    { id: "ping", ko: "ping", code: true, c: "plain", r: 66, col: 1,
+      def: "[[ICMP|icmp]]로 상대에게 응답을 요청해 도달 여부와 왕복 시간을 확인하는 명령",
+      notes: ["응답이 없어도 방화벽이 ICMP를 막았을 뿐 서버는 살아 있을 수 있음"] },
+    { id: "pstate", ko: "포트 상태", en: "Port state", c: "plain", r: 67, col: 1,
+      def: "어떤 [[포트|port]]에 연결을 시도했을 때의 반응으로 판별한, 그 포트가 연결을 받아 주는지의 여부" },
+    { id: "popen", ko: "열림", en: "OPEN", c: "plain", r: 67, col: 2,
+      def: "그 [[포트|port]]에서 기다리는 [[소켓|sock]]이 있어 연결이 성공하는 상태" },
+    { id: "pclosed", ko: "닫힘", en: "CLOSED", c: "plain", r: 68, col: 2,
+      def: "장치는 응답하지만 기다리는 [[소켓|sock]]이 없어 연결이 바로 거부되는 상태" },
+    { id: "pfilt", ko: "걸러짐", en: "FILTERED", c: "plain", r: 69, col: 2,
+      def: "[[방화벽|fw]] 등이 요청을 버려, 아무 응답 없이 [[시간 제한|timeout]]까지 기다리게 되는 상태" },
+    { id: "scan", ko: "포트 점검", en: "Port check", c: "plain", r: 70, col: 1,
+      def: "여러 [[포트|port]]에 차례로 연결을 시도해 각 [[포트 상태|pstate]]를 알아내는 작업",
+      notes: ["허가받지 않은 서버에 하면 공격으로 여겨질 수 있어, 내 PC나 허가받은 대상에만 함"] },
+    { id: "fw", ko: "방화벽", en: "Firewall", c: "plain", r: 71, col: 1,
+      def: "정해 둔 규칙에 따라 드나드는 [[패킷|packet]]을 허용하거나 막는 보안 장치·프로그램",
+      notes: ["Windows 방화벽이 막으면 다른 PC에서 내 서버에 접속할 수 없음"] },
+    { id: "retx", ko: "재전송", en: "Retransmission", c: "plain", r: 72, col: 1,
+      def: "보낸 데이터의 도착 확인이 오지 않으면 같은 데이터를 다시 보내는 것",
+      notes: ["TCP는 스스로 하지만, UDP를 쓰는 프로그램은 시간 제한과 재전송을 직접 만들어야 함"] },
+    { id: "rce", ko: "원격 코드 실행", en: "Remote code execution", c: "plain", r: 73, col: 1,
+      def: "공격자가 네트워크로 보낸 데이터가 [[서버|server]]에서 코드로 실행되는 보안 취약점",
+      notes: ["py:받은 문자열을 `eval()`로 실행하면 이 취약점이 생기므로 쓰지 않음"] }
+  ];
+
+  // 오른쪽 실선 = 포함 (상위 → 하위 · 종류)
+  const INC = [
+    ["sock", "lsock"], ["sock", "csock"], ["ip", "privip"], ["ip", "pubip"], ["ip", "lo"], ["ip", "anyaddr"],
+    ["port", "wkport"], ["port", "ephport"],
+    ["sockapi", "sockf"], ["sockapi", "bind"], ["sockapi", "listen"], ["sockapi", "accept"], ["sockapi", "connect"],
+    ["sockapi", "send"], ["sockapi", "recv"], ["sockapi", "closef"], ["sockapi", "sockopt"],
+    ["connect", "connex"], ["send", "sendall"],
+    ["proto", "tcp"], ["proto", "udp"], ["proto", "http"], ["proto", "dns"], ["proto", "icmp"],
+    ["framing", "delim"], ["framing", "lenhdr"], ["enc", "utf8"],
+    ["tcpstate", "listenst"], ["tcpstate", "estab"], ["tcpstate", "timewait"], ["close", "fin"], ["close", "rst"],
+    ["net", "internet"], ["layer", "osi"], ["layer", "tcpip"], ["routing", "static"], ["routing", "dyn"],
+    ["thread", "daemon"], ["pstate", "popen"], ["pstate", "pclosed"], ["pstate", "pfilt"]
+  ];
+  // 아래 실선 + 화살표 = 구성 요소·수단 → 상위
+  const COMP = [
+    ["ip", "sock"], ["port", "sock"], ["hs", "tcp"], ["stream", "tcp"], ["dgram", "udp"], ["enc", "bytes"],
+    ["header", "packet"], ["mac", "header"], ["ttl", "header"], ["router", "routing"], ["rtable", "routing"], ["gw", "routing"]
+  ];
+  // 점선 = 그 밖의 관계 (네 번째 값 true = 혼동 주의)
+  const REL = [
+    ["sockf", "sock", "새로 만듦"], ["accept", "csock", "돌려줌"],
+    ["listen", "lsock", "리스닝 소켓으로 바꿈"], ["bind", "port", "주소·포트를 묶음"], ["anyaddr", "bind", "묶을 주소로 씀"],
+    ["client", "connect", "연결 요청"], ["server", "lsock", "연결을 기다림"], ["connect", "hs", "TCP 연결 시작"],
+    ["connect", "ephport", "자동으로 받음"], ["port", "proc", "받을 프로세스 구별"],
+    ["send", "bytes", "바이트열만 보냄"], ["recv", "fin", "`b''`로 알아챔"], ["recv", "stream", "경계 없이 받음"],
+    ["closef", "fin", "FIN 신호를 보냄"], ["sockopt", "timewait", "`SO_REUSEADDR`로 피함"],
+    ["stream", "framing", "경계를 직접 정해야 함"], ["lenhdr", "header", "길이를 앞에 붙임"],
+    ["http", "tcp", "TCP 위에서 동작"], ["http", "reqres", "요청·응답 방식"], ["dns", "ip", "이름을 IP로"],
+    ["tcpstate", "netstat", "상태 열로 확인"], ["lsock", "listenst", "놓인 상태"], ["csock", "estab", "놓인 상태"],
+    ["tcp", "tcpip", "전송 계층"], ["ip", "routing", "목적지 경로 선택"], ["packet", "layer", "층마다 헤더를 붙임"],
+    ["ttl", "router", "지날 때마다 1 감소"], ["gw", "router", "보통 같은 장치"], ["isp", "pubip", "나누어 줌"],
+    ["internet", "router", "라우터로 이어짐"], ["ping", "icmp", "ICMP를 씀"],
+    ["block", "accept", "대표적인 블로킹 호출"], ["block", "thread", "스레드로 해결"], ["timeout", "block", "기다림에 끝을 둠"],
+    ["thread", "proc", "프로세스 안의 흐름"], ["race", "shared", "동시에 바꿀 때 생김"], ["lock", "race", "막는 수단"],
+    ["bcast", "lock", "접속자 목록 보호"], ["bcast", "csock", "모든 연결 소켓에 보냄"],
+    ["scan", "connex", "연결 시도 수단"], ["scan", "pstate", "알아냄"], ["popen", "listenst", "기다리는 소켓 있음"],
+    ["pclosed", "rst", "RST로 거부"], ["pfilt", "fw", "방화벽이 버림"], ["pfilt", "timeout", "시간 제한까지 기다림"],
+    ["retx", "tcp", "TCP는 스스로 함"], ["retx", "udp", "UDP는 직접 구현"], ["rce", "proto", "형식대로만 해석해야 함"],
+    ["tcp", "udp", "혼동 주의: 확인함 ↔ 안 함", true],
+    ["stream", "dgram", "혼동 주의: 경계 없음 ↔ 있음", true],
+    ["fin", "rst", "혼동 주의: 정상 ↔ 강제", true],
+    ["ip", "mac", "혼동 주의: 논리 주소 ↔ 물리 주소", true],
+    ["privip", "pubip", "혼동 주의: 내부 전용 ↔ 인터넷 전체", true],
+    ["lo", "anyaddr", "혼동 주의: 내 PC만 ↔ 모든 장치", true],
+    ["lsock", "csock", "혼동 주의: 기다림 ↔ 주고받음", true],
+    ["pclosed", "pfilt", "혼동 주의: 바로 거부 ↔ 응답 없음", true]
+  ];
+  // 구조·표시 수정 내역
+  const STRUCT = [
+    ["(처음 작성) 사용자가 준 정의 없음", "모든 정의를 강의 자료(교안 md·LAB.md·실습 .py)에 나오는 낱말 기준으로 새로 작성"],
+    ["소켓 함수 이름을 흰색으로 표시", "코드에서 `srv.bind()`처럼 점 뒤에 오므로 점 뒤 이름 색으로 표시, IP 주소는 문자열 색, 포트는 숫자 색"]
+  ];
+
+  const by = {};
+  T.forEach((t) => { by[t.id] = t; });
+  const colorCls = (t) => (t.c === "plain" ? "k-plain" : "cm-" + t.c);
+  // s: 구획을 직접 지정할 때 (배치 규칙 9), 없으면 행 번호로 구획 결정
+  const secOf = (t) => (t.s ? SECTIONS[t.s - 1] : SECTIONS.filter((s) => s.r < t.r).pop());
+  const stripTicks = (s) => s.replace(/^`|`$/g, "");
+  const koDisp = (t) => (t.code ? "`" + t.ko + "`" : t.ko);
+
+  // 정의 문장: [[밑줄 표현|id]] → 흰색 물결 밑줄 + (= 용어), `코드` → 코드 글꼴 + 백틱 그대로
+  const codeSpan = (s) => (/^`[^`]+`$/.test(s)
+    ? `<code class="ic"><span class="bt">\`</span>${hl(s.slice(1, -1))}<span class="bt">\`</span></code>`
+    : esc(s));
+  const codeOnly = (s) => s.split(/(`[^`]+`)/).map(codeSpan).join("");
+  // 자동 밑줄: 문장마다 다른 용어 이름이 처음 나오는 곳에 밑줄
+  // (자기 자신, 따옴표 안, 백틱 안, 이미 밑줄 친 용어는 제외. 일반 낱말로도 쓰이는 이름은 제외)
+  const NOAUTO = new Set(["net", "close", "popen", "pclosed", "estab", "listenst", "timewait"]);
+  const AUTO = T.filter((t) => !t.code && !NOAUTO.has(t.id)).map((t) => [t.ko, t.id]).sort((a, b) => b[0].length - a[0].length);
+  function autoLink(text, selfId, used) {
+    let out = "", i = 0, quoted = false;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "'") { quoted = !quoted; out += esc(ch); i++; continue; }
+      let hit = null;
+      if (!quoted && !/[가-힣A-Za-z]/.test(text[i - 1] || " ")) {
+        for (const [name, id] of AUTO) {
+          if (text.startsWith(name, i)) { hit = [name, id]; break; }
+        }
+      }
+      if (!hit) { out += esc(ch); i++; continue; }
+      const [name, id] = hit;
+      if (id !== selfId && !used.has(id)) {
+        used.add(id);
+        out += `<span class="lk" data-go="${id}" tabindex="0" role="link">${esc(name)}</span>`;
+      } else out += esc(name);
+      i += name.length;
+    }
+    return out;
+  }
+  function linkify(s, selfId) {
+    const used = new Set([...s.matchAll(/\|(\w+)\]\]/g)].map((m) => m[1]));
+    return s.split(/(\[\[[^\]]+\]\]|`[^`]+`)/).map((part) => {
+      const m = part.match(/^\[\[(.+)\|(\w+)\]\]$/);
+      if (m) {
+        const t = by[m[2]];
+        const small = stripTicks(m[1]) === t.ko ? "" : `<span class="gl">(= ${codeSpan(koDisp(t))})</span>`;
+        return `<span class="lk" data-go="${t.id}" tabindex="0" role="link">${codeSpan(m[1])}</span>${small}`;
+      }
+      if (/^`[^`]+`$/.test(part)) return codeSpan(part);
+      return selfId ? autoLink(part, selfId, used) : esc(part);
+    }).join("");
+  }
+  const plain = (s) => s.replace(/\[\[([^|\]]+)\|\w+\]\]/g, "$1");
+  const isPy = (n) => n.startsWith("py:");
+  const noteText = (n) => (isPy(n) ? n.slice(3) : n);
+  // 정의는 # 로, 보충 문장은 ※ 로 시작, python에서만 해당되는 문장은 기울임
+  const defHTML = (t) => `<div class="def${t.defPy ? " py" : ""}"><span class="hash">#</span> ${linkify(t.def, t.id)}</div>`;
+  const notesHTML = (t) => (t.notes || []).map((n) =>
+    `<div class="nt${isPy(n) ? " py" : ""}"><span class="mark">※</span>${linkify(noteText(n), t.id)}</div>`).join("");
+  // 원어는 일반 글꼴로 괄호까지 한국어와 같은 색, python 코드 표현은 백틱 + 코드 글꼴
+  const nameHTML = (t) => (t.code
+    ? `<b class="${colorCls(t)} cname">\`${esc(t.ko)}\`</b>`
+    : `<b class="${colorCls(t)}">${esc(t.ko)}<span class="en">(${esc(t.en)})</span></b>`) +
+    (t.math ? `<span class="mt">(${esc(t.math)})</span>` : "");
+  const L = (id, text) => `<span class="lk" data-go="${id}" tabindex="0" role="link">${esc(text)}</span>`;
+
+  /* ---------- 선 범례 ---------- */
+  const lineSvg = (kind) => {
+    if (kind === "inc") return '<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="var(--line)" stroke-width="1.6"/></svg>';
+    if (kind === "comp") return '<svg width="34" height="16" aria-hidden="true"><path d="M2 14 H24 V5" fill="none" stroke="var(--line)" stroke-width="1.6"/><path d="M20 6 L24 0 L28 6 z" fill="var(--line)"/></svg>';
+    const col = kind === "warn" ? "var(--jp-warn-color1)" : "var(--text)";
+    return `<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/></svg>`;
+  };
+  document.getElementById("lines").innerHTML = [
+    `<span>${lineSvg("inc")}오른쪽 실선: 포함 (하위 집합·종류)</span>`,
+    `<span>${lineSvg("comp")}아래 실선 + 화살표: 구성 요소·수단 → 상위</span>`,
+    `<span>${lineSvg("rel")}점선: 그 밖의 관계</span>`,
+    `<span>${lineSvg("warn")}주황 점선: 혼동 주의</span>`,
+    `<span><i class="pyl">기울인 주황 ※ 문장</i>: python에서만 해당</span>`,
+    `<span style="color: var(--jp-ui-font-color2)">회색 ※ 문장: 보충 설명</span>`
+  ].join("");
+
+  /* ---------- 색 읽는 법 셀 ---------- */
+  document.getElementById("sample").innerHTML = hl(
+    "import socket, threading\n\n" +
+    "lock = threading.Lock()\n\n" +
+    "def handle(conn):\n" +
+    "    data = conn.recv(1024)  # 블로킹\n" +
+    "    with lock:\n" +
+    "        conn.sendall(data.upper())\n\n" +
+    "srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n" +
+    "srv.bind((\"0.0.0.0\", 9000))\n" +
+    "srv.listen()\n" +
+    "conn, addr = srv.accept()\n" +
+    "threading.Thread(target=handle, args=(conn,)).start()\n" +
+    "conn.sendall(b\"hi\n\")");
+  document.getElementById("keys").innerHTML = [
+    `<div>${chip("import")}${chip("with")}<span>예약어(keyword) → <b class="cm-keyword">스레드 · 데몬 스레드 · 락 (코드에서 클래스로 쓰는 개념)</b></span></div>`,
+    `<div>${chip("srv.bind")}<span>${codeOnly("점(`.`) 뒤 이름")} → <b class="cm-property">소켓 API와 그 함수들</b></span></div>`,
+    `<div>${chip("\"0.0.0.0\"")}${chip("b\"hi\"")}<span>문자열 → <b class="cm-string">IP 주소(사설·공인·루프백·모든 주소) · 바이트열</b></span></div>`,
+    `<div>${chip("9000")}<span>숫자 → <b class="cm-number">포트 · 잘 알려진 포트 · 임시 포트</b></span></div>`,
+    `<div>${chip("# 정의")}<span>주석 → 정의 문장 전체 (밑줄 친 다른 용어만 흰색)</span></div>`,
+    `<div class="note">${codeOnly("`conn`, `socket`, `threading` 같은 이름과 `netstat`·`ping` 명령은 색이 없음 → 나머지 용어도 흰색")}</div>`
+  ].join("");
+
+  /* ---------- 계층도 ---------- */
+  const board = document.getElementById("board"), svg = document.getElementById("links"), tip = document.getElementById("tip");
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let active = null, pinned = null;
+  let drag = null, dragged = false, skipClick = false;   // 설명 박스 끌기 상태
+  // 구획 배치 (SECTIONS 순서 번호): 왼쪽 1·2·5, 오른쪽 3·4·6. 구획 이름은 계층도에 쓰지 않음
+  const LAYOUT = [[1, 2, 5], [3, 4, 6]];
+  const blkOf = {};
+  LAYOUT.forEach((list, p) => {
+    const pan = document.createElement("div");
+    pan.className = "panel";
+    board.appendChild(pan);
+    list.forEach((n) => {
+      const b = document.createElement("div");
+      b.className = "blk";
+      b.dataset.p = p;
+      pan.appendChild(b);
+      blkOf[n] = b;
+    });
+  });
+  function togglePin(id) {
+    if (pinned === id) { pinned = null; hide(); } else { pinned = id; show(id); }
+  }
+  T.forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "t" + (t.ind ? " ind" + t.ind : "");
+    const sec = secOf(t);
+    t.blk = blkOf[SECTIONS.indexOf(sec) + 1];
+    d.style.gridRow = t.lr || (t.r - sec.r);
+    d.style.gridColumn = t.col;
+    d.tabIndex = 0;
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-label", t.code ? t.ko : `${t.ko}(${t.en})`);
+    d.innerHTML = nameHTML(t) + (t.cd ? chip(t.cd) : "");
+    t.el = d;
+    t.blk.appendChild(d);
+    d.addEventListener("mouseenter", () => { if (!pinned) show(t.id); });
+    d.addEventListener("mouseleave", () => { if (!pinned) hide(); });
+    d.addEventListener("click", (e) => { e.stopPropagation(); togglePin(t.id); });
+    d.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePin(t.id); }
+    });
+  });
+
+  /* ---------- 계층별 너비 맞추기: 같은 열·같은 들여쓰기 단계의 칸은 그 단계에서 가장 긴 칸의 너비로,
+                열 사이 간격은 모두 같게 ---------- */
+  const IND = 46, GAP = 48, PAD = 24;
+  function equalize() {
+    T.forEach((t) => { t.el.style.width = ""; });
+    // 같은 열(왼쪽·오른쪽 구획 열)·같은 칸 열·같은 들여쓰기 단계끼리 너비를 맞춤
+    const groups = {};
+    T.forEach((t) => { const k = t.blk.dataset.p + "-" + t.col + "-" + (t.ind || 0); (groups[k] = groups[k] || []).push(t); });
+    const ext = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
+    Object.values(groups).forEach((list) => {
+      const w = Math.ceil(Math.max(...list.map((t) => t.el.getBoundingClientRect().width)));
+      list.forEach((t) => { t.el.style.width = w + "px"; });
+      const p = +list[0].blk.dataset.p, c = list[0].col;
+      ext[p][c] = Math.max(ext[p][c], (list[0].ind || 0) * IND + w);
+    });
+    board.querySelectorAll(".blk").forEach((b) => {
+      const e = ext[+b.dataset.p];
+      let last = 4;
+      while (last > 1 && !e[last]) last--;
+      b.style.gridTemplateColumns = [1, 2, 3, 4].slice(0, last).map((c) => Math.max(e[c], 40) + "px").join(" ");
+      b.style.columnGap = GAP + "px";
+    });
+  }
+
+  /* ---------- 선 (단어 칸과 글자보다 앞에 그림) ---------- */
+  const mctx = document.createElement("canvas").getContext("2d");
+  mctx.font = '600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif';
+  const relEls = [], lineEls = [];
+  function box(id) {
+    const b = board.getBoundingClientRect(), r = by[id].el.getBoundingClientRect();
+    return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top, my: (r.top + r.bottom) / 2 - b.top };
+  }
+  function mk(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  // 관계선 이름 속 `코드`도 설명 박스와 같은 문법 색
+  function labelSpans(tx, label) {
+    const add = (text, cls) => { if (!text) return; const ts = mk("tspan", cls ? { class: cls } : {}, tx); ts.textContent = text; };
+    label.split(/(`[^`]+`)/).forEach((part) => {
+      if (!/^`[^`]+`$/.test(part)) { add(part, ""); return; }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = hl(part.slice(1, -1));
+      add("`", "code");
+      tmp.childNodes.forEach((nd) => add(nd.textContent, ((nd.className || "") + " code").trim()));
+      add("`", "code");
+    });
+  }
+  function draw() {
+    svg.innerHTML =
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>' +
+      '<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahr" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+    relEls.length = 0;
+    lineEls.length = 0;
+    const nodeBoxes = T.map((t) => box(t.id)), placed = [];
+    const hits = (q, list) => list.filter((o) => q.l < o.r && q.r > o.l && q.t < o.b && q.b > o.t).length;
+    INC.forEach(([a, b]) => {
+      const A = box(a), B = box(b);
+      let d;
+      if (Math.abs(A.my - B.my) < 2) d = `M${A.r},${A.my} H${B.l}`;
+      else {
+        let x = Math.min(A.r + 22, B.l - 12);
+        if (x < A.r + 6) x = A.r + 6;
+        d = `M${A.r},${A.my} H${x} V${B.my} H${B.l}`;
+      }
+      lineEls.push({ a, b, p: mk("path", { d, class: "inc" }) });
+    });
+    COMP.forEach(([c, p]) => {
+      const C = box(c), P = box(p), x = P.l + 20;
+      lineEls.push({ a: c, b: p, p: mk("path", { d: `M${C.l},${C.my} H${x} V${P.b + 1}`, class: "comp", "marker-end": "url(#ah)" }) });
+    });
+    REL.forEach(([a, b, label, warn]) => {
+      const A = box(a), B = box(b);
+      let p0, p1, c1, c2;
+      if (B.r < A.l - 10) {
+        const k = Math.max(40, (A.l - B.r) / 2);
+        p0 = [A.l, A.my]; p1 = [B.r, B.my]; c1 = [A.l - k, A.my]; c2 = [B.r + k, B.my];
+      } else if (A.r < B.l - 10) {
+        const k = Math.max(40, (B.l - A.r) / 2);
+        p0 = [A.r, A.my]; p1 = [B.l, B.my]; c1 = [A.r + k, A.my]; c2 = [B.l - k, B.my];
+      } else {
+        const x = Math.max(A.r, B.r) + 50 + Math.abs(A.my - B.my) * 0.42;
+        p0 = [A.r, A.my]; p1 = [B.r, B.my]; c1 = [x, A.my]; c2 = [x, B.my];
+      }
+      const d = `M${p0} C${c1} ${c2} ${p1}`;
+      const cs = mk("path", { d, class: "case" });
+      const attrs = { d, class: "rel" + (warn ? " warn" : "") };
+      if (!warn) attrs["marker-end"] = "url(#ahr)";
+      const e = mk("path", attrs);
+      // 선 이름: 곡선을 따라가며 단어 칸·다른 선 이름과 겹치지 않는 자리
+      const w = Math.ceil(mctx.measureText(label).width) + 8 + (label.includes("`") ? 14 : 0);
+      const at = (s) => {
+        const u = 1 - s;
+        return [u * u * u * p0[0] + 3 * u * u * s * c1[0] + 3 * u * s * s * c2[0] + s * s * s * p1[0],
+                u * u * u * p0[1] + 3 * u * u * s * c1[1] + 3 * u * s * s * c2[1] + s * s * s * p1[1]];
+      };
+      let best = null;
+      for (const s of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
+        const [x, y] = at(s);
+        const q = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - 11, b: y + 11 };
+        const n = hits(q, nodeBoxes) * 2 + hits(q, placed);
+        if (!best || n < best.n) best = { x, y, n, q };
+        if (n === 0) break;
+      }
+      placed.push(best.q);
+      // python에서만 해당되는 관계(이름에 python·코드가 있거나 python 전용 용어에 닿음)는 기울인 주황
+      const py = /python|`/.test(label) || !!by[a].defPy || !!by[b].defPy;
+      const g = mk("g", { class: "rl" + (warn ? " warn" : "") + (py ? " py" : ""), transform: `translate(${best.x},${best.y})` });
+      mk("rect", { x: -w / 2, y: -9, width: w, height: 18, rx: 2 }, g);
+      const tx = mk("text", { x: 0, y: 1 }, g);
+      labelSpans(tx, label);
+      relEls.push({ a, b, cs, e, g, q: best.q });
+    });
+    paintRel();
+  }
+  // 관계선은 커서를 올리거나 고정한 단어의 것만 보임
+  // 초점 효과: 이 단어와 실선·점선으로 직접 이어진 단어·선만 그대로, 나머지는 흐리게
+  function paintRel() {
+    const touch = (a, b) => !!active && (a === active || b === active);
+    const rel = new Set(active ? [active] : []);
+    relEls.concat(lineEls).forEach(({ a, b }) => { if (touch(a, b)) { rel.add(a); rel.add(b); } });
+    board.classList.toggle("focus", !!active);
+    T.forEach((t) => t.el.classList.toggle("rel", rel.has(t.id)));
+    lineEls.forEach(({ a, b, p }) => p.classList.toggle("on", touch(a, b)));
+    relEls.forEach(({ a, b, cs, e, g }) => {
+      const on = touch(a, b);
+      cs.classList.toggle("show", on);
+      e.classList.toggle("show", on);
+      g.classList.toggle("show", on);
+    });
+  }
+
+  /* ---------- 정의 말풍선 (단어·원어 줄 없이 정의부터) ---------- */
+  function show(id) {
+    // 사용자가 끌어서 옮긴 고정 박스는 스크롤·창 크기 변경 때도 그 자리에 둠
+    const keep = dragged && pinned === id && active === id;
+    if (!keep) dragged = false;
+    active = id;
+    T.forEach((t) => t.el.classList.toggle("on", t.id === id));
+    const t = by[id];
+    tip.innerHTML = `${defHTML(t)}${notesHTML(t)}` +
+      `<div class="hint">${pinned === id ? "고정됨 · 끌면 이동 · 누르거나 Esc로 닫기" : "누르면 고정 → 끌면 이동"}</div>`;
+    if (!keep) {
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+    }
+    tip.classList.add("show");
+    tip.classList.toggle("pin", pinned === id);
+    paintRel();
+    if (!keep) place(t);
+  }
+  // 말풍선 자리 (모든 용어 같은 규칙): 단어 칸 아래쪽 끝에서 10px 아래, 박스 왼쪽변을 칸 왼쪽변에 맞춤.
+  // 화면 밖으로 나가면 안쪽으로만 밀고, 다른 요소를 가려도 됨(맨 앞)
+  function place(t) {
+    const r = t.el.getBoundingClientRect(), w = tip.offsetWidth;
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const x = Math.max(8, Math.min(r.left, vw - w - 8));
+    tip.style.left = (x + window.scrollX) + "px";
+    tip.style.top = Math.max(0, r.bottom + 10 + window.scrollY) + "px";
+  }
+  function hide() {
+    active = null;
+    dragged = false;
+    drag = null;
+    tip.classList.remove("show", "pin", "dragging");
+    T.forEach((t) => t.el.classList.remove("on"));
+    paintRel();
+  }
+  function go(id) {
+    const t = by[id];
+    t.el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center", inline: "center" });
+    t.el.classList.add("flash");
+    setTimeout(() => t.el.classList.remove("flash"), 1200);
+    pinned = id;
+    setTimeout(() => { show(id); t.el.focus({ preventScroll: true }); }, reduce ? 0 : 380);
+  }
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) { e.stopPropagation(); go(g.dataset.go); return; }
+    if (!e.target.closest(".tip")) { pinned = null; hide(); }
+  });
+  /* ---------- 고정된 설명 박스: 4px 넘게 끌면 이동, 움직이지 않고 누르기만 하면 닫기 ----------
+     밑줄 단어 위에서 누르기만 하면 그 단어로 이동(기존 동작), 끌기로 끝나면 이동만 하고 단어로는 가지 않음 */
+  tip.addEventListener("pointerdown", (e) => {
+    if (!pinned || e.button !== 0) return;
+    const lk = e.target.closest("[data-go]");
+    skipClick = false;
+    drag = { x: e.clientX, y: e.clientY, l: parseFloat(tip.style.left) || 0, t: parseFloat(tip.style.top) || 0,
+             moving: false, link: lk ? lk.dataset.go : null };
+    tip.setPointerCapture(e.pointerId);
+    e.preventDefault();   // 끄는 동안 글자가 선택되지 않게
+  });
+  tip.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moving && Math.hypot(dx, dy) < 4) return;
+    drag.moving = true;
+    dragged = true;
+    tip.classList.add("dragging");
+    // 화면 밖으로 다 나가지 않게 박스 일부(왼쪽·오른쪽 40px, 위쪽 24px)는 화면에 남김
+    const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, w = tip.offsetWidth;
+    const l = Math.min(Math.max(drag.l + dx, window.scrollX + 40 - w), window.scrollX + vw - 40);
+    const t = Math.min(Math.max(drag.t + dy, window.scrollY), window.scrollY + vh - 24);
+    tip.style.left = l + "px";
+    tip.style.top = t + "px";
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const { moving, link } = drag;
+    drag = null;
+    tip.classList.remove("dragging");
+    if (e.type !== "pointerup") return;
+    skipClick = true;                       // 뒤따르는 click은 여기서 처리했으므로 무시
+    if (moving) return;                     // 끌기였으면 이동만
+    if (link) go(link);                     // 밑줄 단어를 누르기만 했으면 그 단어로 이동
+    else { pinned = null; hide(); }         // 박스를 누르기만 했으면 닫기
+  };
+  tip.addEventListener("pointerup", endDrag);
+  tip.addEventListener("pointercancel", endDrag);
+  tip.addEventListener("click", (e) => {
+    if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { pinned = null; hide(); return; }
+    const g = e.target.closest && e.target.closest("[data-go]");
+    if (g && e.key === "Enter") { e.preventDefault(); go(g.dataset.go); }
+  });
+
+  /* ---------- 오른쪽 위 단어 검색: 한글·원어(띄어쓰기·대소문자 무시)로 찾고, 고르면 그 칸으로 이동 ---------- */
+  const q = document.getElementById("q"), qres = document.getElementById("qres");
+  const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+  let hits = [], cur = 0;
+  function renderHits() {
+    const k = norm(q.value);
+    if (!k) { qres.hidden = true; return; }
+    hits = T.map((t) => {
+      const ko = norm(t.ko), en = norm(t.en);
+      const rank = ko.startsWith(k) || en.startsWith(k) ? 0 : (ko.includes(k) || en.includes(k)) ? 1 : -1;
+      return { t, rank };
+    }).filter((h) => h.rank >= 0).sort((a, b) => a.rank - b.rank || a.t.ko.length - b.t.ko.length).map((h) => h.t);
+    cur = 0;
+    qres.innerHTML = hits.length
+      ? hits.map((t, i) => `<li role="option" data-go="${t.id}" class="${i === cur ? "cur" : ""}">${nameHTML(t)}</li>`).join("")
+      : `<li class="empty">찾는 단어가 없음</li>`;
+    qres.hidden = false;
+  }
+  const pick = (id) => { qres.hidden = true; q.blur(); go(id); };
+  q.addEventListener("input", renderHits);
+  q.addEventListener("focus", renderHits);
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!hits.length) return;
+      e.preventDefault();
+      cur = (cur + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      [...qres.children].forEach((li, i) => li.classList.toggle("cur", i === cur));
+      qres.children[cur].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (hits[cur]) pick(hits[cur].id);
+    } else if (e.key === "Escape") {
+      q.value = ""; qres.hidden = true;
+    }
+  });
+  qres.addEventListener("click", () => { qres.hidden = true; });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) qres.hidden = true; });
+
+  /* ---------- 수정 내역 ---------- */
+  const fixes = document.getElementById("fixes");
+  T.filter((t) => t.orig).forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p>${nameHTML(t)}</p>` +
+      `<p><span class="lbl">처음</span><span class="cmt before"># ${esc(t.orig)}</span></p>` +
+      `<p><span class="lbl">수정</span><span class="cmt${t.defPy ? " py" : ""}"># ${codeOnly(plain(t.def))}</span></p>` +
+      `<p><span class="lbl">까닭</span>${esc(t.why)}</p>`;
+    fixes.appendChild(d);
+  });
+  STRUCT.forEach(([before, after]) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p><span class="lbl">처음</span><span class="before">${codeOnly(before)}</span></p><p><span class="lbl">수정</span>${codeOnly(after)}</p>`;
+    fixes.appendChild(d);
+  });
+
+  /* ---------- 위쪽·왼쪽 스크롤바: 계층도 상자와 같이 움직임 ---------- */
+  const sc = document.getElementById("scroll"), sbTop = document.getElementById("sbTop"), sbLeft = document.getElementById("sbLeft");
+  function syncBars() {
+    document.getElementById("sbTopIn").style.width = (sc.scrollWidth - sc.clientWidth + sbTop.clientWidth) + "px";
+    document.getElementById("sbLeftIn").style.height = (sc.scrollHeight - sc.clientHeight + sbLeft.clientHeight) + "px";
+    sbTop.scrollLeft = sc.scrollLeft;
+    sbLeft.scrollTop = sc.scrollTop;
+  }
+  sc.addEventListener("scroll", () => {
+    if (sbTop.scrollLeft !== sc.scrollLeft) sbTop.scrollLeft = sc.scrollLeft;
+    if (sbLeft.scrollTop !== sc.scrollTop) sbLeft.scrollTop = sc.scrollTop;
+  });
+  sbTop.addEventListener("scroll", () => { if (sc.scrollLeft !== sbTop.scrollLeft) sc.scrollLeft = sbTop.scrollLeft; });
+  sbLeft.addEventListener("scroll", () => { if (sc.scrollTop !== sbLeft.scrollTop) sc.scrollTop = sbLeft.scrollTop; });
+
+  const reposition = () => { if (active) show(active); };
+  sc.addEventListener("scroll", reposition);
+  window.addEventListener("resize", () => { draw(); syncBars(); reposition(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { equalize(); draw(); syncBars(); });
+  equalize();
+  syncBars();
+  draw();
+})();
+</script>
+</body>
+</html>
