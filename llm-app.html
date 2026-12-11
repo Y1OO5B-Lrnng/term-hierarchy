@@ -112,8 +112,8 @@
   .sbtop > div { height: 1px; }
   .sbleft { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; overflow-y: auto; overflow-x: hidden; }
   .sbleft > div { width: 1px; }
-  /* 2열 구획: 왼쪽 = LLM 기본 / LangChain chain / Tool Calling과 agent,
-     오른쪽 = RAG / multimodal RAG / 화면(Gradio, Streamlit). 구획 경계는 흐릿한 회색 파선 */
+  /* 2열 구획: 왼쪽 = LLM 기본 / LangChain 체인 / Tool Calling과 agent,
+     오른쪽 = RAG / 멀티모달 RAG / 화면(Gradio, Streamlit). 구획 경계는 흐릿한 회색 파선 */
   .board { position: relative; display: flex; align-items: flex-start; width: max-content; padding: 4px 24px; }
   .panel { display: flex; flex-direction: column; }
   .panel + .panel { border-left: 1.5px dashed var(--hint); margin-left: 32px; padding-left: 32px; }
@@ -333,10 +333,10 @@
   /* ---------- 섹션 (계층도의 읽는 순서) ---------- */
   const SECTIONS = [
     { r: 1, t: "1 LLM 기본" },
-    { r: 22, t: "2 LangChain chain" },
+    { r: 22, t: "2 LangChain 체인" },
     { r: 47, t: "3 Tool Calling과 agent" },
     { r: 65, t: "4 RAG" },
-    { r: 86, t: "5 multimodal RAG" },
+    { r: 86, t: "5 멀티모달 RAG" },
     { r: 109, t: "6 화면(Gradio, Streamlit)" }
   ];
 
@@ -472,7 +472,7 @@
       notes: ["`ollama pull llava:7b`로 model을 내려받고 `ollama run`으로 바로 대화함",
               "py:강의 `multimodal_rag` 실습은 `langchain-ollama` library의 `OllamaLLM`으로 `llama3.1:8b`를 부름"] },
 
-    /* 2 LangChain chain */
+    /* 2 LangChain 체인 */
     { id: "langchain", en: "LangChain", al: ["랭체인"], c: "plain", r: 23, col: 1, defPy: true,
       def: "LLM(Large Language Model) 호출, prompt, 검색, 도구를 같은 방식으로 이어 붙여 LLM app(application)을 만들게 돕는 framework",
       notes: ["py:Python과 JavaScript로 쓸 수 있고, 강의는 Python의 `langchain_core`, `langchain_openai`, `langchain_chroma` 같은 package를 씀",
@@ -795,7 +795,7 @@
       notes: ["py:강의는 조각마다 `[출처:파일이름]`을 앞에 붙이고 빈 줄로 이음",
               "py:chain 안에서 `retriever | format_docs`로 이으면 [[`RunnableLambda`|rlambda]]로 바뀜"] },
 
-    /* 5 multimodal RAG */
+    /* 5 멀티모달 RAG */
     { id: "mmrag", en: "multimodal RAG", al: ["멀티모달 RAG", "multimodal", "멀티모달"], c: "plain", r: 87, col: 1,
       def: "글과 함께 표와 이미지까지 검색해, 찾은 내용을 LLM(Large Language Model)에 넣어 답하게 하는 RAG(Retrieval-Augmented Generation)",
       notes: ["글만 쪼개는 RAG는 표가 깨지고 이미지 속 정보는 아예 못 찾음",
