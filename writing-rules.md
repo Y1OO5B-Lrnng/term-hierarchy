@@ -4,6 +4,7 @@
 - [객체지향 용어 계층도](oop.html) · [claude.ai 아티팩트](https://claude.ai/artifact/9od78VdbV97qNqizGM9MyQ)
 - [네트워크 프로그래밍 용어 계층도](network.html) · [claude.ai 아티팩트](https://claude.ai/artifact/AeQQ6CKYvNA6ebjctjrMmx)
 - [web API backend 용어 계층도](web-api-backend.html) · [claude.ai 아티팩트](https://claude.ai/artifact/NGH1hQfe4Hz85TfHEHD6Qg)
+- [LLM app 용어 계층도](llm-app.html) · [claude.ai 아티팩트](https://claude.ai/artifact/WhCAywpafHQLphgXHpJyP8)
 - 이 저장소의 HTML을 고쳐도 claude.ai 아티팩트는 저절로 바뀌지 않음. 같은 아티팩트에 새 버전으로 다시 올려야 함.
 
 객체지향 용어 계층도(`oop.html`)를 만들며 정한 규칙을 다른 주제(예: 자료구조, 데이터베이스, 네트워크)의 용어 계층도에도 그대로 쓰기 위한 문서.
@@ -15,8 +16,8 @@
 ## 1. 결과물
 
 - HTML 파일 하나. 외부 라이브러리 없음.
-- 제목 형식: `<주제> 용어 계층도(<언어> ver.)` (예: `객체지향 용어 계층도(Python ver.)`). 주제의 기술 용어도 6장 표기를 따름 (예: `web API backend 용어 계층도(Python ver.)`). 파일 이름은 `<언어>_<주제>_용어_계층도.html`이고, 언어 이름은 기존 파일처럼 소문자로 씀(`python_…`). 이 저장소에 올릴 때는 GitHub Pages 주소가 깨지지 않게 영어 이름으로 바꿈(`oop.html`, `network.html`, `web-api-backend.html`).
-- 완전한 HTML 문서로 씀: `<!DOCTYPE html>` → `<html lang="ko">` → `<head>`(`<meta charset="utf-8">`, `<meta name="viewport" …>`, `<title>`, `<meta name="claude:viewport-fit-sides" content="cover">`, `<style>`) → `<body>`. 2026-12-03 바꿈: 태그 없는 조각은 VS Code Live Server로 띄우면 깨짐(자동 새로고침 스크립트가 들어갈 `</body>` 자리가 없고, DOCTYPE이 없어 호환 모드로 그려짐). 아티팩트로 올릴 때도 완전한 문서가 그대로 됨.
+- 제목 형식: `<주제> 용어 계층도(<언어> ver.)` (예: `객체지향 용어 계층도(Python ver.)`). 주제의 기술 용어도 6장 표기를 따름 (예: `web API backend 용어 계층도(Python ver.)`). 파일 이름은 `<언어>_<주제>_용어_계층도.html`이고, 언어 이름은 기존 파일처럼 소문자로 씀(`python_…`). 이 저장소에 올릴 때는 GitHub Pages 주소가 깨지지 않게 영어 이름으로 바꿈(`oop.html`, `network.html`, `web-api-backend.html`, `llm-app.html`).
+- 완전한 HTML 문서로 씀: `<!DOCTYPE html>` → `<html lang="ko">` → `<head>`(`<meta charset="utf-8">`, `<meta name="viewport" …>`, `<title>`, `<meta name="claude:search" content="…">`, `<meta name="claude:viewport-fit-sides" content="cover">`, `<style>`) → `<body>`. 2026-12-11 더함: claude.ai 아티팩트 게시 규칙이 `<title>` 바로 뒤에 페이지가 무엇이고 어떻게 쓰는지 문장 2~4개(600자 미만)로 적은 `claude:search` meta를 요구해서, 기존 계층도 셋에도 넣음. 2026-12-03 바꿈: 태그 없는 조각은 VS Code Live Server로 띄우면 깨짐(자동 새로고침 스크립트가 들어갈 `</body>` 자리가 없고, DOCTYPE이 없어 호환 모드로 그려짐). 아티팩트로 올릴 때도 완전한 문서가 그대로 됨.
 - 페이지 구성 순서: 제목(오른쪽 위에 단어 검색창) → 안내 문장(회색) → 선 범례
     - 맨 위(제목 위)에 `<nav class="sibs">다른 계층도: …</nav>`로 나머지 계층도의 온라인 아티팩트 링크를 둠 (2026-12-04 사용자). 새 계층도를 만들면 기존 계층도에도 링크를 더하고 아티팩트를 다시 올림.
     - 안내 문장은 한 줄로 잇지 않고 불렛 네 개로 나눔 (2026-12-04 사용자): ① 어디서 시작해 아래로 읽는 순서 ② 단어에 cursor를 올리면 # 정의, 누르면 고정 ③ 빨간 물결 밑줄 단어를 누르면 그 단어 위치로 이동 ④ 오른쪽 위에서 단어 검색. `<ul class="sub">`, `ul.sub { padding-left: 1.2em; }` → 계층도 → 색 읽는 법(코드 셀과 대표 한 줄 트리 풀이) → 수정 내역. 단어집은 두지 않음(검색으로 대신함).

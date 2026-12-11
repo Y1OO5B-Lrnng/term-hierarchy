@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM app 용어 계층도(Python ver.)</title>
+<meta name="claude:search" content="LLM app 개발 용어 140개를 포함 관계와 구성 관계로 한 장에 정리한 용어 계층도(Python ver.). 단어에 cursor를 올리면 정의와 보충 설명이 나오고, 검색창으로 용어를 찾으면 해당 칸으로 이동함. 어두운 Jupyter 편집기 색의 칸을 실선과 점선으로 이어 LLM 기본, LangChain chain, Tool Calling과 agent, RAG, multimodal RAG, Gradio와 Streamlit 화면을 묶음. concept map, 용어 사전과 비슷함.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* 배치: 왼쪽 열 = 큰 개념, 들여쓰기 = 구성 요소(아래 화살표), 오른쪽 열 = 포함(종류)
+     색: 바탕·칸은 JupyterLab 4 다크 값, 문법 색은 다크 편집기 계열(GitHub Dark 값), 설명 박스는 어두운 유리 */
+  :root {
+    color-scheme: dark;
+    --jp-layout-color0: #111111;
+    --jp-layout-color1: #212121;
+    --jp-border-color1: #616161;
+    --jp-border-color2: #424242;
+    --jp-ui-font-color2: rgba(255, 255, 255, .54);
+    --jp-brand-color1: #2196f3;
+    --jp-brand-glow: rgba(33, 150, 243, .55);
+    --jp-error-color1: #f44336;
+    --jp-error-wash: rgba(244, 67, 54, .15);
+    --jp-warn-color1: #ff9800;
+    --jp-cell-inprompt-font-color: #307fc1;
+    --jp-ui-font-family: system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", helvetica, arial, "Malgun Gothic", sans-serif;
+    --jp-code-font-family: menlo, consolas, "DejaVu Sans Mono", "D2Coding", "Malgun Gothic", monospace;
+    --shadow: rgba(0, 0, 0, .55);
+    /* 문법 색: 다크 편집기 계열 (GitHub Dark 값. concept_hierarchy_writing_rules.md 7장) */
+    --cm-keyword: #79c0ff;   /* class def return … 굵게 (파랑) */
+    --cm-def: #d2a8ff;       /* def·class 바로 뒤에 정의되는 이름 (보라) */
+    --cm-property: #d2a8ff;  /* 점(.) 뒤 이름 (메서드 보라) */
+    --cm-operator: #e6edf3;  /* = + - * … 굵게 */
+    --cm-meta: #d2a8ff;      /* 데코레이터 @ */
+    --cm-number: #79c0ff;
+    --cm-string: #a5d6ff;
+    --cm-comment: #8b949e;   /* 주석 (회색) */
+    --cm-bracket: #e6edf3;
+    --text: #ffffff;
+    --line: #e0e0e0;
+    --hover-border: #9e9e9e;
+    --strike: rgba(64, 128, 128, .8);
+    --hint: #4d4d4d;         /* 말풍선 안내 문구: 말풍선 배경에 가까운 희미한 색 */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--jp-layout-color0); color: var(--text); font-family: var(--jp-ui-font-family); font-size: 14px; line-height: 1.6;
+         word-break: keep-all; overflow-wrap: break-word; }
+  code, pre { font-family: var(--jp-code-font-family); }
+  .wrap { max-width: none; margin: 0 auto; padding-block: 18px 48px;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font-size: 1.55rem; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; font-weight: 600; }
+  .sub { margin: 0 0 12px; color: var(--hint); }
+  ul.sub { padding-left: 1.2em; } ul.sub li { margin: 2px 0; }
+  .sub2 { margin: 0 0 10px; color: var(--hint); }
+
+  .lines { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+  .lines > span { display: inline-flex; gap: 8px; align-items: center; }
+  .lines svg { display: block; flex: none; }
+  #fixes, .cell { max-width: 1180px; }
+
+  /* 코드 셀 (색 읽는 법) */
+  .cell { display: grid; grid-template-columns: 56px minmax(0, 1fr); margin: 0 0 14px; }
+  .prompt { font-family: var(--jp-code-font-family); font-size: 13px; color: var(--jp-cell-inprompt-font-color); text-align: right; padding: 7px 8px 0 0; }
+  .editor { background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px;
+            display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 10px 32px; }
+  .editor > * { min-width: 0; }
+  .editor pre { margin: 0; font-size: 13px; line-height: 1.6; overflow-x: auto; color: var(--text); }
+  /* 대표 한 줄 트리 풀이: 코드 셀 하나 너비를 다 씀 */
+  .editor.one { grid-template-columns: minmax(0, 1fr); }
+  .tree .lk { text-underline-offset: 3px; }
+  .keys { font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+  .keys > div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .keys code { font-size: 13px; }
+  .keys .note { color: var(--jp-ui-font-color2); font-size: 12px; }
+  @media (max-width: 760px) {
+    .editor { grid-template-columns: minmax(0, 1fr); }
+    .cell { grid-template-columns: minmax(0, 1fr); }
+    .prompt { text-align: left; padding: 0 0 2px; }
+  }
+
+  .cm-keyword { color: var(--cm-keyword); font-weight: 700; }
+  .cm-def { color: var(--cm-def); }
+  .cm-property { color: var(--cm-property); }
+  .cm-operator { color: var(--cm-operator); font-weight: 700; }
+  .cm-meta { color: var(--cm-meta); }
+  .cm-number { color: var(--cm-number); }
+  .cm-string { color: var(--cm-string); }
+  .cm-comment { color: var(--cm-comment); font-style: italic; }
+  .cm-bracket { color: var(--cm-bracket); }
+  .k-plain { color: var(--text); }
+  .cname { font-family: var(--jp-code-font-family); }
+  /* 용어 이름 괄호 속 한국 대응어나 약어 풀이: 원어와 같은 색, 일반 글꼴 */
+  .pa { font-family: var(--jp-ui-font-family); font-size: 12px; font-weight: 400; color: inherit; }
+  .mt { font-family: var(--jp-ui-font-family); font-size: 11px; font-weight: 400; color: var(--jp-warn-color1); margin-left: 4px; }
+  .bt { color: var(--text); font-weight: 400; }
+
+  /* 계층도 */
+  /* 얇고 반투명한 스크롤바 (페이지 전체) */
+  * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 3px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  /* 계층도: 화면 높이 상자 안에서 가로·세로 스크롤, 위쪽·왼쪽에도 같이 움직이는 스크롤바 */
+  /* 왼쪽 막대는 흐름에서 빼서(absolute) 줄 높이에 영향을 주지 않게 함.
+     흐름 안에 두면 막대 안쪽 높이(넘친 길이 + 막대 높이)가 줄을 키우고, 커진 줄이 다시 막대를 키워 아래 여백이 끝없이 늘어남 */
+  .vrow { position: relative; display: flex; }
+  /* 위쪽·왼쪽 스크롤바도 계층도 박스 테두리 안에 들어가도록 바깥 틀에 테두리를 줌 */
+  .frame { border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color0); }
+  /* 높이는 고정하지 않고 최대값만 둠: 내용이 짧으면 내용 높이만큼만 차지 (아래 빈 여백 방지) */
+  .scroll { flex: 1; min-width: 0; margin-left: 12px; max-height: calc(100vh - 160px); overflow: auto; }
+  .sbtop { margin-left: 12px; overflow-x: auto; overflow-y: hidden; }
+  .sbtop > div { height: 1px; }
+  .sbleft { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; overflow-y: auto; overflow-x: hidden; }
+  .sbleft > div { width: 1px; }
+  /* 2열 구획: 왼쪽 = LLM 기본 / LangChain chain / Tool Calling과 agent,
+     오른쪽 = RAG / multimodal RAG / 화면(Gradio, Streamlit). 구획 경계는 흐릿한 회색 파선 */
+  .board { position: relative; display: flex; align-items: flex-start; width: max-content; padding: 4px 24px; }
+  .panel { display: flex; flex-direction: column; }
+  .panel + .panel { border-left: 1.5px dashed var(--hint); margin-left: 32px; padding-left: 32px; }
+  .blk { display: grid; grid-auto-rows: 46px; column-gap: 48px; padding: 16px 0; }
+  /* 구획 사이 가로 파선은 없음, 두 열 사이 세로 파선만 */
+  /* 선은 단어 칸과 글자보다 앞에 그림 */
+  .board svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+  .t { align-self: center; justify-self: start; position: relative; z-index: 1; cursor: pointer; white-space: nowrap;
+       background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 3px 10px;
+       transition: border-color .15s, box-shadow .15s, opacity .2s; }
+  /* 초점 효과: 설명 박스가 떠 있는 동안 누른 단어와 선·점선으로 이어진 단어·선만 남기고 나머지는 흐리게.
+     색을 칠하지 않고 투명도(opacity)를 낮추므로 뒤의 배경이 비쳐, 배경색이 바뀌어도 똑같이 동작 */
+  .board.focus .t:not(.rel) { opacity: .12; }
+  path.inc, path.comp { transition: opacity .2s; }
+  .board.focus path.inc:not(.on), .board.focus path.comp:not(.on) { opacity: .08; }
+
+  /* 오른쪽 위 단어 검색 */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+  .top > div:first-child { min-width: 0; }
+  .search { position: relative; width: 380px; max-width: 100%; margin-top: 4px; }
+  .search input { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--jp-layout-color1);
+                  border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 6px 10px; }
+  .search input::placeholder { color: var(--hint); }
+  .search input:focus { outline: none; border-color: var(--jp-brand-color1); }
+  .qres { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 120; margin: 0; padding: 4px 0; list-style: none;
+          max-height: 340px; overflow: auto; background: var(--jp-layout-color1); border: 1px solid var(--jp-border-color1);
+          box-shadow: 0 6px 16px var(--shadow); }
+  .qres[hidden] { display: none; }
+  .qres li { padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  .qres li b, .qres li .pa { font-weight: 700; font-size: 17px; }
+  .qres li.cur, .qres li:hover { background: rgba(33, 150, 243, .18); }
+  .qres li.empty { cursor: default; color: var(--jp-ui-font-color2); }
+  .t.ind1 { margin-left: 46px; }
+  .t.ind2 { margin-left: 92px; }
+  .t b { font-weight: 700; font-size: 17px; }
+  .t .pa { font-size: 17px; font-weight: 700; }
+  .t .cd { font-size: 12px; margin-left: 8px; }
+  .t:hover { border-color: var(--hover-border); }
+  .t:focus-visible, .lk:focus-visible { outline: 2px solid var(--jp-brand-color1); outline-offset: 2px; }
+  .t.on { border-color: var(--jp-brand-color1); box-shadow: inset 4px 0 0 var(--jp-brand-color1); }
+  .t.flash { box-shadow: 0 0 0 3px var(--jp-brand-glow), inset 4px 0 0 var(--jp-brand-color1); }
+
+  path.inc, path.comp { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  /* 관계선 밑에 배경색 테두리를 깔아 칸·글자를 덮고 지나가게 함 */
+  path.case { fill: none; stroke: var(--jp-layout-color0); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+  path.case.show { opacity: .92; }
+  path.rel { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0; transition: opacity .15s; }
+  path.rel.warn { stroke: var(--jp-warn-color1); }
+  path.rel.show { opacity: 1; }
+  g.rl { opacity: 0; transition: opacity .15s; }
+  g.rl.show { opacity: 1; }
+  g.rl rect { fill: var(--jp-layout-color0); }
+  g.rl text { fill: var(--text); font-family: var(--jp-ui-font-family); font-size: 11.5px; font-weight: 600; dominant-baseline: central; text-anchor: middle; }
+  g.rl.warn text { fill: var(--jp-warn-color1); }
+  g.rl.py text { font-style: italic; fill: var(--jp-warn-color1); }
+  g.rl tspan.code { font-family: var(--jp-code-font-family); font-style: normal; font-weight: 400; fill: var(--text); }
+  g.rl tspan.cm-keyword { fill: var(--cm-keyword); font-weight: 700; }
+  g.rl tspan.cm-def { fill: var(--cm-def); }
+  g.rl tspan.cm-property { fill: var(--cm-property); }
+  g.rl tspan.cm-operator { fill: var(--cm-operator); font-weight: 700; }
+  g.rl tspan.cm-meta { fill: var(--cm-meta); }
+  g.rl tspan.cm-number { fill: var(--cm-number); }
+  g.rl tspan.cm-string { fill: var(--cm-string); }
+  .ah { fill: var(--line); }
+  .ahr { fill: var(--text); }
+
+  /* 정의 말풍선 */
+  .tip { position: absolute; z-index: 100; max-width: min(640px, calc(100vw - 32px)); display: none; background: var(--jp-layout-color1);
+         border: 1px solid var(--jp-border-color1); border-radius: 2px; padding: 8px 12px;
+         box-shadow: 0 3px 5px -1px var(--shadow), 0 6px 10px 0 var(--shadow), 0 1px 18px 0 var(--shadow); }
+  .tip.show { display: block; }
+  /* 설명 박스: 어두운 유리. 바탕보다 한 단계 밝은 어두운 회색을 살짝 비치게 하고, 뒤는 강하게 흐리고 어둡게 눌러서
+     지나가는 선과 글자가 형태만 흐릿하게 남게 함. 글자는 계층도와 같은 다크 색 그대로 */
+  .tip {
+    --hint: rgba(255, 255, 255, .6);
+    --cm-comment: #aeb6bf;                          /* # 정의: #8b949e → 한 단계 밝게 */
+    --jp-ui-font-color2: rgba(255, 255, 255, .7);   /* ※ 보충: .54 → .7 */
+    background: rgba(30, 30, 30, .25);                       /* 어두운 회색 25%, 뒤가 75% 비침 */
+    border-color: rgba(255, 255, 255, .14);
+    -webkit-backdrop-filter: blur(2.5px) brightness(.75); backdrop-filter: blur(2.5px) brightness(.75);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  }
+  .tip .hint { font-size: 11px; color: var(--hint); margin-top: 6px; }
+  .tip .def { font-weight: 600; }
+  /* 고정된 설명 박스: 끌어서 옮김, 움직이지 않고 누르기만 하면 닫힘 */
+  .tip.pin { cursor: grab; touch-action: none; }
+  .tip.dragging { cursor: grabbing; user-select: none; }
+  /* 정의 주석: 문장 전체는 주석 색, 밑줄 친 용어만 흰색, Python에서만 해당되는 문장은 기울임 */
+  .def, .nt { font-family: var(--jp-ui-font-family); color: var(--cm-comment); overflow-wrap: anywhere; }
+  .def { font-size: 13.5px; line-height: 1.8; }
+  .nt { font-size: 13px; line-height: 1.7; margin-top: 3px; }
+  .py, .fix .cmt.py { font-style: italic; color: var(--jp-warn-color1); }
+  .pyl { font-style: italic; color: var(--jp-warn-color1); }
+  .py .ic { font-style: normal; }
+  .hash { font-family: var(--jp-code-font-family); font-style: italic; margin-right: 2px; }
+  .mark { font-style: normal; margin-right: 6px; }
+  /* 설명 속 Python 코드도 계층도·코드 셀과 같은 문법 색 (색이 없는 이름은 흰색) */
+  .ic { font-family: var(--jp-code-font-family); font-size: .94em; font-style: normal; color: var(--text); }
+  .lk { cursor: pointer; text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--jp-error-color1);
+        text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .def .lk, .nt .lk { color: var(--text); }
+  .lk:hover { background: var(--jp-error-wash); }
+  /* 표시 규칙 (계층도·설명 박스 공통)
+     1. # 정의 문장: 주석 색
+     2. ※ 보충 문장: Python에서만 해당하면 기울인 주황, 아니면 밝은 회색
+     3. 밑줄 친 다른 용어: 흰색(코드면 문법 색) + 빨간 물결 밑줄, 바로 뒤 (= 원어)는 밑줄과 같은 빨간색
+        문장마다 다른 용어 이름(원어, 한국 대응어, 강의에서 쓰는 말)이 처음 나오는 곳에 자동으로 밑줄 (자기 자신·따옴표 안·백틱 안·약어 풀이 괄호 안 제외)
+     4. 백틱 코드: Jupyter 문법 색 (설명 박스·관계선 이름·범례·수정 내역 모두)
+     5. ※ 보충 문장에는 다른 용어의 정의를 되풀이하지 않음 (그 내용은 밑줄 친 용어를 눌러 확인)
+     6. Python(LangChain, Gradio, Streamlit 포함)에서만 해당되는 정의·보충 문장·관계선 이름은 기울인 주황
+     7. 안내 문장·단원 표기·'누르면 고정'은 희미한 회색
+     8. 설명 박스는 흰 배경: 흰 글씨는 검정, 색 있는 글씨는 같은 규칙을 Jupyter 밝은 테마 색으로
+     9. 배치: 용어를 정의하거나 더할 때 서로 연관된 개념이 같은 구획 안 가까운 자리에 오도록 놓음
+        (예: tool call과 tool message는 Tool Calling 아래에 두고 주황 점선으로 이음) */
+  .nt:not(.py) { color: var(--jp-ui-font-color2); }
+  .gl { font-family: var(--jp-ui-font-family); font-size: 11px; margin-right: 3px; white-space: nowrap; color: var(--jp-error-color1); font-style: normal; }
+
+  /* 수정 내역 */
+  #fixes { margin-top: 18px; border: 1px solid var(--jp-border-color2); background: var(--jp-layout-color1); }
+  #fixes > summary { cursor: pointer; padding: 8px 14px; font-weight: 600; }
+  .fix { padding: 8px 14px; border-top: 1px solid var(--jp-border-color2); }
+  .fix p { margin: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .fix .lbl { display: inline-block; min-width: 34px; color: var(--jp-ui-font-color2); font-size: 12px; }
+  .fix .before { text-decoration: line-through; text-decoration-color: var(--strike); }
+  .fix .cmt { color: var(--cm-comment); }
+  .fix b { font-weight: 600; font-size: 15px; }
+  .fix b .pa { font-size: 15px; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .sibs { margin: 0 0 10px; font-size: 13px; color: var(--hint); }
+  .sibs a { color: var(--hint); text-decoration: underline; text-underline-offset: 3px; }
+  .sibs a:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="sibs">다른 계층도: <a href="./">목록</a> · <a href="oop.html">객체지향 용어 계층도</a> · <a href="network.html">네트워크 프로그래밍 용어 계층도</a> · <a href="web-api-backend.html">web API backend 용어 계층도</a></nav>
+  <header class="top">
+    <div>
+      <h1>LLM app 용어 계층도(Python ver.)</h1>
+      <ul class="sub">
+        <li>왼쪽 열은 LLM(Large Language Model), 오른쪽 열은 RAG(Retrieval-Augmented Generation)에서 시작해 아래로 읽는 순서.</li>
+        <li>단어에 cursor를 올리면 # 정의, 누르면 고정.</li>
+        <li>빨간 물결 밑줄 단어를 누르면 그 단어 위치로 이동.</li>
+        <li>오른쪽 위에서 단어 검색.</li>
+      </ul>
+    </div>
+    <div class="search">
+      <input type="search" id="q" placeholder="단어 검색 (원어, 한글, 강의에서 쓰는 말)" autocomplete="off" aria-label="단어 검색">
+      <ul class="qres" id="qres" role="listbox" hidden></ul>
+    </div>
+  </header>
+
+  <div class="lines" id="lines"></div>
+
+  <div class="frame">
+    <div class="sbtop" id="sbTop"><div id="sbTopIn"></div></div>
+    <div class="vrow">
+      <div class="sbleft" id="sbLeft"><div id="sbLeftIn"></div></div>
+      <div class="scroll" id="scroll"><div class="board" id="board"><svg class="links" id="links" aria-hidden="true"></svg></div></div>
+    </div>
+  </div>
+
+  <h2>색 읽는 법</h2>
+  <p class="sub2">아래 코드를 다크 테마 편집기에서 보면 이렇게 칠해짐. 용어 이름의 색은 그 개념이 코드에서 받는 색과 같음.</p>
+  <div class="cell">
+    <div class="prompt">[1]:</div>
+    <div class="editor"><pre id="sample"></pre><div class="keys" id="keys"></div></div>
+  </div>
+  <p class="sub2" id="treeHead"></p>
+  <div class="cell">
+    <div class="prompt"></div>
+    <div class="editor one"><pre class="tree" id="tree"></pre></div>
+  </div>
+  <p class="sub2" id="treeNote"></p>
+
+  <details id="fixes"><summary>수정 내역: 처음 정의 → 고친 정의</summary></details>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Jupyter(CodeMirror 6 + lezer-python) 방식의 간단한 문법 색칠 ---------- */
+  const KW = new Set(("for while if elif else try except finally return raise break continue with pass assert async await yield " +
+    "match case in not and or is del from def class global nonlocal lambda import as print True False None").split(" "));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
+  function hl(src) {
+    const re = /(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_ㄱ-힣][\wㄱ-힣]*)|(==|!=|<=|>=|\*\*|\/\/|[=+\-*\/%<>|])|([\[\]{}])|(@)|(\s+)|([\s\S])/gm;
+    let out = "", prev = "", deco = false, m;
+    while ((m = re.exec(src))) {
+      const [tok, cm, st, nu, id, op, br, at, ws] = m;
+      // 데코레이터는 @ 뒤 이름(점으로 이어진 부분 포함)까지 @와 같은 색 (VS Code와 같은 방식)
+      if (deco && (id || tok === ".")) { out += span("cm-meta", tok); prev = tok; continue; }
+      deco = false;
+      if (cm) out += span("cm-comment", tok);
+      else if (st) out += span("cm-string", tok);
+      else if (nu) out += span("cm-number", tok);
+      else if (id) {
+        const c = KW.has(id) ? "cm-keyword" : (prev === "def" || prev === "class") ? "cm-def" : prev === "." ? "cm-property" : "";
+        out += c ? span(c, tok) : esc(tok);
+      } else if (op) out += span("cm-operator", tok);
+      else if (br) out += span("cm-bracket", tok);
+      else if (at) { out += span("cm-meta", tok); deco = true; }
+      else out += esc(tok);
+      if (!ws) prev = tok;
+    }
+    return out;
+  }
+  // Python 코드 표현은 괄호 대신 백틱으로 감쌈
+  const chip = (src) => `<code class="cd"><span class="bt">\`</span>${hl(src)}<span class="bt">\`</span></code>`;
+
+  /* ---------- 섹션 (계층도의 읽는 순서) ---------- */
+  const SECTIONS = [
+    { r: 1, t: "1 LLM 기본" },
+    { r: 22, t: "2 LangChain chain" },
+    { r: 47, t: "3 Tool Calling과 agent" },
+    { r: 65, t: "4 RAG" },
+    { r: 86, t: "5 multimodal RAG" },
+    { r: 109, t: "6 화면(Gradio, Streamlit)" }
+  ];
+
+  /* ---------- 용어 ----------
+     en    : 원어 이름 (칸에 먼저 보임)
+     ko    : 한국 대응어 (괄호 안). ex: 약어 풀이 (괄호 안). 둘 다 없으면 원어만
+     al    : 강의에서 쓰는 말 같은 다른 이름 (검색과 자동 밑줄에 씀)
+     c     : 이 개념이 Jupyter 코드에서 받는 문법 색 (keyword, def, property, operator, meta, number, string, plain)
+     code  : 용어 자체가 코드 표현이면 true (괄호 대신 백틱으로 표시)
+     r, col, ind : 행, 칸 열, 들여쓰기 단계(구성 요소)
+     def   : 컴퓨터과학 공통 뜻, [[밑줄 표현|대상 id]]와 `코드` 표기, 명사형 종결
+     defPy : 용어 자체가 Python(LangChain, Gradio, Streamlit 포함)에만 있어 정의 문장도 Python에만 해당되면 true (기울임)
+     notes : ※ 보충 문장, "py:"로 시작하면 Python에서만 해당되는 문장 (기울임)
+     orig, why : 사용자가 README.md 이론 요약과 평가지에 쓴 처음 설명과 고친 까닭 (수정 내역에 보임) */
+  const T = [
+    /* 1 LLM 기본 */
+    { id: "llm", en: "LLM", ex: "Large Language Model", al: ["대규모 언어 모델", "거대 언어 모델", "언어 모델"], c: "plain", r: 2, col: 1,
+      def: "아주 많은 글을 학습해, 앞 글에 이어질 token을 하나씩 예측하는 방식으로 글을 만들어 내는 큰 언어 model",
+      notes: ["질문에 답하기, 번역, 분류처럼 서로 다른 일을 prompt만 바꿔 model 하나로 함",
+              "강의에서 쓰는 `gpt-4o-mini`, Gemini model, Llama model이 모두 LLM(Large Language Model)임"] },
+    { id: "localllm", en: "local LLM", al: ["로컬 LLM", "로컬 모델"], c: "plain", r: 2, col: 2,
+      def: "model 파일을 내 컴퓨터에 내려받아 network 없이 돌리는 LLM(Large Language Model)",
+      notes: ["대화 내용이 밖으로 나가지 않고 호출 요금도 없음",
+              "돌릴 수 있는 model 크기는 내 컴퓨터의 RAM(Random Access Memory)과 GPU(Graphics Processing Unit) 성능이 정함",
+              "강의 `multimodal_rag` 실습은 Ollama 프로그램으로 `llama3.1:8b`와 `llava:7b`를 돌림"] },
+    { id: "token", en: "token", al: ["토큰"], c: "plain", r: 3, col: 1,
+      def: "LLM(Large Language Model)이 글을 읽고 쓰는 기본 단위로, 마치 단어를 조립하는 '레고 블록 조각'과 같음",
+      orig: "토큰은 LLM이 텍스트를 읽고 쓰는 기본 단위로, 마치 단어를 조립하는 '레고 블록 조각'과 같음.",
+      why: "write_st 표기대로 음차 「텍스트」를 「글」로 바꾸고 LLM 풀이를 닮. 정의 줄이라 주어 「토큰은」과 마침표를 뺌. 나머지는 평가지 1-1 답 그대로 둠",
+      notes: ["단어 하나가 token 하나일 때도 있고, 한 단어가 여러 token으로 쪼개질 때도 있음",
+              "한국어는 형태소나 글자 단위로 더 잘게 쪼개져, 같은 분량이라도 영어보다 token을 더 많이 씀",
+              "요금과 [[context window|ctxwin]]는 token 수로 셈",
+              "인증에서 쓰는 token(신원을 알리는 문자열)과 이름만 같음"] },
+    { id: "ctxwin", en: "context window", al: ["토큰 한도", "컨텍스트 윈도우", "문맥 창"], c: "plain", r: 4, col: 1,
+      def: "LLM(Large Language Model)이 한 번 호출에서 읽고 쓸 수 있는 token 수의 한도로, 입력과 출력을 합쳐 셈",
+      notes: ["넘으면 오류가 나서, 대화가 길어지면 오래된 message를 덜어 내거나 짧게 줄여 넣음",
+              "py:LangChain에서는 [[`trim_messages()`|trim]]로 최근 message만 한도 안에 남김"] },
+    { id: "maxtok", en: "max_tokens", code: true, c: "plain", r: 5, col: 1,
+      def: "LLM(Large Language Model)이 한 번에 만들어 낼 답의 token 수 상한을 정하는 설정값",
+      notes: ["답이 상한에 닿으면 문장 중간에서 끊김",
+              "출력 token이 입력 token보다 비싸서(`gpt-4o-mini`는 4배), 답 길이를 줄이는 일이 비용을 아끼는 가장 쉬운 방법임",
+              "py:`ChatOpenAI(model=\"gpt-4o-mini\", max_tokens=200)`처럼 model을 만들 때 정함"] },
+    { id: "temp", en: "temperature", al: ["온도"], c: "plain", r: 6, col: 1,
+      def: "LLM(Large Language Model)이 다음 token을 고를 때 무작위성을 얼마나 줄지 정하는 값으로, 0에 가까우면 같은 입력에 거의 같은 답을 냄",
+      orig: "temperature가 0에 가까우면 같은 입력에 거의 같은 답. 분류, 번역처럼 정답에 가까운 출력에 씀",
+      why: "무엇인지 밝히는 앞부분을 평가지 3-2 답의 「무작위성(temperature)」에서 가져와 더하고, 끝을 「답을 냄」으로 맺음. 「분류, 번역처럼…」은 쓰임새라 ※ 문장으로 옮김",
+      notes: ["분류, 번역처럼 정답에 가까운 출력에 씀",
+              "1보다 크게 올리면 호출마다 답이 크게 달라지고 엉뚱한 말도 섞임",
+              "py:강의 코드는 `ChatOpenAI(model=\"gpt-4o-mini\", temperature=0)`처럼 model을 만들 때 정함"] },
+    { id: "prompt", en: "prompt", al: ["프롬프트", "지시문"], c: "string", r: 7, col: 1,
+      def: "LLM(Large Language Model)에 할 일을 알려 주려고 넣는 지시문과 질문 글",
+      notes: ["역할, 규칙, 출력 형식을 나눠 적으면 답이 고르게 나옴",
+              "강의는 「지시문」이라고 풀어 부름"] },
+    { id: "msg", en: "message", al: ["메시지"], c: "plain", r: 8, col: 1,
+      def: "채팅 model과 주고받는 대화 한 마디로, 누가 말했는지 나타내는 [[role|role]]과 내용으로 이루어짐",
+      notes: ["model에는 지금 질문 하나만 보내지 않고, system message부터 지난 대화까지 message 목록을 통째로 보냄",
+              "py:LangChain은 `SystemMessage`, `HumanMessage`, `AIMessage` class로 나타내고, `(\"system\", \"…\")` 같은 tuple로도 적음"] },
+    { id: "role", en: "role", ko: "역할", c: "string", r: 9, col: 1, ind: 1,
+      def: "message를 누가 보냈는지 나타내는 이름",
+      notes: ["OpenAI API(Application Programming Interface)는 `\"system\"`, `\"user\"`, `\"assistant\"`, `\"tool\"` 같은 이름을 씀",
+              "py:LangChain prompt template은 `\"user\"` 대신 `\"human\"`, `\"assistant\"` 대신 `\"ai\"`라고도 씀"] },
+    { id: "sysmsg", en: "system message", al: ["SystemMessage", "시스템 메시지", "system prompt", "시스템 프롬프트"], c: "keyword", r: 8, col: 2,
+      def: "model이 맡을 역할과 말투를 정해 대화 맨 앞에 두는 message",
+      orig: "system: 역할과 말투",
+      why: "「역할과 말투」만 적은 메모라, 무엇인지 밝히도록 「model이 맡을」과 「정해 대화 맨 앞에 두는 message」를 더함",
+      notes: ["지켜야 할 규칙과 답의 형식도 함께 적음",
+              "사용자 화면에는 보통 보이지 않고, 대화가 길어져도 맨 앞자리를 지킴"] },
+    { id: "humanmsg", en: "human message", al: ["HumanMessage", "user message", "사용자 메시지"], c: "keyword", r: 9, col: 2,
+      def: "사용자 입력을 담는 message",
+      orig: "human: 사용자 입력",
+      why: "「사용자 입력」만 적은 메모라, 무엇인지 밝히도록 「담는 message」를 더함",
+      notes: ["OpenAI API(Application Programming Interface)는 role을 `\"user\"`로 적음"] },
+    { id: "aimsg", en: "AI message", al: ["AIMessage", "assistant message"], c: "keyword", r: 10, col: 2,
+      def: "model이 만든 답을 담는 message",
+      notes: ["OpenAI API(Application Programming Interface)는 role을 `\"assistant\"`로 적음",
+              "py:LangChain chat model을 [[`invoke()`|invoke]]로 부르면 `AIMessage` 객체가 돌아오고, 답 글은 `.content`에 있음",
+              "[[tool call|tcall]] 요청도 같은 message 꼴로 돌아옴"] },
+    { id: "persona", en: "persona", al: ["페르소나"], c: "plain", r: 10, col: 1,
+      def: "model이 대화에서 맡도록 정해 준 인물의 성격과 말투",
+      notes: ["system message에 「너는 친절한 도서관 사서야」처럼 적어 정함",
+              "py:강의 Day1_3 실습은 persona를 바꿔 가며 CLI(Command-Line Interface) 챗봇을 만듦"] },
+    { id: "halluc", en: "hallucination", ko: "환각", c: "plain", r: 11, col: 1,
+      def: "LLM(Large Language Model)이 사실과 다르거나 근거 없는 내용을 그럴듯하게 지어내는 현상",
+      notes: ["LLM은 다음에 올 그럴듯한 token을 고를 뿐 사실인지 따로 확인하지 않아서 생김",
+              "RAG(Retrieval-Augmented Generation)에서 근거 문서를 prompt에 넣고 「문서에 없으면 모른다고 해」라고 적어 줄임"] },
+    { id: "stateless", en: "stateless", ko: "상태 없음", al: ["무상태"], c: "plain", r: 12, col: 1,
+      def: "model이 앞선 호출의 내용을 기억하지 않아, 호출 하나하나를 따로 처리하는 성질",
+      notes: ["앞 호출에서 이름을 알려 줘도 다음 호출에서 물으면 모름",
+              "대화를 이어 가려면 [[대화 기록|history]]을 호출마다 함께 보내야 함"] },
+    { id: "memory", en: "memory", al: ["메모리"], c: "plain", r: 13, col: 1,
+      def: "LLM(Large Language Model)이 앞선 대화를 이어 가도록, 지난 message를 모아 두었다가 다음 호출 prompt에 함께 넣어 주는 장치",
+      notes: ["LLM 자체는 기억하지 못하고, 프로그램이 대화를 대신 보관했다가 다시 보내 줌",
+              "py:LangChain에서는 [[`RunnableWithMessageHistory`|rwmh]]와 [[`MessagesPlaceholder`|mph]]로 만듦",
+              "컴퓨터 부품 RAM(Random Access Memory)을 부르는 memory와 이름만 같음"] },
+    { id: "history", en: "chat history", ko: "대화 기록", al: ["history", "대화 이력", "message history"], c: "plain", r: 14, col: 1, ind: 1,
+      def: "한 대화에서 지금까지 주고받은 message를 순서대로 모아 둔 목록",
+      notes: ["대화가 길어질수록 호출마다 보내는 token이 늘어, 요금이 오르고 [[context window|ctxwin]]를 넘기 쉬움",
+              "py:강의는 [[`session_id`|sessid]]마다 [[`InMemoryChatMessageHistory`|inmem]] 객체 하나에 담아 dictionary로 보관함"] },
+    { id: "streaming", en: "streaming", al: ["스트리밍"], c: "plain", r: 15, col: 1,
+      def: "답의 글자가 생기는 대로 받아 화면에 바로 보여 주는 방식",
+      orig: "stream으로 글자가 생기는 대로 받아 화면에 바로 보여 줌",
+      why: "stream()은 LangChain에서 쓰는 방법이라 ※ 문장으로 옮기고, 무엇의 글자인지 밝히는 「답의」와 끝맺는 명사 「방식」을 더함",
+      notes: ["답 전체가 빨리 끝나지는 않고, 첫 글자가 보이기까지 기다리는 시간이 짧아져 빨라 보임",
+              "py:LangChain에서는 [[`stream()`|stream]]으로 조각을 하나씩 받아 이어 붙임",
+              "py:Gradio 화면은 함수가 [[`yield`|yield]]로 내보낸 글을 받을 때마다 다시 그림"] },
+    { id: "structout", en: "structured output", ko: "구조화 출력", al: ["Structured Outputs", "구조화된 출력"], c: "plain", r: 16, col: 1,
+      def: "LLM(Large Language Model)의 답을 문자열 대신 정해진 field로 받는 방식",
+      orig: "답을 문자열이 아니라 정해진 필드(category, urgency, summary)로 받음",
+      why: "write_st 규칙대로 「아니라」를 「대신」으로, 음차 「필드」를 field로 바꾸고 누구의 답인지 밝히는 「LLM의」를 더함. 괄호 속 field 이름은 강의 과제의 예라 ※ 문장으로 옮기고, 끝을 명사 「방식」으로 맺음",
+      notes: ["프로그램이 답을 바로 꺼내 쓸 수 있어, 분류 결과를 DB(database)에 저장하거나 조건문으로 나누기 쉬움",
+              "py:Pydantic model로 field 이름과 type을 정하고, [[`with_structured_output()`|wso]]나 [[`PydanticOutputParser`|pyparser]]로 받음",
+              "py:강의 고객 VOC(Voice of Customer) 분석 과제는 `category`, `urgency`, `summary` 같은 field로 받음"] },
+    { id: "openaiapi", en: "OpenAI API", c: "plain", r: 17, col: 1,
+      def: "OpenAI 회사가 자기 LLM(Large Language Model)을 network로 부를 수 있게 열어 둔 API(Application Programming Interface)",
+      notes: ["message 목록을 보내면 model이 만든 답과 이번 호출에 쓴 token 수를 돌려줌",
+              "py:강의 Tool Calling 과제는 LangChain 없이 `openai` library의 `client.chat.completions.create()`로 직접 부름"] },
+    { id: "apikey", en: "API key", al: ["API 키", "api_key", "OPENAI_API_KEY"], c: "string", r: 18, col: 1, ind: 1,
+      def: "API(Application Programming Interface)를 부를 때 누가 부르는지 알리고 요금을 매기는 데 쓰는 비밀 문자열",
+      notes: ["남에게 알려지면 내 요금으로 남이 호출할 수 있어, 코드에 직접 적지 않고 [[`.env`|env]] 파일에 둠",
+              "py:`ChatOpenAI`는 따로 넘기지 않으면 환경 변수 `OPENAI_API_KEY`를 읽음"] },
+    { id: "env", en: ".env", code: true, c: "plain", r: 19, col: 1, ind: 2,
+      def: "비밀 값을 `이름=값` 줄로 적어 두고 코드와 따로 보관하는 설정 파일",
+      notes: ["OpenAI API(Application Programming Interface)를 부를 때 쓰는 API key를 `OPENAI_API_KEY=…` 줄로 적어 둠",
+              "Git 저장소에 올라가지 않게 `.gitignore`에 적어 둠",
+              "py:강의 코드는 `python-dotenv` library의 `load_dotenv()`로 `.env`를 읽어 환경 변수로 올림"] },
+    { id: "compat", en: "OpenAI-compatible API", al: ["OpenAI 호환 API"], c: "plain", r: 20, col: 1,
+      def: "OpenAI API(Application Programming Interface)와 요청과 응답 모양이 같아, 주소와 API key만 바꾸면 OpenAI용 코드로 그대로 부를 수 있는 다른 회사나 프로그램의 API",
+      notes: ["py:`ChatOpenAI`에 `base_url`과 `api_key`를 주면 OpenAI-compatible API도 같은 wrapper로 부름",
+              "py:강의 `fashion_rag` 실습은 Gemini 무료 API(`gemini-3.5-flash`)를 `ChatOpenAI`의 `base_url`만 바꿔 부름",
+              "Ollama 프로그램도 내 컴퓨터에 같은 모양의 API를 엶"] },
+    { id: "ollama", en: "Ollama", al: ["올라마"], c: "plain", r: 21, col: 1,
+      def: "누구나 내려받을 수 있게 공개된 LLM(Large Language Model)을 내 컴퓨터에서 돌리고, 다른 프로그램이 부를 수 있게 API(Application Programming Interface)로 열어 주는 프로그램",
+      notes: ["`ollama pull llava:7b`로 model을 내려받고 `ollama run`으로 바로 대화함",
+              "py:강의 `multimodal_rag` 실습은 `langchain-ollama` library의 `OllamaLLM`으로 `llama3.1:8b`를 부름"] },
+
+    /* 2 LangChain chain */
+    { id: "langchain", en: "LangChain", al: ["랭체인"], c: "plain", r: 23, col: 1, defPy: true,
+      def: "LLM(Large Language Model) 호출, prompt, 검색, 도구를 같은 방식으로 이어 붙여 LLM app(application)을 만들게 돕는 framework",
+      notes: ["py:Python과 JavaScript로 쓸 수 있고, 강의는 Python의 `langchain_core`, `langchain_openai`, `langchain_chroma` 같은 package를 씀",
+              "py:어느 회사 model이든 [[chat model|chatmodel]] 하나의 모양으로 다루므로, model을 바꿔도 나머지 코드는 그대로 둠"] },
+    { id: "chain", en: "chain", al: ["체인"], c: "plain", r: 24, col: 1,
+      def: "prompt 채우기, LLM(Large Language Model) 호출, 답 다듬기 같은 단계를 정해 둔 순서대로 이어, 입력 하나로 끝까지 한 번에 실행되게 묶은 흐름",
+      notes: ["단계의 순서를 코드가 미리 정해 둔다는 점에서, LLM이 다음 행동을 고르는 [[agent|agent]]와 다름",
+              "py:LangChain에서는 LCEL(LangChain Expression Language)의 `|`로 이어 만들고, 만든 chain도 [[`Runnable`|runnable]]이라 [[`invoke()`|invoke]]로 부름"] },
+    { id: "seqchain", en: "sequential chain", al: ["순차 체인"], c: "plain", r: 24, col: 2,
+      def: "앞 단계 결과를 다음 단계 입력으로 넘기며 단계를 차례로 실행하는 chain",
+      orig: "앞 단계 결과를 다음 단계 입력으로 (번역 → 요약 → 답장)",
+      why: "「A를 B로」에서 끝난 메모라 「넘기며 단계를 차례로 실행하는 chain」을 더해 맺음. 괄호 속 예는 ※ 문장으로 옮김",
+      notes: ["예: 번역 → 요약 → 답장",
+              "py:강의 `sequential_chain.py`는 [[`RunnablePassthrough`|rpass]]의 `.assign()`을 `|`로 이어, 앞 결과를 dictionary에 하나씩 더해 감"] },
+    { id: "lcel", en: "LCEL", ex: "LangChain Expression Language", c: "plain", r: 25, col: 1, defPy: true,
+      def: "`prompt | model | parser`처럼 `|`로 단계를 이어 chain을 만드는 문법",
+      orig: "LCEL(LangChain Expression Language): prompt | model | parser처럼 |로 단계를 이어 체인을 만드는 문법",
+      why: "write_st 표기대로 음차 「체인」을 chain으로 바꾸고, 정의 줄이라 앞의 이름과 풀이를 뺌",
+      notes: ["py:각 단계는 [[`Runnable`|runnable]]이라 [[`invoke()`|invoke]](1개), [[`batch()`|batch]](여러 개), [[`stream()`|stream]]을 똑같이 씀",
+              "py:단계별 출력: prompt template → `ChatPromptValue`, chat model → `AIMessage`, [[`StrOutputParser`|strparser]] → `str`",
+              "py:dictionary를 `|`로 이으면 [[`RunnableParallel`|rparallel]]로, 일반 함수는 [[`RunnableLambda`|rlambda]]로 저절로 바뀜"] },
+    { id: "pipe", en: "pipe operator", al: ["파이프", "파이프 연산자"], c: "operator", r: 26, col: 1, ind: 1, cd: "|", defPy: true,
+      def: "LCEL(LangChain Expression Language)에서 왼쪽 단계의 출력을 오른쪽 단계의 입력으로 잇는 연산자",
+      notes: ["py:Python의 비트 단위 논리합 연산자 `|`를 LangChain이 `__or__()` method로 다시 정의해 씀",
+              "py:`a | b`를 실행하면 `RunnableSequence(a, b)` 객체 하나가 만들어지고, 실제 호출은 [[`invoke()`|invoke]] 때 일어남",
+              "Unix shell에서 앞 명령의 출력을 다음 명령으로 넘기는 `|`와 생각이 같음"] },
+    { id: "runnable", en: "Runnable", code: true, c: "keyword", r: 27, col: 1, defPy: true,
+      def: "LangChain에서 [[`invoke()`|invoke]], [[`batch()`|batch]], [[`stream()`|stream]] method를 똑같이 갖춰, `|`로 서로 이어 붙일 수 있는 실행 단위",
+      notes: ["py:prompt template, chat model, output parser, retriever, chain이 모두 `Runnable`임",
+              "py:어떤 단계든 부르는 방법이 같아서, 단계를 바꿔 끼워도 나머지 코드는 그대로 둠"] },
+    { id: "rpass", en: "RunnablePassthrough", code: true, c: "keyword", r: 27, col: 2, defPy: true,
+      def: "입력을 그대로 다음 단계로 넘기는 [[`Runnable`|runnable]]",
+      orig: "RunnablePassthrough: 입력을 그대로 다음 단계로 넘김. {\"context\": retriever, \"question\": RunnablePassthrough()}로 RAG 입력을 만듦",
+      why: "정의 줄이라 앞의 이름을 빼고 끝을 무엇인지 밝히는 「Runnable」로 맺음. 둘째 문장은 쓰임새라 ※ 문장으로 옮김",
+      notes: ["py:`{\"context\": retriever, \"question\": RunnablePassthrough()}`로 RAG(Retrieval-Augmented Generation) 입력을 만듦",
+              "py:`.assign()`을 붙이면 입력 dictionary는 그대로 두고 새 key를 더함"] },
+    { id: "rlambda", en: "RunnableLambda", code: true, c: "keyword", r: 28, col: 2, defPy: true,
+      def: "일반 함수를 chain 단계로 바꾸는 [[`Runnable`|runnable]]",
+      orig: "RunnableLambda: 일반 함수를 체인 단계로 바꿈",
+      why: "write_st 표기대로 음차 「체인」을 chain으로 바꾸고, 정의 줄이라 앞의 이름을 빼고 끝을 무엇인지 밝히는 「Runnable」로 맺음",
+      notes: ["py:`RunnableLambda(format_docs)`처럼 감싸면 함수도 [[`invoke()`|invoke]]로 부르고 `|`로 이을 수 있음",
+              "py:chain 안에서 함수를 `|`로 바로 이으면 LangChain이 저절로 `RunnableLambda`로 감쌈"] },
+    { id: "rparallel", en: "RunnableParallel", code: true, c: "keyword", r: 29, col: 2, defPy: true,
+      def: "같은 입력을 여러 [[`Runnable`|runnable]]에 동시에 넘기고, 결과를 이름별로 모아 dictionary 하나로 돌려주는 `Runnable`",
+      notes: ["py:강의 VOC(Voice of Customer) 과제는 `RunnableParallel(analysis=chain_analysis, reply=chain_reply)`로 분석과 답변 초안을 한 번에 만듦",
+              "py:chain 안의 `{\"context\": …, \"question\": …}` dictionary도 `RunnableParallel`로 바뀜"] },
+    { id: "invoke", en: "invoke()", code: true, c: "property", r: 28, col: 1, ind: 1, defPy: true,
+      def: "[[`Runnable`|runnable]]에 입력 하나를 넣고, 마지막 단계까지 실행해 결과 하나를 돌려받는 method",
+      notes: ["py:`chain.invoke({\"question\": \"연차는 며칠?\"})`처럼 prompt template의 빈자리 이름을 key로 넘김",
+              "py:답이 다 만들어질 때까지 기다렸다가 한꺼번에 받음"] },
+    { id: "batch", en: "batch()", code: true, c: "property", r: 29, col: 1, ind: 1, defPy: true,
+      def: "[[`Runnable`|runnable]]에 입력 여러 개를 목록으로 넣고, 각 입력을 동시에 처리해 결과 목록을 돌려받는 method",
+      notes: ["py:결과 순서는 입력 순서와 같음",
+              "py:한꺼번에 너무 많이 보내면 `RateLimitError`(상태 코드 429)가 나서, [[`max_concurrency`|maxconc]]로 동시 호출 수를 줄임"] },
+    { id: "maxconc", en: "max_concurrency", code: true, c: "string", r: 30, col: 1, ind: 2, defPy: true,
+      def: "[[`batch()`|batch]]가 한꺼번에 보내는 호출 수의 상한을 정하는 설정값",
+      notes: ["py:`chain.batch(inputs, config={\"max_concurrency\": 3})`처럼 `config`에 넣음",
+              "py:100처럼 크게 잡으면 요청 한도를 넘어 오류가 나고, 강의 `multimodal_rag` 요약 단계는 5를 씀"] },
+    { id: "stream", en: "stream()", code: true, c: "property", r: 31, col: 1, ind: 1, defPy: true,
+      def: "[[`Runnable`|runnable]]의 결과를 다 만들어질 때까지 기다리지 않고, 생기는 대로 조각조각 돌려받는 method",
+      notes: ["py:`for chunk in chain.stream(...)`처럼 반복문으로 조각을 받아 이어 붙여 화면에 보여 줌",
+              "py:[[streaming|streaming]]을 LangChain에서 하는 방법"] },
+    { id: "chatmodel", en: "chat model", al: ["ChatOpenAI", "채팅 모델"], c: "keyword", r: 32, col: 1, cd: "ChatOpenAI()",
+      def: "message 목록을 입력으로 받아, 이어질 답 message 하나를 만들어 돌려주는 LLM(Large Language Model)",
+      notes: ["py:LangChain에서는 `ChatOpenAI(model=\"gpt-4o-mini\", temperature=0)`로 만들고 [[`invoke()`|invoke]]로 부름",
+              "py:돌려받는 값은 `AIMessage` 객체이고, 답 글은 `.content`에 있음",
+              "py:모든 chat model이 같은 모양을 따르므로 `ChatOpenAI`를 다른 회사 class로 바꿔도 chain은 그대로 씀"] },
+    { id: "wso", en: "with_structured_output()", code: true, c: "property", r: 33, col: 1, ind: 1, defPy: true,
+      def: "chat model에 Pydantic model을 넘겨, 답을 문자열 대신 넘긴 model과 같은 모양의 객체로 받는 method",
+      notes: ["py:model 회사가 주는 [[구조화 출력|structout]] 기능이나 [[Tool Calling|toolcall]]을 써서 field를 채우게 함",
+              "py:강의 코드에는 나오지 않고, 강의는 [[`PydanticOutputParser`|pyparser]]를 씀"] },
+    { id: "ptmpl", en: "prompt template", al: ["프롬프트 템플릿", "ChatPromptTemplate", "PromptTemplate"], c: "keyword", r: 34, col: 1, cd: "ChatPromptTemplate",
+      def: "`{question}` 같은 빈자리를 둔 prompt 틀로, 실행할 때 값을 채워 완성된 prompt를 만드는 객체",
+      notes: ["py:`ChatPromptTemplate.from_messages([(\"system\", \"…\"), (\"human\", \"{question}\")])`처럼 role별 message를 적음",
+              "py:빈자리 이름이 [[`invoke()`|invoke]]에 넘기는 dictionary key와 다르면 `KeyError`가 남"] },
+    { id: "mph", en: "MessagesPlaceholder", code: true, c: "keyword", r: 35, col: 1, ind: 1, defPy: true,
+      def: "prompt template 안에 message 목록 하나를 통째로 끼워 넣을 자리를 만드는 class",
+      notes: ["py:`MessagesPlaceholder(\"history\")`처럼 이름을 주면, 실행할 때 같은 이름의 key로 들어온 [[대화 기록|history]]이 `MessagesPlaceholder` 자리에 들어감",
+              "py:[[`RunnableWithMessageHistory`|rwmh]]가 대화 기록을 `MessagesPlaceholder` 자리에 채워 줌"] },
+    { id: "parser", en: "output parser", al: ["출력 파서", "파서", "parser"], c: "keyword", r: 36, col: 1,
+      def: "LLM(Large Language Model)이 돌려준 답을 문자열, 목록, 객체처럼 프로그램이 쓰기 좋은 모양으로 바꾸는 chain의 마지막 단계",
+      notes: ["py:LangChain에서는 [[`StrOutputParser`|strparser]]와 [[`PydanticOutputParser`|pyparser]]를 가장 많이 씀"] },
+    { id: "strparser", en: "StrOutputParser", code: true, c: "keyword", r: 36, col: 2, defPy: true,
+      def: "chat model이 돌려준 `AIMessage`에서 답 글만 꺼내 `str`로 바꾸는 output parser",
+      notes: ["py:`prompt | llm | StrOutputParser()`처럼 chain 끝에 둠"] },
+    { id: "pyparser", en: "PydanticOutputParser", code: true, c: "keyword", r: 37, col: 2, defPy: true,
+      def: "답을 Pydantic model 모양으로 읽어, field에 값이 채워진 객체로 바꾸는 output parser",
+      notes: ["py:`get_format_instructions()`가 답할 JSON(JavaScript Object Notation) 모양을 알려 주는 안내 글을 만들고, prompt에 `.partial()`로 미리 넣어 둠",
+              "py:모양이 맞지 않는 답이 오면 오류를 냄"] },
+    { id: "rwmh", en: "RunnableWithMessageHistory", code: true, c: "keyword", r: 37, col: 1, defPy: true,
+      def: "chain을 감싸, 부를 때마다 [[`session_id`|sessid]]에 맞는 [[대화 기록|history]]을 꺼내 넣고 새 message를 다시 저장해 주는 [[`Runnable`|runnable]]",
+      notes: ["py:부를 때 `config={\"configurable\": {\"session_id\": \"user1\"}}`를 넘기지 않으면 `ValueError`가 남",
+              "py:감싸는 chain의 prompt template에 [[`MessagesPlaceholder`|mph]]가 있어야 대화 기록이 들어갈 자리가 생김"] },
+    { id: "sessid", en: "session_id", code: true, c: "string", r: 38, col: 1, ind: 1, defPy: true,
+      def: "대화를 나누는 단위로, 값이 같은 호출끼리 같은 [[대화 기록|history]]을 이어 씀",
+      orig: "session_id는 대화를 나누는 단위. 잘못 잡으면 다른 사람 대화가 섞임",
+      why: "정의 줄이라 주어 「session_id는」을 빼고, 단위가 어떻게 쓰이는지 「값이 같은 호출끼리 같은 대화 기록을 이어 씀」을 더함. 둘째 문장은 ※ 문장으로 옮김",
+      notes: ["잘못 잡으면 다른 사람 대화가 섞임",
+              "py:강의는 「session_id 설계는 대화 격리의 단위를 정하는 일」이라고 함",
+              "로그인 상태를 이어 주는 web의 session과 이름이 닮았지만 다른 값"] },
+    { id: "inmem", en: "InMemoryChatMessageHistory", code: true, c: "keyword", r: 39, col: 1, ind: 1, defPy: true,
+      def: "[[대화 기록|history]]을 프로그램이 켜져 있는 동안만 목록에 담아 두는 class",
+      notes: ["py:강의는 `store = {}` dictionary에 [[`session_id`|sessid]]마다 하나씩 만들어 둠",
+              "py:kernel을 다시 시작하면 사라져서, 계속 남기려면 파일이나 DB(database)에 저장하는 class로 바꿈"] },
+    { id: "trim", en: "trim_messages()", code: true, c: "plain", r: 40, col: 1, defPy: true,
+      def: "message 목록이 정한 token 수 안에 들어오도록 오래된 message부터 덜어 내는 함수",
+      notes: ["py:강의는 `max_tokens=300`, `strategy=\"last\"`, `include_system=True`, `start_on=\"human\"`으로 최근 대화를 남기고 system message는 지킴",
+              "py:대화가 100번을 넘으면 호출마다 100번치를 보내게 되어, 비용과 [[context window|ctxwin]]가 함께 위험해짐",
+              "강의는 오래된 message를 자르는 단계를 「토큰 폭발 방지」와 「토큰 자동 압축」이라고 부름"] },
+    { id: "langgraph", en: "LangGraph", al: ["랭그래프"], c: "plain", r: 41, col: 1, defPy: true,
+      def: "상태(State)를 Node 함수들이 차례로 고쳐 가는 graph로 실행 흐름을 짜는 library",
+      orig: "LangGraph: 상태(State)를 Node 함수들이 차례로 고쳐 가는 그래프. 조건 분기(라우터)나 반복이 필요할 때 씀",
+      why: "정의 줄이라 앞의 이름을 빼고, write_st 표기대로 음차 「그래프」를 graph로 씀. 무엇인지 밝히는 「로 실행 흐름을 짜는 library」를 더하고, 둘째 문장은 ※ 문장으로 옮김",
+      notes: ["py:조건 분기(router)나 반복이 필요할 때 씀",
+              "py:LangChain을 만든 회사가 만든 별도 library로, LCEL(LangChain Expression Language) chain은 한 방향으로만 흐르고 LangGraph는 앞 node로 되돌아가는 흐름도 만듦"] },
+    { id: "state", en: "state", ko: "상태", al: ["StateGraph"], c: "keyword", r: 42, col: 1, ind: 1, defPy: true,
+      def: "LangGraph의 모든 node가 함께 읽고 고치는 데이터",
+      notes: ["py:`class State(TypedDict)`나 Pydantic model로 key와 type을 정하고, `StateGraph(State)`로 graph를 만듦",
+              "py:node는 바꿀 key만 dictionary로 돌려주고, LangGraph가 돌려받은 값을 state에 합침"] },
+    { id: "node", en: "node", al: ["노드", "add_node"], c: "def", r: 43, col: 1, ind: 1, defPy: true,
+      def: "LangGraph에서 state를 입력받아 바꿀 값만 dictionary로 돌려주는 함수",
+      notes: ["py:`graph.add_node(\"router\", node_route)`처럼 이름을 붙여 graph에 넣음",
+              "자료구조 graph의 꼭짓점을 부르는 이름에서 왔음"] },
+    { id: "edge", en: "edge", al: ["엣지", "add_edge"], c: "plain", r: 44, col: 1, ind: 1, defPy: true,
+      def: "LangGraph에서 한 node가 끝나면 다음에 어느 node를 실행할지 잇는 연결",
+      notes: ["py:`graph.add_edge(START, \"router\")`처럼 시작점 `START`와 끝점 `END`도 이음"] },
+    { id: "condedge", en: "conditional edge", al: ["조건부 엣지", "add_conditional_edges"], c: "plain", r: 44, col: 2, defPy: true,
+      def: "state 값에 따라 다음에 실행할 node를 골라 가는 edge",
+      notes: ["py:강의 소득세법 챗봇은 `graph.add_conditional_edges(\"router\", lambda s: s[\"kind\"], {…})`로 `kind` 값에 따라 계산, 법률, 잡담 node로 나눠 보냄",
+              "강의는 「조건부 엣지」라고 부름"] },
+    { id: "compile", en: "compile()", code: true, c: "property", r: 45, col: 1, ind: 1, defPy: true,
+      def: "node와 edge를 다 붙인 LangGraph graph를 [[`invoke()`|invoke]]로 부를 수 있는 app(application) 객체로 바꾸는 method",
+      notes: ["py:`app = graph.compile()` 다음에 `app.invoke({\"question\": …})`로 실행함",
+              "사람이 쓴 코드를 기계어로 바꾸는 compile과 이름만 같음"] },
+    { id: "router", en: "router", al: ["라우터", "라우팅", "routing"], c: "plain", r: 46, col: 1,
+      def: "질문을 분류해, 여러 chain이나 node 가운데 어디로 보낼지 정하는 단계",
+      notes: ["py:강의 소득세법 챗봇의 `route()`는 LLM(Large Language Model)에게 질문을 `\"law\"`, `\"calc\"`, `\"chat\"` 가운데 한 단어로 분류하게 함",
+              "network에서 packet이 갈 길을 고르는 장치 router와 이름이 같음"] },
+
+    /* 3 Tool Calling과 agent */
+    { id: "toolcall", en: "Tool Calling", ko: "도구 호출", al: ["tool calling", "Function Calling", "function calling"], c: "plain", r: 48, col: 1,
+      def: "model이 함수를 직접 실행하는 대신 「이 도구를 이 인자로 불러 달라」는 요청(tool call)을 돌려주고, 코드가 요청받은 함수를 실행해 결과를 tool message로 다시 넣으면 model이 최종 답을 만드는 방식",
+      orig: "모델이 직접 함수를 실행하는 것이 아니라 \"이 도구를 이 인자로 불러 달라\"는 요청(tool call)을 돌려줌. 코드가 그 함수를 실행하고 결과를 ToolMessage로 다시 넣으면 모델이 최종 답을 만듦",
+      why: "write_st 규칙대로 「아니라」를 「대신」으로, 음차 「모델」을 model로, 지시어 「그 함수」를 「요청받은 함수」로 바꿈. 두 문장을 하나로 이어 「방식」으로 맺고, LangChain class 이름 ToolMessage는 공통 이름 tool message로 씀",
+      notes: ["model은 코드를 볼 수 없고, 함께 보낸 [[tool schema|schema]]만 보고 어떤 도구를 부를지 고름",
+              "OpenAI 문서는 예전에 Function Calling이라고 불렀음",
+              "py:LangChain chat model에서는 `bind_tools()`로 도구를 붙이고, 강의 과제는 `openai` library로 직접 다룸"] },
+    { id: "parallel", en: "parallel tool calls", ko: "병렬 도구 호출", al: ["Parallel Tool Calls", "parallel_tool_calls", "병렬 호출"], c: "plain", r: 48, col: 2,
+      def: "model이 한 번에 여러 도구를 부르는 [[Tool Calling|toolcall]]",
+      orig: "한 번에 여러 도구를 부르는 병렬 호출도 있음",
+      why: "「도 있음」으로 끝난 덧붙임이라, 누가 부르는지 밝히는 「model이」를 더하고 무엇의 한 갈래인지 밝히는 「Tool Calling」으로 맺음",
+      notes: ["예: 「서울과 부산 날씨」를 물으면 날씨 함수를 도시마다 한 번씩 부르는 요청 두 개가 한 응답에 같이 옴",
+              "API(Application Programming Interface) 왕복 횟수가 줄어 응답 속도와 비용이 나아짐",
+              "py:`openai` library에서는 `parallel_tool_calls=False`로 끌 수 있음"] },
+    { id: "tool", en: "tool", ko: "도구", al: ["툴", "tools"], c: "def", r: 49, col: 1, ind: 1,
+      def: "LLM(Large Language Model)이 부탁하면 코드가 대신 실행해 주는 함수로, 계산, 검색, DB(database) 조회처럼 LLM 혼자 못 하는 일을 맡음",
+      notes: ["이름, 설명, 인자 모양을 [[tool schema|schema]]로 적어 model에 알려 줌",
+              "py:강의 과제는 주문 상태 조회(`get_order_status`), 반품 규정 조회(`get_return_policy`) 같은 Python 함수를 도구로 씀"] },
+    { id: "schema", en: "tool schema", ko: "도구 명세", al: ["Tool Schema", "도구 스키마", "tool spec", "function schema"], c: "plain", r: 50, col: 1, ind: 1,
+      def: "도구의 함수 이름, 설명, 인자 type을 적어 model에 보내는 명세로, 설명이 model이 도구를 고르는 근거가 됨",
+      orig: "도구 스키마: 함수 이름, 설명, 인자 타입. 설명이 모델이 도구를 고르는 근거가 됨",
+      why: "강의 말대로 음차 「스키마」 대신 「도구 명세」를 이름으로 쓰고, 음차 「타입」, 「모델」을 type, model로 바꿈. 목록만 있던 앞 문장에 「적어 model에 보내는 명세」를 더해 두 문장을 하나로 이음",
+      notes: ["model은 코드를 못 보고 명세만 보고 도구를 고름",
+              "인자 모양은 [[JSON Schema|jsonschema]] 규격으로 적음"] },
+    { id: "desc", en: "description", code: true, c: "string", r: 51, col: 1, ind: 2,
+      def: "[[tool schema|schema]]에서 도구가 무엇을 하고 언제 써야 하는지 글로 적는 항목",
+      notes: ["model이 도구를 고르는 근거가 되어, 무엇을 하고 언제 부르는지 구체적으로 적음",
+              "py:강의 과제의 `book_room` 설명은 「되돌리기 어려운 쓰기 작업」이라 사용자가 예약을 분명히 요청했을 때만 부르라고 적음",
+              "인자마다 붙이는 `description`은 인자에 무엇을 넣을지 알려 줌"] },
+    { id: "jsonschema", en: "JSON Schema", al: ["JSON 스키마", "parameters"], c: "plain", r: 52, col: 1, ind: 2,
+      def: "JSON(JavaScript Object Notation) 데이터가 가져야 할 key, 값의 type, 꼭 있어야 할 항목을 JSON으로 적는 규격",
+      notes: ["[[tool schema|schema]]의 `parameters`에 `type`, `properties`, `required`, `enum`으로 인자 모양을 적음"] },
+    { id: "strict", en: "strict mode", al: ["Strict 모드", "strict"], c: "plain", r: 53, col: 1, ind: 2,
+      def: "[[tool schema|schema]]에 `\"strict\": true`를 적어, model이 만드는 인자가 명세 모양을 반드시 따르게 하는 설정",
+      notes: ["OpenAI API(Application Programming Interface)의 Structured Outputs 기능을 써서, 빠진 key나 틀린 type이 나오지 않게 함",
+              "모든 key를 `required`에 넣고 `\"additionalProperties\": false`를 함께 적어야 함"] },
+    { id: "tcall", en: "tool call", al: ["tool_calls"], c: "plain", r: 54, col: 1, ind: 1, cd: "tool_calls",
+      def: "model이 응답에 담아 돌려주는 「이 도구를 이 인자로 불러 달라」는 요청 하나",
+      notes: ["도구 이름, JSON(JavaScript Object Notation) 문자열로 된 인자, 짝을 맞출 [[`tool_call_id`|tcid]]가 들어 있음",
+              "py:`openai` library에서는 `message.tool_calls` 목록으로 받고, 인자는 `json.loads()`로 dictionary로 바꿔 씀"] },
+    { id: "tcid", en: "tool_call_id", code: true, c: "string", r: 55, col: 1, ind: 2,
+      def: "[[tool call|tcall]]마다 붙는 고유 ID(identifier)로, 실행 결과를 돌려줄 때 같은 값을 적어 요청과 결과의 짝을 맞춤",
+      notes: ["여러 도구를 한꺼번에 불렀을 때 결과마다 어느 요청에 대한 답인지 가려 줌"] },
+    { id: "finish", en: "finish_reason", code: true, c: "property", r: 56, col: 1, ind: 1,
+      def: "model이 응답을 왜 멈췄는지 알려 주는 값",
+      notes: ["`\"tool_calls\"`면 도구를 불러 달라는 요청이고, `\"stop\"`이면 최종 답을 다 만들었다는 뜻",
+              "`\"length\"`면 [[`max_tokens`|maxtok]]에 닿아 답이 끊겼다는 뜻"] },
+    { id: "toolmsg", en: "tool message", al: ["ToolMessage"], c: "keyword", r: 57, col: 1, ind: 1,
+      def: "코드가 도구를 실행한 결과를 model에 돌려주는 message",
+      notes: ["OpenAI API(Application Programming Interface)에서는 role을 `\"tool\"`로 적고, 결과가 어느 요청에 대한 답인지 [[`tool_call_id`|tcid]]로 밝힘",
+              "py:LangChain에서는 `ToolMessage` class로 나타냄"] },
+    { id: "toolchoice", en: "tool_choice", code: true, c: "plain", r: 58, col: 1, ind: 1,
+      def: "model이 도구를 꼭 쓰게 하거나 막는 설정값",
+      orig: "tool_choice로 도구를 꼭 쓰게 하거나 막을 수 있음",
+      why: "정의 줄이라 「tool_choice로」를 빼고, 누구에게 거는 설정인지 밝히는 「model이」와 끝맺는 명사 「설정값」을 더함",
+      notes: ["`\"auto\"`는 model이 고르고, `\"required\"`는 반드시 하나 이상 부르고, `\"none\"`은 부르지 않음",
+              "특정 함수 하나를 꼭 부르게 정할 수도 있음"] },
+    { id: "agent", en: "agent", al: ["에이전트", "AI agent"], c: "plain", r: 59, col: 1,
+      def: "LLM(Large Language Model)이 목표를 이루려고 어떤 도구를 쓸지 스스로 정하고, 도구 결과를 보며 다음 행동을 이어 가는 프로그램",
+      notes: ["단계 순서를 코드가 미리 정해 두는 [[chain|chain]]과 달리, 순서를 LLM이 그때그때 정함",
+              "속을 들여다보기 어려워 [[실행 추적|trace]]과 안전장치를 함께 둠"] },
+    { id: "aloop", en: "agent loop", al: ["에이전트 루프"], c: "plain", r: 60, col: 1, ind: 1,
+      def: "[[tool call|tcall]]이 없을 때까지 model 호출 → 도구 실행 → 결과 응답을 되풀이하는 구조",
+      orig: "에이전트 루프: tool call이 없을 때까지 호출 → 실행 → 응답을 반복. 최대 횟수 같은 안전장치를 둠",
+      why: "정의 줄이라 앞의 이름을 빼고, 단계마다 무엇을 하는지 「model」, 「도구」, 「결과」를 붙인 뒤 「되풀이하는 구조」로 맺음. 둘째 문장은 ※ 문장으로 옮김",
+      notes: ["최대 횟수 같은 안전장치를 둠",
+              "py:강의 `run_agent()`는 tool call이 없으면 답과 함께 실행 기록, token 사용량을 돌려주고, [[`max_iterations`|maxiter]]를 넘으면 멈춤"] },
+    { id: "maxiter", en: "max_iterations", code: true, c: "plain", r: 61, col: 1, ind: 2,
+      def: "[[agent loop|aloop]]가 도는 최대 횟수로, 넘으면 답이 없어도 멈추게 하는 안전장치",
+      notes: ["model이 같은 도구를 끝없이 부르는 무한 반복과 비용 폭주를 막음",
+              "py:강의 과제 앞부분은 `max_rounds`라는 이름으로 같은 일을 함"] },
+    { id: "hitl", en: "human-in-the-loop", ko: "사람 승인", al: ["Human-in-the-loop", "HITL"], c: "plain", r: 62, col: 1, ind: 1,
+      def: "예약이나 취소처럼 데이터를 바꾸는 도구는 실행하기 전에 사람에게 확인받는 방식",
+      notes: ["사람이 거절하면 거절했다는 결과를 model에 돌려줘, model이 다른 방법을 찾게 함",
+              "py:강의 회의실 예약 비서는 쓰기 작업이면 `input()`으로 y나 n을 받아 실행 여부를 정함"] },
+    { id: "trace", en: "trace", ko: "실행 추적", al: ["Trace", "트레이싱", "tracing"], c: "plain", r: 63, col: 1,
+      def: "LLM(Large Language Model) 호출, 도구 호출, 결과를 단계마다 기록해, 무슨 일이 어떤 순서로 일어났는지 나중에 따라가 보게 하는 일",
+      notes: ["오동작 원인 찾기, 비용 따지기, 품질 개선에 씀",
+              "py:강의 `run_agent()`는 도구를 부를 때마다 단계 번호와 도구 이름을 `trace` 목록에 쌓음"] },
+    { id: "langsmith", en: "LangSmith", al: ["랭스미스"], c: "plain", r: 64, col: 1, ind: 1,
+      def: "chain과 agent의 호출을 단계마다 기록해 web 화면에서 보여 주는 LangChain 회사의 trace 서비스",
+      notes: ["py:환경 변수 `LANGSMITH_TRACING=true`와 `LANGSMITH_API_KEY`를 두면 LangChain 코드가 저절로 기록을 보냄"] },
+
+    /* 4 RAG */
+    { id: "rag", en: "RAG", ex: "Retrieval-Augmented Generation", al: ["검색 증강 생성"], c: "plain", r: 66, col: 1,
+      def: "질문과 관련된 문서 조각을 먼저 찾아 prompt에 넣고, 찾은 조각을 근거로 답하게 하는 방식",
+      orig: "RAG(Retrieval-Augmented Generation): 질문과 관련된 문서 조각을 먼저 찾아 프롬프트에 넣고 그 근거로 답하게 하는 방식",
+      why: "write_st 표기대로 음차 「프롬프트」를 prompt로 바꾸고, 정의 줄이라 앞의 이름과 풀이를 뺌. 지시어 「그 근거로」는 가리키는 대상을 밝혀 「찾은 조각을 근거로」로 바꿈",
+      notes: ["model이 모르는 사내 문서와 최신 정보로 답할 수 있고, 답의 근거를 함께 보여 줄 수 있음",
+              "순서: [[문서 불러오기|loader]] → [[쪼개기|splitter]] → [[embedding|embedding]] → vector DB(database) 저장 → 질문을 embedding해 가까운 조각 검색 → prompt에 넣어 답",
+              "[[환각|halluc]]을 줄이는 가장 흔한 방법"] },
+    { id: "loader", en: "document loader", ko: "문서 불러오기", al: ["불러오기", "Loader", "TextLoader", "DirectoryLoader"], c: "keyword", r: 67, col: 1, cd: "TextLoader()",
+      def: "PDF(Portable Document Format), 글 파일, web 페이지 같은 원본을 읽어 [[`Document`|document]] 객체 목록으로 바꾸는 단계",
+      notes: ["강의는 document loader를 종이 규정집을 컴퓨터에 넣는 「스캐너」에 빗대고, 「불러오기」라고 부름",
+              "py:강의는 `TextLoader`와 `DirectoryLoader`로 규정 문서 파일을 읽음"] },
+    { id: "document", en: "Document", code: true, c: "keyword", r: 68, col: 1, defPy: true,
+      def: "LangChain에서 본문 글과 출처 같은 부가 정보를 함께 담는 문서 조각 객체",
+      notes: ["py:본문은 [[`page_content`|pagecontent]], 부가 정보는 [[metadata|metadata]]에 들어 있음",
+              "py:[[text splitter|splitter]]로 쪼갠 [[chunk|chunk]]도 `Document` 객체임"] },
+    { id: "pagecontent", en: "page_content", code: true, c: "property", r: 69, col: 1, ind: 1, defPy: true,
+      def: "[[`Document`|document]]에서 검색하고 LLM(Large Language Model)에 넘길 본문 글이 들어 있는 속성",
+      notes: ["py:강의는 「본문」이라고 부름"] },
+    { id: "metadata", en: "metadata", ko: "꼬리표", al: ["메타데이터"], c: "property", r: 70, col: 1, ind: 1,
+      def: "데이터에 덧붙여 출처, 만든 날짜, 분류처럼 데이터를 설명하는 정보",
+      notes: ["RAG(Retrieval-Augmented Generation)에서는 파일 이름, 쪽 번호, 분류 같은 출처 정보를 담아, 답에 출처를 달거나 검색 범위를 좁히는 데 씀",
+              "py:`Document`의 `metadata` dictionary에 들어 있고, 강의는 `filter={\"category\": \"facility\"}`로 검색 범위를 좁힘",
+              "강의는 「꼬리표」라고 부름"] },
+    { id: "splitter", en: "text splitter", ko: "쪼개기", al: ["Text Splitter", "Splitter", "RecursiveCharacterTextSplitter", "CharacterTextSplitter"], c: "keyword", r: 71, col: 1,
+      def: "긴 문서를 검색하기 좋은 크기의 [[chunk|chunk]]로 나누는 단계",
+      notes: ["문단, 줄, 문장 경계를 먼저 찾아 자르면 뜻이 덜 끊김",
+              "py:강의는 `RecursiveCharacterTextSplitter`로 문단, 줄, 낱말 순서로 경계를 찾아 자름",
+              "강의는 「쪼개기」라고 부름"] },
+    { id: "chunksize", en: "chunk_size", code: true, c: "plain", r: 72, col: 1, ind: 1, defPy: true,
+      def: "[[chunk|chunk]] 하나의 최대 크기를 정하는 설정값",
+      notes: ["py:보통 글자 수로 세고, `from_tiktoken_encoder()`로 만들면 token 수로 셈",
+              "너무 작으면 뜻이 끊기고, 너무 크면 관련 없는 내용이 섞이고 prompt가 길어져 비싸짐"] },
+    { id: "overlap", en: "chunk_overlap", code: true, c: "plain", r: 73, col: 1, ind: 1, defPy: true,
+      def: "이웃한 [[chunk|chunk]]끼리 겹치게 둘 글자 수",
+      notes: ["경계에서 잘린 문장이 양쪽 chunk에 다 남아 뜻이 덜 끊김"] },
+    { id: "chunk", en: "chunk", al: ["청크", "조각"], c: "plain", r: 74, col: 1,
+      def: "긴 문서를 검색 단위로 잘게 나눈 조각 하나",
+      notes: ["RAG(Retrieval-Augmented Generation)는 문서 전체 대신 질문과 가까운 chunk 몇 개만 prompt에 넣음",
+              "강의는 「작은 조각(청크, Chunk)」이라고 부름"] },
+    { id: "vector", en: "vector", al: ["벡터"], c: "plain", r: 75, col: 1,
+      def: "숫자 여러 개를 정해진 순서로 늘어놓은 목록",
+      notes: ["숫자 개수를 [[차원|dim]]이라고 부르고, 같은 차원의 vector끼리 거리와 방향을 비교함",
+              "수학과 물리에서 크기와 방향을 함께 가진 양을 가리키는 vector와 같은 말"] },
+    { id: "embedding", en: "embedding", al: ["임베딩"], c: "plain", r: 75, col: 2,
+      def: "글이나 이미지 같은 데이터를 뜻이 담기게 바꾼 숫자 vector로, 뜻이 비슷하면 vector도 가까움",
+      notes: ["뜻으로 찾는 [[의미 검색|semantic]]을 할 수 있게 됨",
+              "py:강의는 `OpenAIEmbeddings(model=\"text-embedding-3-small\")`로 글 하나를 숫자 1536개로 바꿈"] },
+    { id: "dim", en: "dimension", ko: "차원", c: "plain", r: 76, col: 1, ind: 1,
+      def: "vector 하나에 든 숫자의 개수",
+      notes: ["`text-embedding-3-small`은 1536차원, 강의 CLIP(Contrastive Language-Image Pre-training) model은 512차원",
+              "차원이 다른 vector끼리는 비교할 수 없어, 저장할 때와 검색할 때 같은 [[embedding model|embmodel]]을 써야 함"] },
+    { id: "embmodel", en: "embedding model", al: ["임베딩 모델", "OpenAIEmbeddings"], c: "keyword", r: 76, col: 2, ind: 1, cd: "OpenAIEmbeddings()",
+      def: "글이나 이미지를 받아 [[embedding|embedding]] vector를 돌려주는 model",
+      notes: ["답을 글로 만드는 chat model과 다른 model을 따로 부름",
+              "py:강의는 RAG(Retrieval-Augmented Generation)에 `OpenAIEmbeddings`를, 이미지 검색에 OpenCLIP model을 씀"] },
+    { id: "cosine", en: "cosine similarity", al: ["코사인 유사도"], c: "plain", r: 77, col: 1,
+      def: "두 vector가 가리키는 방향이 얼마나 비슷한지 나타내는 -1에서 1 사이 값으로, 클수록 비슷함",
+      notes: ["vector 길이와 상관없이 방향만 봄",
+              "py:강의는 `embed_query()`로 만든 vector끼리 직접 계산해 보고, Chroma에는 `{\"hnsw:space\": \"cosine\"}`을 줌"] },
+    { id: "vdb", en: "vector DB", al: ["벡터 DB", "벡터 데이터베이스", "vector database", "vector store", "벡터 스토어"], c: "plain", r: 78, col: 1,
+      def: "embedding vector를 원본과 함께 저장하고, 질문 vector와 가까운 vector를 빠르게 찾아 주는 DB(database)",
+      notes: ["강의는 서고에 빗대고, [[검색기|retriever]]는 서고에서 책을 찾아 주는 사서에 빗댐",
+              "py:강의는 Chroma를 주로 쓰고, 소득세법 챗봇 워크북에서는 FAISS(Facebook AI Similarity Search) library도 씀"] },
+    { id: "chroma", en: "Chroma", al: ["ChromaDB", "chromadb", "크로마"], c: "keyword", r: 78, col: 2,
+      def: "embedding vector와 원본, metadata를 함께 저장하고 가까운 vector를 찾아 주는 vector DB(database)",
+      notes: ["거리는 따로 정하지 않으면 L2 거리의 제곱으로 재서, 값이 작을수록 비슷함",
+              "py:LangChain에서는 `Chroma.from_documents()`로 만들고, `chromadb` library를 직접 쓸 때는 [[`PersistentClient`|persistent]]로 연결함"] },
+    { id: "simsearch", en: "similarity_search()", code: true, c: "property", r: 79, col: 1, ind: 1, defPy: true,
+      def: "질문 글을 embedding해, vector DB(database)에서 가장 가까운 [[chunk|chunk]]를 `k`개 찾아 돌려주는 method",
+      notes: ["py:`db.similarity_search(\"연차는 며칠?\", k=3)`처럼 부름"] },
+    { id: "semantic", en: "semantic search", ko: "의미 검색", c: "plain", r: 80, col: 1,
+      def: "낱말이 똑같지 않아도 뜻이 비슷한 문서를 찾는 검색",
+      notes: ["질문과 문서를 [[embedding|embedding]]해, 질문 vector와 가까운 문서 vector를 찾음",
+              "예: 「쉬는 날」로 물어도 「휴가」가 적힌 규정을 찾음"] },
+    { id: "kwsearch", en: "keyword search", al: ["키워드 검색"], c: "plain", r: 81, col: 1,
+      def: "질문에 든 낱말이 문서에 그대로 나오는지로 찾는 검색",
+      notes: ["제품 번호나 고유 이름처럼 글자가 정확히 같아야 하는 검색에 강하고, 다른 말로 바꿔 물으면 놓침",
+              "두 방식을 섞어 쓰는 hybrid search(혼합 검색)도 있음"] },
+    { id: "retriever", en: "retriever", ko: "검색기", al: ["Retriever", "리트리버"], c: "keyword", r: 82, col: 1,
+      def: "「질문 → 문서 조각 목록」을 돌려주는 객체",
+      orig: "Retriever: vectorstore.as_retriever(search_kwargs={\"k\": 3})처럼 \"질문 → 문서 조각 목록\"을 돌려주는 객체",
+      why: "정의 줄이라 앞의 이름과 예시 코드를 빼고(코드는 ※ 문장으로 옮김), 큰따옴표는 write_st 인용 표기 「」로 바꿈",
+      notes: ["py:`vectorstore.as_retriever(search_kwargs={\"k\": 3})`처럼 vector DB(database)에서 만듦",
+              "강의는 「질문 넣으면 청크 나오는 표준 창구」라고 하고, vector DB를 서고, 검색기를 사서에 빗댐",
+              "py:어떤 검색 방식이든 [[`invoke()`|invoke]] 하나로 부르므로, 검색 방식을 바꿔도 chain은 그대로 둠"] },
+    { id: "asret", en: "as_retriever()", code: true, c: "property", r: 83, col: 1, ind: 1, defPy: true,
+      def: "vector DB(database)를 [[검색기|retriever]] 객체로 바꿔 주는 method",
+      notes: ["py:`search_kwargs={\"k\": 3}`의 `k`는 돌려받을 조각 수",
+              "py:`search_type=\"mmr\"`을 주면 MMR(Maximal Marginal Relevance) 방식으로 찾음"] },
+    { id: "mmr", en: "MMR", ex: "Maximal Marginal Relevance", c: "string", r: 84, col: 1, ind: 1,
+      def: "질문과 가까우면서도 서로 내용이 겹치지 않는 문서 조각을 고르는 검색 방식",
+      notes: ["비슷한 조각만 여러 개 나와 같은 말을 되풀이하는 일을 막음",
+              "py:강의는 `fetch_k=20`개를 먼저 찾고 그중 `k=4`개를 고르며, `lambda_mult=0.5`로 관련성과 다양성의 비율을 정함"] },
+    { id: "formatdocs", en: "format_docs()", code: true, c: "def", r: 85, col: 1, defPy: true,
+      def: "검색기가 돌려준 [[`Document`|document]] 목록을 출처를 붙인 글 하나로 이어, prompt에 넣기 좋게 만드는 함수",
+      notes: ["py:강의는 조각마다 `[출처:파일이름]`을 앞에 붙이고 빈 줄로 이음",
+              "py:chain 안에서 `retriever | format_docs`로 이으면 [[`RunnableLambda`|rlambda]]로 바뀜"] },
+
+    /* 5 multimodal RAG */
+    { id: "mmrag", en: "multimodal RAG", al: ["멀티모달 RAG", "multimodal", "멀티모달"], c: "plain", r: 87, col: 1,
+      def: "글과 함께 표와 이미지까지 검색해, 찾은 내용을 LLM(Large Language Model)에 넣어 답하게 하는 RAG(Retrieval-Augmented Generation)",
+      notes: ["글만 쪼개는 RAG는 표가 깨지고 이미지 속 정보는 아예 못 찾음",
+              "강의 `multimodal_rag` 실습은 표와 이미지를 글 [[요약|summary]]으로 바꿔 찾고, `fashion_rag` 실습은 CLIP(Contrastive Language-Image Pre-training) model로 이미지를 바로 찾음"] },
+    { id: "modality", en: "modality", al: ["모달리티"], c: "plain", r: 88, col: 1, ind: 1,
+      def: "글, 이미지, 소리, 영상처럼 데이터가 어떤 형태로 되어 있는지 나눈 종류",
+      notes: ["강의는 「데이터의 종류」라고 풀어 씀",
+              "multimodal은 modality 여러 개를 함께 다룬다는 뜻"] },
+    { id: "unstructured", en: "unstructured", c: "plain", r: 89, col: 1, defPy: true,
+      def: "문서를 `Title`, `NarrativeText`, `Table` 같은 [[`Element`|element]]로 나누는 Python library",
+      orig: "unstructured는 문서를 Title, NarrativeText, Table 같은 Element로 나눔. UncategorizedText 비율로 파싱 품질을 봄",
+      why: "정의 줄이라 주어를 빼고, 무엇인지 밝히는 「Python library」로 맺음. Element 종류 이름은 코드라 백틱으로 감싸고, 둘째 문장은 ※ 문장으로 옮김",
+      notes: ["py:`UncategorizedText`로 분류된 비율로 문서를 얼마나 잘 나눴는지 봄",
+              "py:PDF(Portable Document Format)를 그림으로 바꾸는 Poppler와 글자를 읽는 [[Tesseract|tesseract]] 프로그램을 따로 설치해야 함"] },
+    { id: "partitionpdf", en: "partition_pdf()", code: true, c: "plain", r: 90, col: 1, ind: 1, defPy: true,
+      def: "PDF(Portable Document Format) 파일을 읽어 [[`Element`|element]] 목록으로 나누는 unstructured 함수",
+      notes: ["py:`strategy=\"hi_res\"`는 쪽 배치를 분석하는 model과 OCR(Optical Character Recognition)로 표와 그림까지 찾아냄",
+              "py:강의는 `infer_table_structure=True`로 표 구조를 살리고, `extract_images_in_pdf=True`로 그림을 따로 저장함",
+              "py:`chunking_strategy=\"by_title\"`이면 제목 단위로 묶어, 표 말고는 `CompositeElement` 조각이 됨"] },
+    { id: "element", en: "Element", code: true, c: "keyword", r: 91, col: 1, ind: 1, defPy: true,
+      def: "unstructured가 문서를 나눈 한 덩이로, 제목, 본문 문단, 표처럼 무엇인지 종류가 붙어 있음",
+      notes: ["py:`Title`, `NarrativeText`, `Table`, `Image`, `CompositeElement` 같은 class로 나뉨",
+              "py:`Table`은 `metadata.text_as_html`에 표를 HTML(HyperText Markup Language)로 담음"] },
+    { id: "ocr", en: "OCR", ex: "Optical Character Recognition", al: ["광학 문자 인식"], c: "plain", r: 92, col: 1,
+      def: "이미지 속 글자 모양을 읽어 글자 데이터로 바꾸는 기술",
+      notes: ["글자가 든 PDF(Portable Document Format)는 글자를 바로 뽑고, 스캔본은 OCR(Optical Character Recognition)이 필요함",
+              "종이 문서를 찍은 이미지나 표 이미지에서 글자를 꺼낼 때 씀"] },
+    { id: "tesseract", en: "Tesseract", c: "plain", r: 92, col: 2,
+      def: "누구나 무료로 쓸 수 있게 공개된 OCR(Optical Character Recognition) 프로그램",
+      notes: ["py:unstructured가 `hi_res`로 PDF(Portable Document Format)를 읽을 때 불러 쓰므로, OS(Operating System)에 따로 설치해야 함"] },
+    { id: "vision", en: "vision model", al: ["비전 모델", "VLM", "vision language model"], c: "plain", r: 93, col: 1,
+      def: "이미지와 글을 함께 입력받아, 이미지 내용을 이해하고 글로 답하는 LLM(Large Language Model)",
+      notes: ["이미지는 user message 안에 [[`image_url`|imageurl]] 항목으로 data URL(Uniform Resource Locator)이나 web 주소를 넣어 보냄",
+              "강의는 `gpt-4o-mini`, Gemini model, LLaVA(Large Language and Vision Assistant) model을 vision model로 씀"] },
+    { id: "llava", en: "LLaVA", ex: "Large Language and Vision Assistant", al: ["llava"], c: "plain", r: 93, col: 2,
+      def: "이미지를 읽는 부분을 언어 model에 이어 붙여 만든, 누구나 내려받을 수 있는 vision model",
+      notes: ["강의 `multimodal_rag` 실습은 Ollama로 `llava:7b`를 내 컴퓨터에서 돌려 이미지 요약을 만듦"] },
+    { id: "summary", en: "summary", ko: "요약", al: ["요약문", "이미지 요약", "표 요약", "글 요약"], c: "plain", r: 94, col: 1,
+      def: "원본 글, 표, 이미지를 검색하기 좋게 LLM(Large Language Model)이 짧은 글로 줄여 쓴 내용",
+      notes: ["이미지는 [[vision model|vision]]로 글 요약을 만들어 글 [[embedding|embedding]]으로 검색함",
+              "py:표는 `infer_table_structure=True`로 뽑힌 표만 표 요약으로 감",
+              "요약은 찾는 데 쓰고, 답할 때는 원본을 넘김"] },
+    { id: "mvr", en: "multi-vector retriever", al: ["MultiVectorRetriever", "다중 벡터 검색기"], c: "keyword", r: 95, col: 1, cd: "MultiVectorRetriever", defPy: true,
+      def: "[[요약|summary]]으로 찾고 원본을 넘기는 [[검색기|retriever]]",
+      orig: "다중 벡터 검색기(MultiVectorRetriever): 요약으로 찾고 원본을 넘김",
+      why: "정의 줄이라 앞의 이름을 빼고, 무엇인지 밝히는 「검색기」로 맺음",
+      notes: ["py:[[`vectorstore`|vstore]]에 요약문 embedding을, [[`docstore`|docstore]]에 원본 글, 표, Base64 글자로 바꾼 이미지를 넣고 같은 [[`doc_id`|docid]]로 이음",
+              "py:강의는 도서관 색인 카드(요약)로 찾고 서가에서 책(원본)을 꺼내는 구조에 빗댐"] },
+    { id: "vstore", en: "vectorstore", code: true, c: "plain", r: 96, col: 1, ind: 1, defPy: true,
+      def: "multi-vector retriever에서 요약문 [[embedding|embedding]]을 넣어 두고 질문과 가까운 요약을 찾는 vector DB(database)",
+      notes: ["py:강의는 Chroma를 쓰고, 강의 표는 「색인 카드 서랍」에 빗댐"] },
+    { id: "docstore", en: "docstore", code: true, c: "plain", r: 97, col: 1, ind: 1, defPy: true,
+      def: "multi-vector retriever에서 원본 글, 표, 이미지를 [[`doc_id`|docid]]로 찾아 꺼낼 수 있게 넣어 두는 저장소",
+      notes: ["py:검색은 하지 않고, [[`vectorstore`|vstore]]에서 찾은 요약의 `doc_id`로 원본을 꺼내 넘김",
+              "py:강의 표는 「서가」에 빗댐"] },
+    { id: "inmemstore", en: "InMemoryStore", code: true, c: "keyword", r: 97, col: 2, defPy: true,
+      def: "key와 값을 프로그램이 켜져 있는 동안만 dictionary처럼 담아 두는 LangChain 저장소 class",
+      notes: ["py:kernel을 다시 시작하면 원본이 사라져서, 계속 남기려면 `LocalFileStore`나 Redis 저장소로 바꿈"] },
+    { id: "docid", en: "doc_id", code: true, c: "string", r: 98, col: 1, ind: 1, defPy: true,
+      def: "요약과 원본이 같은 문서에서 나왔음을 잇는 ID(identifier)",
+      notes: ["py:요약 `Document`의 `metadata[\"doc_id\"]`에 원본과 같은 값을 적어 둠",
+              "py:강의 표는 도서관 「청구기호」에 빗댐"] },
+    { id: "dataurl", en: "data URL", c: "string", r: 99, col: 1,
+      def: "파일 내용을 다른 곳에 두지 않고 주소 안에 글자로 직접 넣은 URL(Uniform Resource Locator)",
+      notes: ["`data:image/jpeg;base64,…`처럼 MIME(Multipurpose Internet Mail Extensions) type, `base64` 표시, Base64 글자 순서로 적음",
+              "이미지는 binary(이진) 데이터라 JSON(JavaScript Object Notation) 글자에 그대로 못 넣어서, Base64 글자로 바꿔 data URL로 넣음"] },
+    { id: "mime", en: "MIME type", al: ["MIME", "media type", "MIME 타입"], c: "string", r: 100, col: 1, ind: 1,
+      def: "`image/jpeg`, `application/pdf`처럼 데이터가 어떤 형식의 파일인지 「종류/세부 형식」으로 나타내는 이름",
+      notes: ["MIME(Multipurpose Internet Mail Extensions)은 원래 전자 우편에 파일을 붙이려고 만든 규격이고, web과 data URL(Uniform Resource Locator)에서도 같은 이름을 씀"] },
+    { id: "base64", en: "Base64", al: ["base64", "Base64 인코딩"], c: "plain", r: 101, col: 1, ind: 1,
+      def: "binary(이진) 데이터를 영문자, 숫자, `+`, `/` 64가지 글자로만 바꿔 적는 encoding 방식",
+      notes: ["3 byte를 글자 4개로 바꾸므로 크기가 약 4/3배로 늘어남",
+              "누구나 되돌릴 수 있어 암호화와 다름",
+              "py:`base64.b64encode(data).decode(\"utf-8\")`로 글자를 만듦"] },
+    { id: "imageurl", en: "image_url", code: true, c: "string", r: 102, col: 1,
+      def: "OpenAI 형식 message에서 이미지를 넣는 내용 항목의 type 이름",
+      notes: ["`{\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/jpeg;base64,…\"}}`처럼 user message에 글 항목과 함께 넣음",
+              "`url`에는 web 주소나 data URL(Uniform Resource Locator)을 넣음"] },
+    { id: "clip", en: "CLIP", ex: "Contrastive Language-Image Pre-training", c: "plain", r: 103, col: 1,
+      def: "이미지와 설명 글을 같은 vector 공간에 놓이게 학습한 model",
+      orig: "CLIP: 이미지와 설명 글을 같은 벡터 공간에 놓이게 학습한 모델",
+      why: "write_st 표기대로 음차 「벡터」, 「모델」을 vector, model로 바꾸고, 정의 줄이라 앞의 이름을 뺌",
+      notes: ["글 vector와 가까운 이미지 vector를 찾으면 글로 이미지를 검색할 수 있음",
+              "영어 위주로 학습돼서 한국어 질문은 영어로 번역한 뒤 검색함",
+              "OpenAI 회사가 2021년에 발표했고, 짝이 맞는 이미지와 글은 가깝게, 짝이 다른 이미지와 글은 멀게 하는 대조 학습으로 만듦"] },
+    { id: "openclip", en: "OpenCLIP", al: ["open_clip", "OpenCLIPEmbeddingFunction"], c: "plain", r: 103, col: 2,
+      def: "CLIP(Contrastive Language-Image Pre-training)과 같은 방식으로 공개 데이터에 다시 학습한 model들을 모아, 누구나 쓰게 내놓은 library",
+      notes: ["py:강의는 공개 이미지 20억 장으로 학습한 ViT-B-32 model을 `OpenCLIPEmbeddingFunction()`으로 불러 씀"] },
+    { id: "persistent", en: "PersistentClient", code: true, c: "keyword", r: 104, col: 1, defPy: true,
+      def: "DB(database)를 disk에 저장해서 notebook을 다시 켜도 남게 하는 Chroma client",
+      orig: "PersistentClient는 DB를 디스크(img_vdb)에 저장해서 노트북을 다시 켜도 남음. Client()는 메모리 전용이라 끄면 사라짐.",
+      why: "정의 줄이라 주어를 빼고, 음차 「디스크」, 「노트북」을 disk, notebook으로 바꿔 무엇인지 밝히는 「Chroma client」로 맺음. 폴더 이름과 둘째 문장은 ※ 문장으로 옮김",
+      notes: ["py:강의는 `chromadb.PersistentClient(path=vdb_path)`로 `img_vdb` 폴더에 저장함",
+              "py:`chromadb.Client()`로 만들면 프로그램을 끌 때 저장한 내용이 사라짐"] },
+    { id: "collection", en: "collection", al: ["Collection", "컬렉션", "get_or_create_collection"], c: "keyword", r: 105, col: 1, ind: 1,
+      def: "Chroma에서 embedding, 원본, metadata를 한데 모아 두는 저장 단위",
+      notes: ["관계형 DB(database)의 table 하나와 비슷함",
+              "py:`client.get_or_create_collection(name=…, embedding_function=…, data_loader=…)`로 새로 만들거나, 같은 이름의 collection이 있으면 엶"] },
+    { id: "embfn", en: "embedding_function", code: true, c: "plain", r: 106, col: 1, ind: 2, defPy: true,
+      def: "collection에 넣거나 찾는 데이터를 embedding vector로 바꿀 때 쓸 함수를 정하는 설정",
+      notes: ["py:강의는 [[OpenCLIP|openclip]]의 `OpenCLIPEmbeddingFunction()`을 넣어, 글과 이미지를 같은 vector 공간으로 바꿈",
+              "py:한 번 정해 두면 저장할 때와 검색할 때 같은 함수가 쓰여 [[차원|dim]]이 어긋나지 않음"] },
+    { id: "dataloader", en: "data_loader", code: true, c: "plain", r: 107, col: 1, ind: 2, defPy: true,
+      def: "collection에 이미지 경로만 넣어도 경로의 파일을 읽어 오게 하는 설정",
+      notes: ["py:`ImageLoader()`를 넣으면 `uris=`로 경로만 넘겨도 이미지를 읽어 embedding하고 저장까지 알아서 함",
+              "py:검색할 때 `include=[\"uris\", \"distances\"]`로 이미지 경로와 거리를 함께 돌려받음"] },
+    { id: "distance", en: "distance", ko: "거리", c: "plain", r: 108, col: 1,
+      def: "두 vector가 얼마나 떨어져 있는지 나타내는 값으로, 작을수록 비슷함",
+      orig: "distance가 작을수록 비슷함",
+      why: "무엇인지 밝히는 「두 vector가 얼마나 떨어져 있는지 나타내는 값으로」를 앞에 더함",
+      notes: ["Chroma는 따로 정하지 않으면 L2 거리의 제곱을 쓰고, CLIP(Contrastive Language-Image Pre-training) vector처럼 길이를 1로 맞춘 vector에서는 2 − 2 × [[cosine similarity|cosine]]와 같음",
+              "py:`collection.query(query_texts=[…], n_results=2)` 결과의 `distances`로 받고, `query_uris`로 이미지로 이미지를 찾을 수도 있음"] },
+
+    /* 6 화면(Gradio, Streamlit) */
+    { id: "component", en: "component", al: ["컴포넌트", "widget", "위젯"], c: "plain", r: 110, col: 1,
+      def: "버튼, 입력 칸, 채팅 창처럼 화면을 이루는 부품 하나",
+      notes: ["py:Gradio는 `gr.Textbox`, `gr.Button`, `gr.Chatbot`처럼 component라고 부르고, Streamlit은 `st.text_input`, `st.button`처럼 widget이라고 부름",
+              "py:Gradio에서 event를 이을 때 `inputs=[...]` 순서가 함수 매개변수 순서와 같아야 함"] },
+    { id: "layout", en: "layout", al: ["레이아웃"], c: "plain", r: 111, col: 1,
+      def: "component를 화면의 어느 자리에 어떤 순서로 놓을지 정한 배치",
+      notes: ["py:Gradio는 `with gr.Row():`, `with gr.Column():`, `with gr.Tab():` 안에서 component를 만들어 가로, 세로, tab으로 놓음",
+              "py:Streamlit은 `st.columns()`와 `st.sidebar`로 화면을 나눔"] },
+    { id: "evhandler", en: "event handler", al: ["이벤트 핸들러", "handler"], c: "def", r: 112, col: 1,
+      def: "버튼 누르기나 입력 바꾸기 같은 event(사건)가 일어나면 실행되도록 이어 둔 함수",
+      notes: ["py:Gradio는 `btn.click(fn, inputs=[…], outputs=[…])`, `.submit()`, `.change()`로 함수를 이음",
+              "py:Streamlit은 event handler를 따로 잇지 않고, 입력이 바뀌면 파일 전체를 다시 실행하는 [[rerun|rerun]] 방식을 씀"] },
+    { id: "gradio", en: "Gradio", al: ["그라디오"], c: "plain", r: 113, col: 1, defPy: true,
+      def: "Python 함수에 입력 칸과 출력 칸을 붙여 바로 web 화면을 만들어 주는 library",
+      notes: ["py:Hugging Face 회사가 만들고, AI(Artificial Intelligence) model 시연 화면에 많이 씀",
+              "py:기본 주소는 `http://127.0.0.1:7860`이고, Jupyter notebook 안에서는 결과 칸에 화면이 바로 보임"] },
+    { id: "ginterface", en: "gr.Interface", code: true, c: "keyword", r: 113, col: 2, defPy: true,
+      def: "함수 하나와 입력, 출력 component 종류만 적으면 화면 전체를 알아서 만들어 주는 Gradio class",
+      notes: ["py:`gr.Interface(fn=greet, inputs=\"text\", outputs=\"text\")`처럼 가장 짧게 만듦"] },
+    { id: "gchat", en: "gr.ChatInterface", code: true, c: "keyword", r: 114, col: 2, defPy: true,
+      def: "채팅 함수 하나만 넘기면 대화창, 입력 칸, 보내기 버튼을 갖춘 채팅 화면을 만들어 주는 Gradio class",
+      notes: ["py:함수는 `chat_fn(message, history)`처럼 지금 질문과 지난 대화를 받아야 하고, `history`를 쓰지 않아도 매개변수에는 적어야 함",
+              "py:함수가 [[`yield`|yield]]로 글을 조금씩 내보내면 화면에 streaming으로 보임"] },
+    { id: "gblocks", en: "gr.Blocks", code: true, c: "keyword", r: 115, col: 2, defPy: true,
+      def: "`with gr.Blocks() as demo:` 안에 component, layout, event handler를 직접 짜 넣어 원하는 화면을 만드는 Gradio class",
+      notes: ["py:강의 Day1_5 실습은 `gr.Blocks`로 화면을 짜고 `demo.launch()`로 띄움"] },
+    { id: "launch", en: "launch()", code: true, c: "property", r: 114, col: 1, ind: 1, defPy: true,
+      def: "만든 Gradio 화면을 web server로 띄우는 method",
+      notes: ["py:`share=True`를 주면 72시간 동안 밖에서도 열 수 있는 공개 주소가 생김",
+              "py:server가 이미 쓰고 있는 port를 다시 쓰려 하면 오류가 나서 [[`gr.close_all()`|closeall]]로 먼저 닫음"] },
+    { id: "closeall", en: "gr.close_all()", code: true, c: "property", r: 115, col: 1, ind: 1, defPy: true,
+      def: "지금 돌고 있는 Gradio 화면 server를 모두 닫는 함수",
+      notes: ["py:Jupyter notebook에서 같은 cell을 다시 실행하면 앞 server가 port를 붙잡고 있어서, 강의는 cell 맨 위에서 먼저 부름"] },
+    { id: "yield", en: "yield", code: true, c: "keyword", r: 116, col: 1, defPy: true,
+      def: "함수를 끝내지 않고 값을 하나 내보낸 뒤, 다음에 불리면 멈춘 자리부터 이어서 실행하게 하는 Python 문법",
+      notes: ["py:강의는 「함수가 안 끝남, 결과를 여러 번 나눠서 반환」이라고 설명함",
+              "py:Gradio는 함수가 `yield`할 때마다 화면을 새로 그려서, 지금까지 쌓인 글 전체를 내보내면 글자가 늘어나는 [[streaming|streaming]]이 됨"] },
+    { id: "streamlit", en: "Streamlit", al: ["스트림릿"], c: "plain", r: 117, col: 1, defPy: true,
+      def: "Python 파일 하나를 위에서 아래로 실행하며, 코드에 적은 순서대로 web 화면을 그려 주는 library",
+      notes: ["py:강의 `streamlit_assistant` 실습은 패션 추천 화면(`app.py`)을 Streamlit으로 만듦",
+              "py:기본 주소는 `http://localhost:8501`"] },
+    { id: "strun", en: "streamlit run", code: true, c: "plain", r: 118, col: 1, ind: 1, defPy: true,
+      def: "Streamlit 파일을 web server로 띄우는 terminal 명령",
+      notes: ["py:`streamlit run app.py`처럼 `.py` 파일을 주어야 해서, Jupyter notebook cell 안에서는 돌릴 수 없음"] },
+    { id: "rerun", en: "rerun", al: ["리런"], c: "plain", r: 119, col: 1, ind: 1, defPy: true,
+      def: "버튼, 입력이 바뀔 때마다 파일 전체를 맨 위부터 다시 실행하는 Streamlit의 동작 방식",
+      orig: "버튼, 입력이 바뀔 때마다 파일 전체를 맨 위부터 다시 실행함(rerun)",
+      why: "괄호 속 이름을 빼고, 무엇의 동작인지 밝히는 「Streamlit의 동작 방식」으로 맺음",
+      notes: ["py:보통 변수는 다시 실행할 때마다 처음 값으로 돌아가서, 남겨야 할 값은 [[`st.session_state`|sessstate]]에 둠",
+              "py:무거운 model 불러오기는 [[`@st.cache_resource`|cacheres]]로 한 번만 하게 함"] },
+    { id: "sessstate", en: "st.session_state", code: true, c: "property", r: 120, col: 1, ind: 1, defPy: true,
+      def: "rerun돼도 남는 값을 담는 저장소로, 사용자마다 따로 있음",
+      orig: "st.session_state: rerun돼도 남는 값. 사용자마다 따로 있음",
+      why: "정의 줄이라 앞의 이름을 빼고, 「남는 값」을 「남는 값을 담는 저장소」로 바꿔 두 문장을 하나로 이음",
+      notes: ["py:강의는 손님마다 따로 있는 「사물함」에 빗댐",
+              "py:대화 기록이나 마지막 검색 결과처럼 rerun 사이에 이어 가야 하는 값을 넣음"] },
+    { id: "cacheres", en: "@st.cache_resource", code: true, c: "meta", r: 121, col: 1, ind: 1, defPy: true,
+      def: "CLIP(Contrastive Language-Image Pre-training) model, DB(database) 연결처럼 무거운 객체를 한 번만 만들어 모든 사용자가 같이 쓰게 하는 decorator",
+      orig: "@st.cache_resource: CLIP 모델, DB 연결처럼 무거운 것을 한 번만 만들어 모든 사용자가 같이 씀",
+      why: "정의 줄이라 앞의 이름을 빼고 음차 「모델」을 model로 바꾸고 약어 풀이를 닮. 「무거운 것」은 가리키는 대상을 밝혀 「무거운 객체」로 바꾸고, 무엇인지 밝히는 「decorator」로 맺음",
+      notes: ["py:강의는 모든 손님이 함께 쓰는 「냉장고」에 빗댐",
+              "py:600MB짜리 CLIP model을 rerun 때마다 다시 불러오지 않게 함"] },
+    { id: "cachedata", en: "@st.cache_data", code: true, c: "meta", r: 122, col: 1, ind: 1, defPy: true,
+      def: "같은 인자로 부른 함수 결과를 저장해 두었다가, 다음부터는 결과의 복사본을 돌려주는 decorator",
+      notes: ["py:표 데이터나 API(Application Programming Interface) 응답처럼 다시 계산하기 아까운 결과에 씀",
+              "py:강의는 표, 목록 같은 계산 결과를 재료별로 보관하는 「반찬통」에 빗댐"] },
+    { id: "stform", en: "st.form", code: true, c: "property", r: 123, col: 1, ind: 1, defPy: true,
+      def: "입력을 모아 제출 버튼을 누를 때 한 번만 실행하게 하는 묶음",
+      orig: "st.form: 입력을 모아 제출 버튼을 누를 때 한 번만 실행. API 호출을 줄임",
+      why: "정의 줄이라 앞의 이름을 빼고, 무엇인지 밝히는 「묶음」으로 맺음. 둘째 문장은 ※ 문장으로 옮김",
+      notes: ["py:입력할 때마다 rerun되지 않아 API(Application Programming Interface) 호출을 줄임",
+              "py:`with st.form(\"search\"):` 안에 입력 칸과 `st.form_submit_button()`을 함께 둠",
+              "py:강의는 「편지 봉투」에 빗댐"] },
+    { id: "soc", en: "separation of concerns", ko: "관심사 분리", al: ["주방과 홀"], c: "plain", r: 124, col: 1,
+      def: "프로그램을 맡은 일에 따라 나눠, 한 부분을 고쳐도 다른 부분은 그대로 쓰게 하는 설계 원칙",
+      notes: ["py:강의는 계산하는 쪽 `fashion_rag_core.py`를 주방, 화면 `app.py`를 홀에 빗대 둘을 나눔",
+              "py:화면 없이 notebook에서 주방 함수만 시험할 수 있고, 화면을 Gradio나 FastAPI로 바꿔도 주방은 그대로 씀"] }
+  ];
+
+  // 오른쪽 실선 = 포함 (상위 → 하위, 종류)
+  const INC = [
+    ["llm", "localllm"], ["msg", "sysmsg"], ["msg", "humanmsg"], ["msg", "aimsg"],
+    ["chain", "seqchain"], ["runnable", "rpass"], ["runnable", "rlambda"], ["runnable", "rparallel"],
+    ["parser", "strparser"], ["parser", "pyparser"], ["edge", "condedge"],
+    ["toolcall", "parallel"],
+    ["vector", "embedding"], ["vdb", "chroma"],
+    ["ocr", "tesseract"], ["vision", "llava"], ["docstore", "inmemstore"], ["clip", "openclip"],
+    ["gradio", "ginterface"], ["gradio", "gchat"], ["gradio", "gblocks"]
+  ];
+  // 아래 실선 + 화살표 = 구성 요소나 수단 → 상위
+  const COMP = [
+    ["role", "msg"], ["history", "memory"], ["apikey", "openaiapi"], ["env", "apikey"],
+    ["pipe", "lcel"], ["invoke", "runnable"], ["batch", "runnable"], ["maxconc", "batch"], ["stream", "runnable"],
+    ["wso", "chatmodel"], ["mph", "ptmpl"], ["sessid", "rwmh"], ["inmem", "rwmh"],
+    ["state", "langgraph"], ["node", "langgraph"], ["edge", "langgraph"], ["compile", "langgraph"],
+    ["tool", "toolcall"], ["schema", "toolcall"], ["desc", "schema"], ["jsonschema", "schema"], ["strict", "schema"],
+    ["tcall", "toolcall"], ["tcid", "tcall"], ["finish", "toolcall"], ["toolmsg", "toolcall"], ["toolchoice", "toolcall"],
+    ["aloop", "agent"], ["maxiter", "aloop"], ["hitl", "agent"], ["langsmith", "trace"],
+    ["pagecontent", "document"], ["metadata", "document"], ["chunksize", "splitter"], ["overlap", "splitter"],
+    ["dim", "vector"], ["embmodel", "embedding"], ["simsearch", "vdb"], ["asret", "retriever"], ["mmr", "retriever"],
+    ["modality", "mmrag"], ["partitionpdf", "unstructured"], ["element", "unstructured"],
+    ["vstore", "mvr"], ["docstore", "mvr"], ["docid", "mvr"], ["mime", "dataurl"], ["base64", "dataurl"],
+    ["collection", "persistent"], ["embfn", "collection"], ["dataloader", "collection"],
+    ["launch", "gradio"], ["closeall", "gradio"],
+    ["strun", "streamlit"], ["rerun", "streamlit"], ["sessstate", "streamlit"], ["cacheres", "streamlit"], ["cachedata", "streamlit"], ["stform", "streamlit"]
+  ];
+  // 점선 = 그 밖의 관계 (네 번째 값 true = 혼동 주의)
+  const REL = [
+    ["ctxwin", "token", "token 수로 셈"], ["maxtok", "token", "출력 token 상한"], ["temp", "token", "고를 때 무작위성"],
+    ["prompt", "msg", "message로 보냄"], ["persona", "sysmsg", "여기에 적음"],
+    ["llm", "halluc", "일으킴"], ["llm", "stateless", "이 성질을 가짐"], ["memory", "stateless", "기억을 대신함"],
+    ["history", "msg", "message를 모음"], ["streaming", "token", "생기는 대로 받음"],
+    ["openaiapi", "llm", "LLM을 부름"], ["compat", "openaiapi", "요청 모양을 따름"],
+    ["ollama", "localllm", "내 컴퓨터에서 돌림"], ["ollama", "compat", "이 모양 API를 엶"],
+    ["lcel", "chain", "chain을 만듦"], ["runnable", "lcel", "단계 단위"], ["chain", "runnable", "`Runnable`임"],
+    ["seqchain", "rpass", "`assign()`을 씀"],
+    ["chatmodel", "llm", "LLM을 부름"], ["chatmodel", "aimsg", "돌려줌"], ["ptmpl", "prompt", "prompt를 만듦"],
+    ["mph", "history", "대화 기록 자리"], ["strparser", "aimsg", "글만 꺼냄"],
+    ["pyparser", "structout", "이 방식으로 받음"], ["wso", "structout", "이 방식으로 받음"],
+    ["rwmh", "memory", "memory를 만듦"], ["rwmh", "mph", "기록을 채움"], ["sessid", "inmem", "대화마다 하나"],
+    ["inmem", "history", "기록을 담음"], ["trim", "ctxwin", "한도 안에 맞춤"], ["stream", "streaming", "이 방식으로 받음"],
+    ["langgraph", "langchain", "같은 회사가 만듦"], ["router", "condedge", "갈 곳을 알려 줌"], ["router", "node", "node로 둠"],
+    ["compile", "invoke", "부를 수 있게 함"],
+    ["schema", "tool", "도구를 설명함"], ["tcall", "aimsg", "여기에 담겨 옴"], ["toolmsg", "msg", "message의 하나"],
+    ["toolmsg", "tcid", "같은 ID로 짝"], ["finish", "tcall", "요청이 왔음을 알림"], ["toolchoice", "tool", "쓸지 말지 정함"],
+    ["parallel", "tcid", "ID로 결과를 가름"], ["strict", "structout", "같은 기능을 씀"],
+    ["agent", "toolcall", "도구 호출을 씀"], ["aloop", "tcall", "없을 때까지 반복"], ["hitl", "tool", "실행 전에 확인"],
+    ["trace", "aloop", "단계마다 기록"], ["langsmith", "chain", "호출을 기록"],
+    ["rag", "halluc", "줄임"], ["rag", "retriever", "근거를 찾음"], ["loader", "document", "목록을 만듦"],
+    ["splitter", "chunk", "잘라 만듦"], ["chunk", "document", "`Document` 객체"], ["chunksize", "chunk", "크기를 정함"],
+    ["embedding", "chunk", "chunk마다 만듦"], ["cosine", "vector", "vector를 비교"], ["vdb", "embedding", "저장함"],
+    ["simsearch", "semantic", "이 방식으로 찾음"], ["semantic", "embedding", "embedding을 씀"],
+    ["formatdocs", "metadata", "출처를 꺼냄"], ["formatdocs", "prompt", "prompt에 넣음"],
+    ["mmrag", "rag", "RAG를 넓힘"], ["partitionpdf", "ocr", "`hi_res`에서 씀"], ["element", "chunk", "chunk가 됨"],
+    ["vision", "llm", "이미지도 읽는 LLM"], ["vision", "summary", "이미지를 요약"], ["llava", "ollama", "Ollama로 돌림"],
+    ["vstore", "summary", "요약을 담음"], ["docid", "metadata", "여기에 적음"], ["mvr", "retriever", "검색기의 하나"],
+    ["vstore", "vdb", "vector DB임"], ["imageurl", "dataurl", "여기에 넣음"], ["imageurl", "vision", "이미지를 넘김"],
+    ["clip", "embmodel", "embedding model"], ["persistent", "chroma", "Chroma에 연결"], ["embfn", "clip", "CLIP을 넣음"],
+    ["distance", "vector", "두 vector 사이"],
+    ["layout", "component", "자리를 정함"], ["evhandler", "component", "사건을 받음"],
+    ["gblocks", "layout", "`with` 문으로 짬"], ["gblocks", "evhandler", "함수를 이음"],
+    ["gchat", "history", "지난 대화를 받음"], ["yield", "streaming", "streaming을 만듦"],
+    ["sessstate", "rerun", "rerun에도 남음"], ["cacheres", "rerun", "rerun 때 건너뜀"], ["stform", "rerun", "rerun을 줄임"],
+    ["soc", "streamlit", "화면만 맡김"],
+    ["ctxwin", "maxtok", "혼동 주의: 입력과 출력 합계 ↔ 출력만", true],
+    ["token", "chunk", "혼동 주의: model이 읽는 단위 ↔ 검색 단위", true],
+    ["chain", "agent", "혼동 주의: 정해진 순서 ↔ LLM이 순서를 정함", true],
+    ["batch", "rparallel", "혼동 주의: 입력 여러 개 ↔ 같은 입력을 여러 곳에", true],
+    ["rpass", "rlambda", "혼동 주의: 그대로 넘김 ↔ 함수로 바꿈", true],
+    ["state", "sessstate", "혼동 주의: graph가 고치는 값 ↔ rerun 뒤 남는 값", true],
+    ["tcall", "toolmsg", "혼동 주의: 실행 요청 ↔ 실행 결과", true],
+    ["semantic", "kwsearch", "혼동 주의: 뜻으로 ↔ 낱말로", true],
+    ["vdb", "retriever", "혼동 주의: 서고 ↔ 사서", true],
+    ["distance", "cosine", "혼동 주의: 작을수록 비슷 ↔ 클수록 비슷", true],
+    ["vstore", "docstore", "혼동 주의: 요약으로 찾음 ↔ 원본을 넘김", true],
+    ["clip", "vision", "혼동 주의: 검색용 vector ↔ 글로 답함", true],
+    ["inmemstore", "inmem", "혼동 주의: 원본 저장 ↔ 대화 기록 저장", true],
+    ["evhandler", "rerun", "혼동 주의: 이은 함수만 ↔ 파일 전체를 다시", true],
+    ["cacheres", "cachedata", "혼동 주의: 하나를 같이 씀 ↔ 복사본을 줌", true],
+    ["sessstate", "cacheres", "혼동 주의: 사용자마다 ↔ 모두가 같이", true]
+  ];
+  // 구조·표시 수정 내역
+  const STRUCT = [
+    ["(처음 작성) 사용자가 `README.md` 이론 요약과 LLM 기초 평가지 답안에 쓴 설명 말고는 정의 없음",
+     "사용자 설명은 최소한으로 고쳐 넣고, 나머지 정의는 강의 자료인 실습 .py와 과제 .py, LangChain, OpenAI, Chroma, Gradio, Streamlit 공식 문서를 바탕으로 새로 작성"],
+    ["web API(Application Programming Interface) backend 계층도의 기울인 주황 범례 「Python(FastAPI 포함)에서만 해당」",
+     "LLM app 계층도에서는 「Python(LangChain, Gradio, Streamlit 포함)에서만 해당」으로 바꿈. library 이름이 나오는 문장과 강의 코드에 기대는 문장을 기울인 주황으로 씀"]
+  ];
+
+  const by = {};
+  T.forEach((t) => { by[t.id] = t; });
+  const colorCls = (t) => (t.c === "plain" ? "k-plain" : "cm-" + t.c);
+  // s: 구획을 직접 지정할 때 (배치 규칙 9), 없으면 행 번호로 구획 결정
+  const secOf = (t) => (t.s ? SECTIONS[t.s - 1] : SECTIONS.filter((s) => s.r < t.r).pop());
+  const stripTicks = (s) => s.replace(/^`|`$/g, "");
+  const paren = (t) => t.ex || t.ko || "";                          // 괄호 속: 약어 풀이나 한국 대응어
+  const nameDisp = (t) => (t.code ? "`" + t.en + "`" : t.en);      // (= 원어) 표시용
+  const names = (t) => [t.en, t.ko, ...(t.al || [])].filter(Boolean);
+
+  // 정의 문장: [[밑줄 표현|id]] → 흰색 물결 밑줄 + (= 원어), `코드` → 코드 글꼴 + 백틱 그대로
+  const codeSpan = (s) => (/^`[^`]+`$/.test(s)
+    ? `<code class="ic"><span class="bt">\`</span>${hl(s.slice(1, -1))}<span class="bt">\`</span></code>`
+    : esc(s));
+  const codeOnly = (s) => s.split(/(`[^`]+`)/).map(codeSpan).join("");
+  // 자동 밑줄: 문장마다 다른 용어 이름(원어, 한국 대응어, 강의에서 쓰는 말)이 처음 나오는 곳에 밑줄
+  // (자기 자신, 따옴표 안, 백틱 안, 약어 풀이 괄호 안, 이미 밑줄 친 용어는 제외. 일반 낱말로도 쓰이는 이름은 제외)
+  // 소문자로만 된 영어 이름은 대소문자를 가리지 않고, 대문자가 든 이름(GET, New, JSON)은 그대로 맞춤
+  const NOAUTO = new Set([]);
+  const NOAUTO_NAME = new Set(["역할", "상태", "조각", "요약", "불러오기"]);
+  const AUTO = [];
+  T.filter((t) => !t.code && !NOAUTO.has(t.id)).forEach((t) =>
+    names(t).forEach((n) => { if (!NOAUTO_NAME.has(n)) AUTO.push([n, t.id, /[A-Z]/.test(n)]); }));
+  AUTO.sort((a, b) => b[0].length - a[0].length);
+  const isWord = (ch) => /[가-힣A-Za-z0-9_]/.test(ch || "");
+  const isAlnum = (ch) => /[A-Za-z0-9_]/.test(ch || "");
+  function autoLink(text, selfId, used) {
+    const low = text.toLowerCase();
+    let out = "", i = 0, quoted = false;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "'") { quoted = !quoted; out += esc(ch); i++; continue; }
+      // 약어 풀이 괄호 JWT(JSON Web Token)처럼 영문자 바로 뒤에 붙은 영어 괄호 안은 밑줄 없이 그대로 둠
+      if (ch === "(" && isAlnum(text[i - 1])) {
+        const j = text.indexOf(")", i);
+        if (j > i && /^[A-Za-z][A-Za-z0-9 ,.\/-]*$/.test(text.slice(i + 1, j))) { out += esc(text.slice(i, j + 1)); i = j + 1; continue; }
+      }
+      let hit = null;
+      if (!quoted && !isWord(text[i - 1])) {
+        for (const [name, id, exact] of AUTO) {
+          const ok = exact ? text.startsWith(name, i) : low.startsWith(name.toLowerCase(), i);
+          if (!ok) continue;
+          // 영어 이름은 낱말 중간에서 끊지 않음 (token → tokens 안 됨)
+          if (/[A-Za-z0-9]$/.test(name) && isAlnum(text[i + name.length])) continue;
+          hit = [name.length, id];
+          break;
+        }
+      }
+      if (!hit) { out += esc(ch); i++; continue; }
+      const [len, id] = hit;
+      const seg = text.substr(i, len);
+      if (id !== selfId && !used.has(id)) {
+        used.add(id);
+        out += `<span class="lk" data-go="${id}" tabindex="0" role="link">${esc(seg)}</span>`;
+      } else out += esc(seg);
+      i += len;
+    }
+    return out;
+  }
+  function linkify(s, selfId) {
+    const used = new Set([...s.matchAll(/\|(\w+)\]\]/g)].map((m) => m[1]));
+    return s.split(/(\[\[[^\]]+\]\]|`[^`]+`)/).map((part) => {
+      const m = part.match(/^\[\[(.+)\|(\w+)\]\]$/);
+      if (m) {
+        const t = by[m[2]];
+        const small = names(t).includes(stripTicks(m[1])) ? "" : `<span class="gl">(= ${codeSpan(nameDisp(t))})</span>`;
+        return `<span class="lk" data-go="${t.id}" tabindex="0" role="link">${codeSpan(m[1])}</span>${small}`;
+      }
+      if (/^`[^`]+`$/.test(part)) return codeSpan(part);
+      return selfId ? autoLink(part, selfId, used) : esc(part);
+    }).join("");
+  }
+  const plain = (s) => s.replace(/\[\[([^|\]]+)\|\w+\]\]/g, "$1");
+  const isPy = (n) => n.startsWith("py:");
+  const noteText = (n) => (isPy(n) ? n.slice(3) : n);
+  // 정의는 # 로, 보충 문장은 ※ 로 시작, Python에서만 해당되는 문장은 기울임
+  const defHTML = (t) => `<div class="def${t.defPy ? " py" : ""}"><span class="hash">#</span> ${linkify(t.def, t.id)}</div>`;
+  const notesHTML = (t) => (t.notes || []).map((n) =>
+    `<div class="nt${isPy(n) ? " py" : ""}"><span class="mark">※</span>${linkify(noteText(n), t.id)}</div>`).join("");
+  // 원어 뒤 괄호 속 대응어(또는 약어 풀이)는 일반 글꼴로 원어와 같은 색, 코드 표현은 백틱 + 코드 글꼴
+  const nameHTML = (t) => (t.code
+    ? `<b class="${colorCls(t)} cname">\`${esc(t.en)}\`</b>`
+    : `<b class="${colorCls(t)}">${esc(t.en)}${paren(t) ? `<span class="pa">(${esc(paren(t))})</span>` : ""}</b>`) +
+    (t.math ? `<span class="mt">(${esc(t.math)})</span>` : "");
+
+  /* ---------- 선 범례 ---------- */
+  const lineSvg = (kind) => {
+    if (kind === "inc") return '<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="var(--line)" stroke-width="1.6"/></svg>';
+    if (kind === "comp") return '<svg width="34" height="16" aria-hidden="true"><path d="M2 14 H24 V5" fill="none" stroke="var(--line)" stroke-width="1.6"/><path d="M20 6 L24 0 L28 6 z" fill="var(--line)"/></svg>';
+    const col = kind === "warn" ? "var(--jp-warn-color1)" : "var(--text)";
+    return `<svg width="34" height="12" aria-hidden="true"><line x1="0" y1="6" x2="34" y2="6" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/></svg>`;
+  };
+  document.getElementById("lines").innerHTML = [
+    `<span>${lineSvg("inc")}오른쪽 실선: 포함 (하위 집합과 종류)</span>`,
+    `<span>${lineSvg("comp")}아래 실선 + 화살표: 구성 요소나 수단 → 상위</span>`,
+    `<span>${lineSvg("rel")}점선: 그 밖의 관계</span>`,
+    `<span>${lineSvg("warn")}주황 점선: 혼동 주의</span>`,
+    `<span><i class="pyl">기울인 주황 ※ 문장</i>: Python(LangChain, Gradio, Streamlit 포함)에서만 해당</span>`,
+    `<span style="color: var(--jp-ui-font-color2)">회색 ※ 문장: 보충 설명</span>`
+  ].join("");
+
+  /* ---------- 색 읽는 법 셀 ---------- */
+  document.getElementById("sample").innerHTML = hl(
+    "from langchain_openai import ChatOpenAI\n" +
+    "from langchain_core.prompts import ChatPromptTemplate\n" +
+    "from langchain_core.output_parsers import StrOutputParser\n" +
+    "import streamlit as st\n\n" +
+    "prompt = ChatPromptTemplate.from_messages([\n" +
+    "    (\"system\", \"너는 사내 규정 상담원이야. 문서에 없으면 모른다고 해.\"),\n" +
+    "    (\"human\", \"{question}\"),\n" +
+    "])\n\n" +
+    "@st.cache_resource\n" +
+    "def load_chain():\n" +
+    "    llm = ChatOpenAI(model=\"gpt-4o-mini\", temperature=0)\n" +
+    "    return prompt | llm | StrOutputParser()\n\n" +
+    "question = st.text_input(\"질문\")\n" +
+    "if question:\n" +
+    "    st.write(load_chain().invoke({\"question\": question}))");
+  document.getElementById("keys").innerHTML = [
+    `<div>${chip("class")}${chip("return")}${chip("yield")}<span>예약어(keyword) → <b class="cm-keyword">${codeOnly("class와 코드에서 class로 쓰는 개념(message 종류, chat model, prompt template, `MessagesPlaceholder`, output parser 종류, `Runnable` 종류, `RunnableWithMessageHistory`, `InMemoryChatMessageHistory`, state, tool message, document loader, `Document`, text splitter, embedding model, retriever, Chroma, `PersistentClient`, collection, `Element`, multi-vector retriever, `InMemoryStore`, Gradio class 세 가지), `yield`")}</b></span></div>`,
+    `<div>${chip("def load_chain")}<span>정의되는 함수 이름 → <b class="cm-def">${codeOnly("tool, node, event handler, `format_docs()`")}</b></span></div>`,
+    `<div>${chip("chain.invoke")}<span>${codeOnly("점(`.`) 뒤 이름")} → <b class="cm-property">${codeOnly("`invoke()`, `batch()`, `stream()`, `with_structured_output()`, `compile()`, `similarity_search()`, `as_retriever()`, `page_content`, metadata, `finish_reason`, `launch()`, `gr.close_all()`, `st.session_state`, `st.form`")}</b></span></div>`,
+    `<div>${chip("@st.cache_resource")}<span>${codeOnly("decorator(`@`와 뒤 이름 전체)")} → <b class="cm-meta">${codeOnly("`@st.cache_resource`, `@st.cache_data`")}</b></span></div>`,
+    `<div>${chip("\"system\"")}<span>문자열 → <b class="cm-string">${codeOnly("prompt, role, API key, `max_concurrency`, `session_id`, `description`, `tool_call_id`, MMR, `doc_id`, data URL, MIME type, `image_url`")}</b></span></div>`,
+    `<div>${chip("|")}<span>연산자 → <b class="cm-operator">pipe operator</b></span></div>`,
+    `<div>${chip("# 정의")}<span>주석 → 정의 문장 전체 (밑줄 친 다른 용어만 흰색)</span></div>`,
+    `<div class="note">${codeOnly("`ChatOpenAI`, `st`, `question`처럼 다크 테마에서 색이 없는 이름은 흰색 → 나머지 용어도 흰색")}</div>`
+  ].join("");
+
+  /* ---------- 대표 한 줄 트리 풀이 (write_st format/code-annotation.md)
+     조각마다 │ └─ 로 「CS 용어: 뜻」, 번호는 첫 줄 세로줄 옆에 실행 순서대로 (0 = chain을 만드는 줄을 실행할 때 한 번).
+     [[라벨|id]]는 그 용어 색 + 밑줄 이동, [[라벨|=색]]은 색만 ---------- */
+  const TREE = [
+    "chain   =   prompt   |   llm   |   StrOutputParser()",
+    "│0      │0  │1       │0  │2    │0  └─ 3 [[output parser|parser]]: 2가 돌려준 AIMessage에서 글만 꺼내 str로 돌려줌 (객체 만들기는 0)",
+    "│       │   │        │   │     └─ [[pipe operator|pipe]]: 앞 RunnableSequence 끝에 output parser를 붙여 단계 3개짜리 RunnableSequence를 새로 만듦",
+    "│       │   │        │   └─ [[chat model|chatmodel]]: 1이 만든 ChatPromptValue를 OpenAI server로 보내 AIMessage를 받음",
+    "│       │   │        └─ [[pipe operator|pipe]]: prompt의 __or__()가 prompt와 llm을 RunnableSequence 하나로 묶음",
+    "│       │   └─ [[prompt template|ptmpl]]: invoke()에 넘긴 dictionary로 {question} 자리를 채워 ChatPromptValue를 만듦",
+    "│       └─ [[대입|=operator]]: 완성된 RunnableSequence 객체를 변수 chain에 담음",
+    "└─ 변수: [[chain|chain]] 객체를 가리키는 이름. chain.invoke()를 부를 때마다 1부터 다시 실행됨"
+  ];
+  document.getElementById("treeHead").innerHTML = codeOnly("대표 한 줄 풀이: 번호는 실행 순서이고, 0은 chain을 만드는 줄을 실행할 때 한 번, 1부터는 `chain.invoke({\"question\": \"연차는 며칠?\"})`를 부를 때마다 일어남");
+  document.getElementById("tree").innerHTML = TREE.map((line, i) => (i === 0 ? hl(line) :
+    esc(line).replace(/\[\[([^|\]]+)\|(=?)(\w+)\]\]/g, (all, label, onlyColor, id) => (onlyColor
+      ? `<span class="cm-${id}">${label}</span>`
+      : `<span class="lk ${colorCls(by[id])}" data-go="${id}" tabindex="0" role="link">${label}</span>`)))).join("\n");
+  document.getElementById("treeNote").innerHTML = codeOnly("`|`는 왼쪽 `Runnable`의 `__or__()`가 받아 `RunnableSequence`로 묶고, `invoke()`는 단계를 차례로 돌며 앞 단계 결과를 다음 단계 입력으로 넘김 (`langchain_core` 1.8 `RunnableSequence.invoke` 순서). dictionary를 `|`로 이으면 `RunnableParallel`, 일반 함수는 `RunnableLambda`로 바뀜 (`coerce_to_runnable`).");
+
+  /* ---------- 계층도 ---------- */
+  const board = document.getElementById("board"), svg = document.getElementById("links"), tip = document.getElementById("tip");
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let active = null, pinned = null;
+  let drag = null, dragged = false, skipClick = false;   // 설명 박스 끌기 상태
+  // 구획 배치 (SECTIONS 순서 번호): 왼쪽 1·2·3, 오른쪽 4·5·6. 구획 이름은 계층도에 쓰지 않음
+  const LAYOUT = [[1, 2, 3], [4, 5, 6]];
+  const blkOf = {};
+  LAYOUT.forEach((list, p) => {
+    const pan = document.createElement("div");
+    pan.className = "panel";
+    board.appendChild(pan);
+    list.forEach((n) => {
+      const b = document.createElement("div");
+      b.className = "blk";
+      b.dataset.p = p;
+      pan.appendChild(b);
+      blkOf[n] = b;
+    });
+  });
+  function togglePin(id) {
+    if (pinned === id) { pinned = null; hide(); } else { pinned = id; show(id); }
+  }
+  T.forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "t" + (t.ind ? " ind" + t.ind : "");
+    const sec = secOf(t);
+    t.blk = blkOf[SECTIONS.indexOf(sec) + 1];
+    d.style.gridRow = t.lr || (t.r - sec.r);
+    d.style.gridColumn = t.col;
+    d.tabIndex = 0;
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-label", t.en + (paren(t) ? `(${paren(t)})` : ""));
+    d.innerHTML = nameHTML(t) + (t.cd ? chip(t.cd) : "");
+    t.el = d;
+    t.blk.appendChild(d);
+    d.addEventListener("mouseenter", () => { if (!pinned) show(t.id); });
+    d.addEventListener("mouseleave", () => { if (!pinned) hide(); });
+    d.addEventListener("click", (e) => { e.stopPropagation(); togglePin(t.id); });
+    d.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePin(t.id); }
+    });
+  });
+
+  /* ---------- 계층별 너비 맞추기: 같은 열·같은 들여쓰기 단계의 칸은 그 단계에서 가장 긴 칸의 너비로,
+                열 사이 간격은 모두 같게 ---------- */
+  const IND = 46, GAP = 48, PAD = 24;
+  function equalize() {
+    T.forEach((t) => { t.el.style.width = ""; });
+    // 같은 열(왼쪽·오른쪽 구획 열)·같은 칸 열·같은 들여쓰기 단계끼리 너비를 맞춤
+    const groups = {};
+    T.forEach((t) => { const k = t.blk.dataset.p + "-" + t.col + "-" + (t.ind || 0); (groups[k] = groups[k] || []).push(t); });
+    const ext = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
+    Object.values(groups).forEach((list) => {
+      const w = Math.ceil(Math.max(...list.map((t) => t.el.getBoundingClientRect().width)));
+      list.forEach((t) => { t.el.style.width = w + "px"; });
+      const p = +list[0].blk.dataset.p, c = list[0].col;
+      ext[p][c] = Math.max(ext[p][c], (list[0].ind || 0) * IND + w);
+    });
+    board.querySelectorAll(".blk").forEach((b) => {
+      const e = ext[+b.dataset.p];
+      let last = 4;
+      while (last > 1 && !e[last]) last--;
+      b.style.gridTemplateColumns = [1, 2, 3, 4].slice(0, last).map((c) => Math.max(e[c], 40) + "px").join(" ");
+      b.style.columnGap = GAP + "px";
+    });
+  }
+
+  /* ---------- 선 (단어 칸과 글자보다 앞에 그림) ---------- */
+  const mctx = document.createElement("canvas").getContext("2d");
+  mctx.font = '600 11.5px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif';
+  const relEls = [], lineEls = [];
+  function box(id) {
+    const b = board.getBoundingClientRect(), r = by[id].el.getBoundingClientRect();
+    return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top, my: (r.top + r.bottom) / 2 - b.top };
+  }
+  function mk(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  // 관계선 이름 속 `코드`도 설명 박스와 같은 문법 색
+  function labelSpans(tx, label) {
+    const add = (text, cls) => { if (!text) return; const ts = mk("tspan", cls ? { class: cls } : {}, tx); ts.textContent = text; };
+    label.split(/(`[^`]+`)/).forEach((part) => {
+      if (!/^`[^`]+`$/.test(part)) { add(part, ""); return; }
+      const tmp = document.createElement("div");
+      tmp.innerHTML = hl(part.slice(1, -1));
+      add("`", "code");
+      tmp.childNodes.forEach((nd) => add(nd.textContent, ((nd.className || "") + " code").trim()));
+      add("`", "code");
+    });
+  }
+  function draw() {
+    svg.innerHTML =
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>' +
+      '<marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahr" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+    relEls.length = 0;
+    lineEls.length = 0;
+    const nodeBoxes = T.map((t) => box(t.id)), placed = [];
+    const hits = (q, list) => list.filter((o) => q.l < o.r && q.r > o.l && q.t < o.b && q.b > o.t).length;
+    INC.forEach(([a, b]) => {
+      const A = box(a), B = box(b);
+      let d;
+      if (Math.abs(A.my - B.my) < 2) d = `M${A.r},${A.my} H${B.l}`;
+      else {
+        let x = Math.min(A.r + 22, B.l - 12);
+        if (x < A.r + 6) x = A.r + 6;
+        d = `M${A.r},${A.my} H${x} V${B.my} H${B.l}`;
+      }
+      lineEls.push({ a, b, p: mk("path", { d, class: "inc" }) });
+    });
+    COMP.forEach(([c, p]) => {
+      const C = box(c), P = box(p), x = P.l + 20;
+      lineEls.push({ a: c, b: p, p: mk("path", { d: `M${C.l},${C.my} H${x} V${P.b + 1}`, class: "comp", "marker-end": "url(#ah)" }) });
+    });
+    REL.forEach(([a, b, label, warn]) => {
+      const A = box(a), B = box(b);
+      let p0, p1, c1, c2;
+      if (B.r < A.l - 10) {
+        const k = Math.max(40, (A.l - B.r) / 2);
+        p0 = [A.l, A.my]; p1 = [B.r, B.my]; c1 = [A.l - k, A.my]; c2 = [B.r + k, B.my];
+      } else if (A.r < B.l - 10) {
+        const k = Math.max(40, (B.l - A.r) / 2);
+        p0 = [A.r, A.my]; p1 = [B.l, B.my]; c1 = [A.r + k, A.my]; c2 = [B.l - k, B.my];
+      } else {
+        const x = Math.max(A.r, B.r) + 50 + Math.abs(A.my - B.my) * 0.42;
+        p0 = [A.r, A.my]; p1 = [B.r, B.my]; c1 = [x, A.my]; c2 = [x, B.my];
+      }
+      const d = `M${p0} C${c1} ${c2} ${p1}`;
+      const cs = mk("path", { d, class: "case" });
+      const attrs = { d, class: "rel" + (warn ? " warn" : "") };
+      if (!warn) attrs["marker-end"] = "url(#ahr)";
+      const e = mk("path", attrs);
+      // 선 이름: 곡선을 따라가며 단어 칸·다른 선 이름과 겹치지 않는 자리
+      const w = Math.ceil(mctx.measureText(label).width) + 8 + (label.includes("`") ? 14 : 0);
+      const at = (s) => {
+        const u = 1 - s;
+        return [u * u * u * p0[0] + 3 * u * u * s * c1[0] + 3 * u * s * s * c2[0] + s * s * s * p1[0],
+                u * u * u * p0[1] + 3 * u * u * s * c1[1] + 3 * u * s * s * c2[1] + s * s * s * p1[1]];
+      };
+      let best = null;
+      for (const s of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
+        const [x, y] = at(s);
+        const q = { l: x - w / 2 - 2, r: x + w / 2 + 2, t: y - 11, b: y + 11 };
+        const n = hits(q, nodeBoxes) * 2 + hits(q, placed);
+        if (!best || n < best.n) best = { x, y, n, q };
+        if (n === 0) break;
+      }
+      placed.push(best.q);
+      // Python에서만 해당되는 관계(이름에 Python·코드가 있거나 Python 전용 용어에 닿음)는 기울인 주황
+      const py = /python|`/i.test(label) || !!by[a].defPy || !!by[b].defPy;
+      const g = mk("g", { class: "rl" + (warn ? " warn" : "") + (py ? " py" : ""), transform: `translate(${best.x},${best.y})` });
+      mk("rect", { x: -w / 2, y: -9, width: w, height: 18, rx: 2 }, g);
+      const tx = mk("text", { x: 0, y: 1 }, g);
+      labelSpans(tx, label);
+      relEls.push({ a, b, cs, e, g, q: best.q });
+    });
+    paintRel();
+  }
+  // 관계선은 커서를 올리거나 고정한 단어의 것만 보임
+  // 초점 효과: 이 단어와 실선·점선으로 직접 이어진 단어·선만 그대로, 나머지는 흐리게
+  function paintRel() {
+    const touch = (a, b) => !!active && (a === active || b === active);
+    const rel = new Set(active ? [active] : []);
+    relEls.concat(lineEls).forEach(({ a, b }) => { if (touch(a, b)) { rel.add(a); rel.add(b); } });
+    board.classList.toggle("focus", !!active);
+    T.forEach((t) => t.el.classList.toggle("rel", rel.has(t.id)));
+    lineEls.forEach(({ a, b, p }) => p.classList.toggle("on", touch(a, b)));
+    relEls.forEach(({ a, b, cs, e, g }) => {
+      const on = touch(a, b);
+      cs.classList.toggle("show", on);
+      e.classList.toggle("show", on);
+      g.classList.toggle("show", on);
+    });
+  }
+
+  /* ---------- 정의 말풍선 (단어·원어 줄 없이 정의부터) ---------- */
+  function show(id) {
+    // 사용자가 끌어서 옮긴 고정 박스는 스크롤·창 크기 변경 때도 그 자리에 둠
+    const keep = dragged && pinned === id && active === id;
+    if (!keep) dragged = false;
+    active = id;
+    T.forEach((t) => t.el.classList.toggle("on", t.id === id));
+    const t = by[id];
+    tip.innerHTML = `${defHTML(t)}${notesHTML(t)}` +
+      `<div class="hint">${pinned === id ? "고정됨 · 끌면 이동 · 누르거나 Esc로 닫기" : "누르면 고정 → 끌면 이동"}</div>`;
+    if (!keep) {
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+    }
+    tip.classList.add("show");
+    tip.classList.toggle("pin", pinned === id);
+    paintRel();
+    if (!keep) place(t);
+  }
+  // 말풍선 자리 (모든 용어 같은 규칙): 단어 칸 아래쪽 끝에서 10px 아래, 박스 왼쪽변을 칸 왼쪽변에 맞춤.
+  // 화면 밖으로 나가면 안쪽으로만 밀고, 다른 요소를 가려도 됨(맨 앞)
+  function place(t) {
+    const r = t.el.getBoundingClientRect(), w = tip.offsetWidth;
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const x = Math.max(8, Math.min(r.left, vw - w - 8));
+    tip.style.left = (x + window.scrollX) + "px";
+    tip.style.top = Math.max(0, r.bottom + 10 + window.scrollY) + "px";
+  }
+  function hide() {
+    active = null;
+    dragged = false;
+    drag = null;
+    tip.classList.remove("show", "pin", "dragging");
+    T.forEach((t) => t.el.classList.remove("on"));
+    paintRel();
+  }
+  function go(id) {
+    const t = by[id];
+    t.el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center", inline: "center" });
+    t.el.classList.add("flash");
+    setTimeout(() => t.el.classList.remove("flash"), 1200);
+    pinned = id;
+    setTimeout(() => { show(id); t.el.focus({ preventScroll: true }); }, reduce ? 0 : 380);
+  }
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) { e.stopPropagation(); go(g.dataset.go); return; }
+    if (!e.target.closest(".tip")) { pinned = null; hide(); }
+  });
+  /* ---------- 고정된 설명 박스: 4px 넘게 끌면 이동, 움직이지 않고 누르기만 하면 닫기 ----------
+     밑줄 단어 위에서 누르기만 하면 그 단어로 이동(기존 동작), 끌기로 끝나면 이동만 하고 단어로는 가지 않음 */
+  tip.addEventListener("pointerdown", (e) => {
+    if (!pinned || e.button !== 0) return;
+    const lk = e.target.closest("[data-go]");
+    skipClick = false;
+    drag = { x: e.clientX, y: e.clientY, l: parseFloat(tip.style.left) || 0, t: parseFloat(tip.style.top) || 0,
+             moving: false, link: lk ? lk.dataset.go : null };
+    tip.setPointerCapture(e.pointerId);
+    e.preventDefault();   // 끄는 동안 글자가 선택되지 않게
+  });
+  tip.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moving && Math.hypot(dx, dy) < 4) return;
+    drag.moving = true;
+    dragged = true;
+    tip.classList.add("dragging");
+    // 화면 밖으로 다 나가지 않게 박스 일부(왼쪽·오른쪽 40px, 위쪽 24px)는 화면에 남김
+    const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, w = tip.offsetWidth;
+    const l = Math.min(Math.max(drag.l + dx, window.scrollX + 40 - w), window.scrollX + vw - 40);
+    const t = Math.min(Math.max(drag.t + dy, window.scrollY), window.scrollY + vh - 24);
+    tip.style.left = l + "px";
+    tip.style.top = t + "px";
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const { moving, link } = drag;
+    drag = null;
+    tip.classList.remove("dragging");
+    if (e.type !== "pointerup") return;
+    skipClick = true;                       // 뒤따르는 click은 여기서 처리했으므로 무시
+    if (moving) return;                     // 끌기였으면 이동만
+    if (link) go(link);                     // 밑줄 단어를 누르기만 했으면 그 단어로 이동
+    else { pinned = null; hide(); }         // 박스를 누르기만 했으면 닫기
+  };
+  tip.addEventListener("pointerup", endDrag);
+  tip.addEventListener("pointercancel", endDrag);
+  tip.addEventListener("click", (e) => {
+    if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { pinned = null; hide(); return; }
+    const g = e.target.closest && e.target.closest("[data-go]");
+    if (g && e.key === "Enter") { e.preventDefault(); go(g.dataset.go); }
+  });
+
+  /* ---------- 오른쪽 위 단어 검색: 원어, 한국 대응어, 약어 풀이, 강의에서 쓰는 말(띄어쓰기·대소문자 무시)로 찾고, 고르면 그 칸으로 이동 ---------- */
+  const q = document.getElementById("q"), qres = document.getElementById("qres");
+  const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+  let hits = [], cur = 0;
+  function renderHits() {
+    const k = norm(q.value);
+    if (!k) { qres.hidden = true; return; }
+    hits = T.map((t) => {
+      const ks = [t.en, t.ko, t.ex, ...(t.al || [])].filter(Boolean).map(norm);
+      const rank = ks.some((s) => s.startsWith(k)) ? 0 : ks.some((s) => s.includes(k)) ? 1 : -1;
+      return { t, rank };
+    }).filter((h) => h.rank >= 0).sort((a, b) => a.rank - b.rank || a.t.en.length - b.t.en.length).map((h) => h.t);
+    cur = 0;
+    qres.innerHTML = hits.length
+      ? hits.map((t, i) => `<li role="option" data-go="${t.id}" class="${i === cur ? "cur" : ""}">${nameHTML(t)}</li>`).join("")
+      : `<li class="empty">찾는 단어가 없음</li>`;
+    qres.hidden = false;
+  }
+  const pick = (id) => { qres.hidden = true; q.blur(); go(id); };
+  q.addEventListener("input", renderHits);
+  q.addEventListener("focus", renderHits);
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!hits.length) return;
+      e.preventDefault();
+      cur = (cur + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      [...qres.children].forEach((li, i) => li.classList.toggle("cur", i === cur));
+      qres.children[cur].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (hits[cur]) pick(hits[cur].id);
+    } else if (e.key === "Escape") {
+      q.value = ""; qres.hidden = true;
+    }
+  });
+  qres.addEventListener("click", () => { qres.hidden = true; });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) qres.hidden = true; });
+
+  /* ---------- 수정 내역 ---------- */
+  const fixes = document.getElementById("fixes");
+  T.filter((t) => t.orig).forEach((t) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p>${nameHTML(t)}</p>` +
+      `<p><span class="lbl">처음</span><span class="cmt before"># ${esc(t.orig)}</span></p>` +
+      `<p><span class="lbl">수정</span><span class="cmt${t.defPy ? " py" : ""}"># ${codeOnly(plain(t.def))}</span></p>` +
+      `<p><span class="lbl">까닭</span>${esc(t.why)}</p>`;
+    fixes.appendChild(d);
+  });
+  STRUCT.forEach(([before, after]) => {
+    const d = document.createElement("div");
+    d.className = "fix";
+    d.innerHTML = `<p><span class="lbl">처음</span><span class="before">${codeOnly(before)}</span></p><p><span class="lbl">수정</span>${codeOnly(after)}</p>`;
+    fixes.appendChild(d);
+  });
+
+  /* ---------- 위쪽·왼쪽 스크롤바: 계층도 상자와 같이 움직임 ---------- */
+  const sc = document.getElementById("scroll"), sbTop = document.getElementById("sbTop"), sbLeft = document.getElementById("sbLeft");
+  function syncBars() {
+    document.getElementById("sbTopIn").style.width = (sc.scrollWidth - sc.clientWidth + sbTop.clientWidth) + "px";
+    document.getElementById("sbLeftIn").style.height = (sc.scrollHeight - sc.clientHeight + sbLeft.clientHeight) + "px";
+    sbTop.scrollLeft = sc.scrollLeft;
+    sbLeft.scrollTop = sc.scrollTop;
+  }
+  sc.addEventListener("scroll", () => {
+    if (sbTop.scrollLeft !== sc.scrollLeft) sbTop.scrollLeft = sc.scrollLeft;
+    if (sbLeft.scrollTop !== sc.scrollTop) sbLeft.scrollTop = sc.scrollTop;
+  });
+  sbTop.addEventListener("scroll", () => { if (sc.scrollLeft !== sbTop.scrollLeft) sc.scrollLeft = sbTop.scrollLeft; });
+  sbLeft.addEventListener("scroll", () => { if (sc.scrollTop !== sbLeft.scrollTop) sc.scrollTop = sbLeft.scrollTop; });
+
+  const reposition = () => { if (active) show(active); };
+  sc.addEventListener("scroll", reposition);
+  window.addEventListener("resize", () => { draw(); syncBars(); reposition(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { equalize(); draw(); syncBars(); });
+  equalize();
+  syncBars();
+  draw();
+})();
+</script>
+</body>
+</html>
